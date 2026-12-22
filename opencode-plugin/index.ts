@@ -134,7 +134,8 @@ export default Plugin.define({
           "source_families, score, confidence, confidence_label, corroborated, coverage, grounding, missing_terms, " +
           "provenance.evidence, triangulation, hops and stats. " +
           "By default it cascades SearXNG -> DDG HTML -> DDG Lite and returns the first backend with results; " +
-          "set backends to 'all' to fan out and merge cross-backend evidence.",
+          "set backends to 'all' to fan out and merge cross-backend evidence. " +
+          "Transport uses coherent browser profiles, vqd session-cookie continuity, block/challenge detection and optional TRIWEB_PROXY.",
         input: {
           type: "object",
           properties: {

@@ -1,15 +1,5 @@
-// goose-triweb: keyless, provenance-aware web search with triangulated
-// evidence ranking.  Every piece of logic except byte transport lives in
-// Goose.  Transport is a 270-line C shim (net.c) that wraps libcurl through
-// dlopen and returns raw response bytes, headers and status; it does no
-// parsing, ranking, fusion, retry or error mapping.
-//
-// CLI:
-//   goose-triweb query <query words...> [--top N] [--domain D]
-//        [--freshness any|day|week|month|year] [--mode balanced|primary|recent]
-//        [--backends auto|all|searxng|ddg_html|ddg_lite,comma,list]
-//        [--searxng-url URL] [--retries N] [--max-time MS]
-//   goose-triweb version
+// goose-triweb: keyless, provenance-aware triangulated web search in Goose.
+// Logic: parsing, canonicalisation, clustering, scoring, fusion, retries, typed errors. C (net.c): byte transport only.
 import std;
 import os;
 import json;
@@ -20,7 +10,7 @@ extern fn triweb_net_http(method: const u8[:], url: const u8[:],
                           status_out: i32&, transport_out: i32&,
                           err: u8[>..]&) -> i32;
 let SCHEMA = "triweb.result.v1";
-let VERSION = "triweb 1.0 (Goose triangulated keyless websearch, Goose v2026.6)";
+let VERSION = "triweb 1.1 (Goose triangulated keyless websearch, Goose v2026.6)";
 let DEFAULT_TOP = 8;
 let MAX_TOP = 25;
 let DEFAULT_MAX_MS = 5000;
@@ -31,9 +21,7 @@ let MAX_TERMS = 32;
 let BACK_SEARXNG = 0;
 let BACK_DDG_HTML = 1;
 let BACK_DDG_LITE = 2;
-// ---------------------------------------------------------------------------
 // small byte/string helpers
-// ---------------------------------------------------------------------------
 fn is_ws_byte(b: u8) -> bool { return b == ' ' || b == '\t' || b == '\n' || b == '\r'; }
 fn is_digit(b: u8) -> bool { return b >= '0' && b <= '9'; }
 fn is_alpha(b: u8) -> bool { return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z'); }
@@ -96,8 +84,6 @@ fn percent_decode(out: u8[>..]&, s: const u8[:], plus_spaces: bool) {
         i++;
     }
 }
-// Decodes one HTML entity at s[at] ('&'); appends the decoded text to out
-// and returns bytes consumed, or 0 when it is not a recognised entity.
 fn decode_entity(out: u8[>..]&, s: const u8[:], at: i64) -> i64 {
     let semi = find_sub_b(s, ";", at + 1);
     if semi < 0 || semi - at > 12 { return 0; }
@@ -119,7 +105,6 @@ fn decode_entity(out: u8[>..]&, s: const u8[:], at: i64) -> i64 {
     }
     return 0;
 }
-// Strip tags, decode common entities, collapse whitespace, trim edges.
 fn clean_text(s: const u8[:]) -> u8[>..] {
     var out: u8[>..] = [];
     var i = 0;
@@ -147,9 +132,7 @@ fn clean_text(s: const u8[:]) -> u8[>..] {
     return out;
 }
 fn append_clean(out: u8[>..]&, s: const u8[:]) { let t = clean_text(s); for b in t { out.push(b); } }
-// ---------------------------------------------------------------------------
 // query analysis: terms, anchors, stopwords
-// ---------------------------------------------------------------------------
 struct Term { off: i32, len: i32, weight: f64, anchor: bool }
 fn is_stopword(t: const u8[:]) -> bool {
     let ws = "a an and are as at be but by for from had has have how i if in into is it its me my no not of on or our so than that the their them then there these they this to too up us was we were what when where which who why will with you your";
@@ -165,6 +148,7 @@ root struct Work {
     qbuf: u8[>..] = [],
     terms: Term[>..] = [],
     qhash: u64 = 0,
+    cookie: u8[>..] = [],
     raw: Raw[>..] = [],
     clusters: Cl[>..] = [],
     ev: Ev[>..] = [],
@@ -255,9 +239,7 @@ fn current_year() -> i32 {
     let m = if mp < 10 { mp + 3 } else { mp - 9 };
     return (if m <= 2 { y + 1 } else { y }) as i32;
 }
-// ---------------------------------------------------------------------------
 // backends, evidence and clusters
-// ---------------------------------------------------------------------------
 struct Ev { cluster: i32, backend: i32, rank: i32, family: i32, engine_o: i32, engine_l: i32, fam_o: i32, fam_l: i32, }
 struct Cl {
     canon_o: i32, canon_l: i32,
@@ -353,9 +335,7 @@ fn family_label(f: i32, fallback: const u8[:]) -> u8[>..] {
     else { for b in fallback { o.push(lower_b(b)); if o.len >= 32 { break; } } if o.len == 0 { o.append("other"); } }
     return o;
 }
-// ---------------------------------------------------------------------------
 // URL canonicalisation, domain filter, raw evidence ingestion
-// ---------------------------------------------------------------------------
 struct UrlParts { ok: bool, url_o: i32, url_l: i32, canon_o: i32, canon_l: i32, host_o: i32, host_l: i32, }
 fn host_char_ok(b: u8) -> bool { return is_alpha(b) || is_digit(b) || b == '.' || b == '-' || b == '_'; }
 fn tracking_param(seg: const u8[:]) -> bool {
@@ -377,7 +357,6 @@ fn canonicalize(ctx: Work&, raw: const u8[:]) -> UrlParts {
     while st < en && is_ws_byte(raw[st]) { st++; }
     while en > st && is_ws_byte(raw[en - 1]) { en--; }
     if en - st < 8 { return bad; }
-    // unescape &amp; and resolve DDG redirect wrappers
     var s: u8[>..] = [];
     var i = st;
     while i < en { if i + 5 <= en && raw[i] == '&' && raw[i + 1] == 'a' && raw[i + 2] == 'm' && raw[i + 3] == 'p' && raw[i + 4] == ';' { s.push('&'); i += 5; } else { s.push(raw[i]); i++; } }
@@ -523,9 +502,7 @@ fn build_clusters(ctx: Work&) {
         add_evidence(ctx, ci, r.backend, r.rank, r.engine_o, r.engine_l, eng, fam);
     }
 }
-// ---------------------------------------------------------------------------
 // triangulated scoring, confidence and diversity-aware selection
-// ---------------------------------------------------------------------------
 fn term_in_field(ctx: Work&, fo: i32, fl: i32, to: i32, tl: i32) -> bool {
     if tl <= 0 { return true; }
     var i = 0;
@@ -665,9 +642,7 @@ fn select_results(ctx: Work&) {
     for ci in 0..ctx.clusters.len { if used[ci] { continue; } if host_selected_count(ctx, ctx.clusters[ci].host_o, ctx.clusters[ci].host_l) >= 2 { skipped++; } }
     ctx.diversity_skipped = skipped;
 }
-// ---------------------------------------------------------------------------
 // transport wrapper, hop ledger and error mapping
-// ---------------------------------------------------------------------------
 let E_OK: i32 = 0;
 let E_TIMEOUT: i32 = 1;
 let E_RATE: i32 = 2;
@@ -736,6 +711,13 @@ fn body_is_captcha(body: const u8[:]) -> bool {
     if body.len < 8000 && find_ci(body, "captcha", 0) >= 0 { return true; }
     return false;
 }
+fn body_is_blocked(body: const u8[:]) -> bool {
+    if find_ci(body, "attention required", 0) >= 0 { return true; }
+    if find_ci(body, "you have been blocked", 0) >= 0 { return true; }
+    if find_ci(body, "request blocked", 0) >= 0 { return true; }
+    if find_ci(body, "cf-error-details", 0) >= 0 { return true; }
+    return false;
+}
 fn html_valid(body: const u8[:]) -> bool {
     if find_ci(body, "<html", 0) >= 0 { return true; }
     if find_ci(body, "<!doctype", 0) >= 0 { return true; }
@@ -746,16 +728,16 @@ fn html_valid(body: const u8[:]) -> bool {
 fn build_browser_headers(out: u8[>..]&, profile: i32, post: bool) {
     out.clear();
     if profile % 3 == 1 {
-        out.append("User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Safari/605.1.15\n");
+        out.append("User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15\n");
         out.append("Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\n");
         out.append("Accept-Language: en-US,en;q=0.7\n");
     } else if profile % 3 == 2 {
-        out.append("User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0\n");
+        out.append("User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:147.0) Gecko/20100101 Firefox/147.0\n");
         out.append("Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\n");
         out.append("Accept-Language: en-US,en;q=0.5\n");
     } else {
-        out.append("User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36\n");
-        out.append("Sec-CH-UA: \"Chromium\";v=\"131\", \"Not_A Brand\";v=\"24\", \"Google Chrome\";v=\"131\"\n");
+        out.append("User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36\n");
+        out.append("Sec-CH-UA: \"Chromium\";v=\"159\", \"Not_A Brand\";v=\"24\", \"Google Chrome\";v=\"159\"\n");
         out.append("Sec-CH-UA-Mobile: ?0\n");
         out.append("Sec-CH-UA-Platform: \"Linux\"\n");
         out.append("Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8\n");
@@ -764,8 +746,8 @@ fn build_browser_headers(out: u8[>..]&, profile: i32, post: bool) {
     out.append("Upgrade-Insecure-Requests: 1\n");
     if post {
         out.append("Content-Type: application/x-www-form-urlencoded\n");
-        out.append("Origin: https://duckduckgo.com\n");
-        out.append("Referer: https://duckduckgo.com/\n");
+        out.append("Origin: https://html.duckduckgo.com\n");
+        out.append("Referer: https://html.duckduckgo.com/\n");
         out.append("Sec-Fetch-Dest: document\n");
         out.append("Sec-Fetch-Mode: navigate\n");
         out.append("Sec-Fetch-Site: same-origin\n");
@@ -779,13 +761,28 @@ fn build_browser_headers(out: u8[>..]&, profile: i32, post: bool) {
     out.append("Cache-Control: no-cache\n");
     out.append("Pragma: no-cache\n");
 }
+fn remember_cookies(ctx: Work&, rh: const u8[:]) {
+    var i = 0;
+    while i < rh.len {
+        var e = i; while e < rh.len && rh[e] != '\n' { e++; }
+        let line = rh[i..e];
+        let p0 = find_ci(line, "set-cookie:", 0);
+        if p0 >= 0 {
+            var p = p0 + 11; while p < line.len && is_ws_byte(line[p]) { p++; }
+            var end = p; while end < line.len && line[end] != ';' { end++; }
+            var eq = p; var has_eq = false; while eq < end { if line[eq] == '=' { has_eq = true; break; } eq++; }
+            if has_eq && end > p && end - p < 200 { if ctx.cookie.len > 0 { ctx.cookie.append("; "); } for k in p..end { ctx.cookie.push(line[k]); } }
+        }
+        i = e + 1;
+    }
+}
+fn append_cookie_header(out: u8[>..]&, ctx: Work&) { if ctx.cookie.len > 0 { out.append("Cookie: "); for b in ctx.cookie { out.push(b); } out.push('\n'); } }
 fn join_query(base: const u8[:], suffix: const u8[:]) -> u8[>..] {
     var out: u8[>..] = [];
     var en = base.len;
     while en > 0 && is_ws_byte(base[en - 1]) { en--; }
     for k in 0..en { out.push(base[k]); }
     if out.len > 0 && (out[out.len - 1] == '?' || out[out.len - 1] == '&') {
-        // already a separator
     } else if find_sub_b(base[..en], "?", 0) >= 0 {
         out.push('&');
     } else {
@@ -798,9 +795,7 @@ fn env_or(name: const u8[:], fallback: const u8[:]) -> u8[>..] { var v: u8[>..] 
 fn build_query_with_domain(ctx: Work&, out: u8[>..]&) { out.clear(); for b in ctx.qtext { out.push(b); } if ctx.domain.len > 0 { out.append(" site:"); for b in ctx.domain { out.push(b); } } }
 fn freshness_ddg(f: i32) -> const u8[:] { if f == 1 { return "d"; } if f == 2 { return "w"; } if f == 3 { return "m"; } if f == 4 { return "y"; } return ""; }
 fn freshness_searx(f: i32) -> const u8[:] { if f == 1 { return "day"; } if f == 2 { return "week"; } if f == 3 { return "month"; } if f == 4 { return "year"; } return ""; }
-// ---------------------------------------------------------------------------
 // HTML extraction helpers and DDG parsers
-// ---------------------------------------------------------------------------
 fn tag_start_before(body: const u8[:], pos: i64, lo: i64) -> i64 { var i = pos; while i >= lo { if body[i] == '<' { return i; } i--; } return -1; }
 fn extract_attr(tag: const u8[:], name: const u8[:], out: u8[>..]&) -> bool {
     out.clear();
@@ -883,6 +878,7 @@ fn parse_ddg_html(ctx: Work&, body: const u8[:], backend: i32) -> i32 {
     }
     ctx.last_count = count;
     if count > 0 { return 0; }
+    if body_is_blocked(body) { return E_BLOCKED; }
     if html_valid(body) { return E_NO_RESULTS; }
     return E_UNAVAILABLE;
 }
@@ -926,12 +922,11 @@ fn parse_ddg_lite(ctx: Work&, body: const u8[:], backend: i32) -> i32 {
     }
     ctx.last_count = count;
     if count > 0 { return 0; }
+    if body_is_blocked(body) { return E_BLOCKED; }
     if html_valid(body) { return E_NO_RESULTS; }
     return E_UNAVAILABLE;
 }
-// ---------------------------------------------------------------------------
 // backend adapters
-// ---------------------------------------------------------------------------
 fn run_searxng(ctx: Work&, attempt: i32) -> i32 {
     if ctx.searx_url.len == 0 { log_hop(ctx, 0, attempt, S_FETCH, "", 0, 0, E_UNAVAILABLE, 0, "SearXNG URL not configured (set SEARXNG_URL or run scripts/searxng.sh ensure)", 0.0, 2); return E_UNAVAILABLE; }
     var base: u8[>..] = [];
@@ -995,7 +990,8 @@ fn run_searxng(ctx: Work&, attempt: i32) -> i32 {
     return E_NO_RESULTS;
 }
 fn run_ddg_html(ctx: Work&, attempt: i32) -> i32 {
-    let profile = attempt - 1;
+    let profile = (attempt - 1 + ((ctx.qhash % 3) as i32)) % 3;
+    ctx.cookie.clear();
     var qq: u8[>..] = [];
     build_query_with_domain(ctx, qq);
     var qe: u8[>..] = [];
@@ -1021,6 +1017,7 @@ fn run_ddg_html(ctx: Work&, attempt: i32) -> i32 {
     if body_is_captcha(resp) { log_hop(ctx, 1, attempt, S_VQD, vurl, status, 0, E_CAPTCHA, 0, "CAPTCHA on vqd page", elapsed, 1); return E_CAPTCHA; }
     var vqd: u8[>..] = [];
     if !extract_vqd(resp, vqd) { log_hop(ctx, 1, attempt, S_VQD, vurl, status, 0, E_UNAVAILABLE, 0, "vqd token not found", elapsed, 1); return E_UNAVAILABLE; }
+    remember_cookies(ctx, rh);
     log_hop(ctx, 1, attempt, S_VQD, vurl, status, 0, E_OK, 0, "", elapsed, 0);
     var ve: u8[>..] = [];
     url_encode(ve, vqd, true);
@@ -1033,6 +1030,7 @@ fn run_ddg_html(ctx: Work&, attempt: i32) -> i32 {
     let hurl = env_or("TRIWEB_DDG_HTML_URL", "https://html.duckduckgo.com/html/");
     var post_headers: u8[>..] = [];
     build_browser_headers(post_headers, profile, true);
+    append_cookie_header(post_headers, ctx);
     var resp2: u8[>..] = [];
     var rh2: u8[>..] = [];
     var errm2: u8[>..] = [];
@@ -1050,6 +1048,8 @@ fn run_ddg_html(ctx: Work&, attempt: i32) -> i32 {
         log_hop(ctx, 1, attempt, S_HTML, hurl, status, 0, pc, 0, "valid HTML with no results", elapsed, 3);
     } else if pc == E_CAPTCHA {
         log_hop(ctx, 1, attempt, S_HTML, hurl, status, 0, pc, 0, "CAPTCHA / human verification marker in HTML", elapsed, 1);
+    } else if pc == E_BLOCKED {
+        log_hop(ctx, 1, attempt, S_HTML, hurl, status, 0, pc, 0, "blocked / access denied page in HTML", elapsed, 1);
     } else {
         log_hop(ctx, 1, attempt, S_HTML, hurl, status, 0, pc, 0, "malformed or unrecognised HTML body", elapsed, 1);
     }
@@ -1090,6 +1090,8 @@ fn run_ddg_lite(ctx: Work&, attempt: i32) -> i32 {
         log_hop(ctx, 2, attempt, S_LITE, lurl, status, 0, pc, 0, "valid Lite HTML with no results", elapsed, 3);
     } else if pc == E_CAPTCHA {
         log_hop(ctx, 2, attempt, S_LITE, lurl, status, 0, pc, 0, "CAPTCHA / human verification marker in Lite HTML", elapsed, 1);
+    } else if pc == E_BLOCKED {
+        log_hop(ctx, 2, attempt, S_LITE, lurl, status, 0, pc, 0, "blocked / access denied page in Lite HTML", elapsed, 1);
     } else {
         log_hop(ctx, 2, attempt, S_LITE, lurl, status, 0, pc, 0, "malformed or unrecognised Lite HTML body", elapsed, 1);
     }
@@ -1113,9 +1115,7 @@ fn run_with_retries(ctx: Work&, backend: i32) -> i32 {
     }
     return last;
 }
-// ---------------------------------------------------------------------------
 // output: JSON and JSONL contracts
-// ---------------------------------------------------------------------------
 fn mode_name(m: i32) -> const u8[:] { if m == 1 { return "primary"; } if m == 2 { return "recent"; } return "balanced"; }
 fn freshness_name(f: i32) -> const u8[:] { if f == 1 { return "day"; } if f == 2 { return "week"; } if f == 3 { return "month"; } if f == 4 { return "year"; } return "any"; }
 fn conf_label(l: i32) -> const u8[:] { if l == 2 { return "high"; } if l == 1 { return "medium"; } return "low"; }
@@ -1315,9 +1315,7 @@ fn write_jsonl_output(ctx: Work&, ok: bool, code: i32) {
     write_stdout(out);
 }
 fn write_output(ctx: Work&, ok: bool, code: i32) { if ctx.jsonl { write_jsonl_output(ctx, ok, code); } else { write_json_output(ctx, ok, code); } }
-// ---------------------------------------------------------------------------
 // CLI
-// ---------------------------------------------------------------------------
 fn write_help() {
     print("triweb - keyless, provenance-aware, triangulated web search (Goose)");
     print("");
@@ -1336,6 +1334,7 @@ fn write_help() {
     print("                          all / explicit list = merge evidence from listed backends");
     print("  --searxng-url URL       SearXNG base URL (else SEARXNG_URL, then companion url file)");
     print("  --retries N             extra attempts per backend on retryable errors, 0..3 (default 1)");
+    print("  env TRIWEB_PROXY=http://host:port   optional HTTP(S)/SOCKS proxy for transport");
     print("  --max-time MS           wall-clock budget, 100..5000 (default 5000, hard cap 5000)");
     print("  --format json|jsonl     output format (default json); --jsonl is an alias");
     print("  --                      end of options; remaining arguments are query words");

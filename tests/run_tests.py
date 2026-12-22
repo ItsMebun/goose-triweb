@@ -224,6 +224,10 @@ def main() -> int:
         stages = [(h["stage"], h["status"], h["outcome"]) for h in doc["hops"]]
         assert stages == [("vqd", 200, "ok"), ("html", 200, "ok")], stages
         assert doc["triangulation"]["backends_used"] == ["ddg_html"]
+        html_reqs = [r for r in srv.state.requests if r.get("backend") == "ddg_html"]
+        assert html_reqs and "tw_session=ok" in html_reqs[-1]["cookie"], html_reqs[-1] if html_reqs else None
+        assert html_reqs[-1]["origin"] == "https://html.duckduckgo.com"
+        assert html_reqs[-1]["referer"] == "https://html.duckduckgo.com/"
 
     @test("DDG Lite flow + redirect/tracking cleanup")
     def _():
@@ -242,7 +246,10 @@ def main() -> int:
         err_doc(["query", "__empty__", "--backends", "ddg_html", "--retries", "0"], "NO_RESULTS", ddg_env)
         err_doc(["query", "__malformed__", "--backends", "ddg_html", "--retries", "0"], "BACKEND_UNAVAILABLE", ddg_env)
         err_doc(["query", "goose programming language aardappel __vqd_fail__", "--backends", "ddg_html", "--retries", "0"], "CAPTCHA", ddg_env)
+        doc, _ = err_doc(["query", "goose programming language aardappel __blocked200__", "--backends", "ddg_html", "--retries", "0"], "BLOCKED", ddg_env)
+        assert any(h["stage"] == "html" and h["error"] == "BLOCKED" for h in doc["hops"])
         err_doc(["query", "__lite_fail__", "--backends", "ddg_lite", "--retries", "0"], "CAPTCHA", ddg_env)
+        err_doc(["query", "goose programming language aardappel __blocked200__", "--backends", "ddg_lite", "--retries", "0"], "BLOCKED", ddg_env)
         err_doc(["query", "__empty__", "--backends", "ddg_lite", "--retries", "0"], "NO_RESULTS", ddg_env)
         err_doc(["query", "__malformed__", "--backends", "ddg_lite", "--retries", "0"], "BACKEND_UNAVAILABLE", ddg_env)
 
@@ -384,6 +391,15 @@ def main() -> int:
             assert rc == 2 and doc["ok"] is False and doc["error"]["code"] == "USAGE", (args, rc, doc)
         rc, doc, wall, out, err = run(["query", "x", "--domain", "bad host!"])
         assert rc == 2 and doc["error"]["code"] == "USAGE"
+
+    @test("TRIWEB_PROXY is honoured by the transport shim")
+    def _():
+        rc, doc, wall, out, err = run(["query", "goose programming language aardappel", "--backends", "searxng",
+                                        "--searxng-url", sx, "--retries", "0", "--max-time", "1500"],
+                                       {"TRIWEB_PROXY": "http://127.0.0.1:1"}, timeout=8)
+        assert rc == 2 and doc["error"]["code"] == "BACKEND_UNAVAILABLE", doc
+        assert wall < 2.0, f"proxy failure should be quick, took {wall:.2f}s"
+        assert doc["hops"][0]["error"] == "BACKEND_UNAVAILABLE"
 
     @test("version and help do not require network")
     def _():

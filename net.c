@@ -36,6 +36,7 @@ typedef int32_t CURLcode;
 
 #define CURLOPT_WRITEDATA        10001
 #define CURLOPT_URL              10002
+#define CURLOPT_PROXY            10004
 #define CURLOPT_POSTFIELDS       10015
 #define CURLOPT_HTTPHEADER       10023
 #define CURLOPT_HEADERDATA       10029
@@ -235,6 +236,8 @@ int32_t triweb_net_http(const gtri_sl method, const gtri_sl url,
     SO(CURLOPT_WRITEDATA, &rb);
     SO(CURLOPT_HEADERFUNCTION, header_cb);
     SO(CURLOPT_HEADERDATA, &hb);
+    const char *proxy = getenv("TRIWEB_PROXY");
+    if (proxy && proxy[0]) SO(CURLOPT_PROXY, proxy);
     if (slist) SO(CURLOPT_HTTPHEADER, slist);
     if (is_post) {
         SO(CURLOPT_POST, 1L);

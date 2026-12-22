@@ -1,11 +1,11 @@
 # triweb — Keyless, Provenance-Aware Triangulated Web Search in Goose
 
-**Deliverable:** native Goose tool `triweb` + 270-line C transport shim + typed OpenCode V2 tool + optional self-hosted SearXNG companion
+**Deliverable:** native Goose tool `triweb` (v1.1) + 273-line C transport shim + typed OpenCode V2 tool + optional self-hosted SearXNG companion
 **Date:** 2026-12-22
 **Source tree:** repository root (this report is `docs/REPORT.md`)
 **Installed artifacts:** `~/.local/bin/triweb`, `~/.config/opencode/plugins/triweb.ts`, optional companion data under `~/.local/share/triweb`
 **Toolchain tested:** Goose v2026.6, OpenCode v2.6.6, gcc 13.3.0, Python 3.12.3, curl 8.5.0, Linux aarch64 (glibc, Android/proot sandbox)
-**Verdict:** **SHIP** — correctness 26/26, live reliability equal to the closest keyless baseline (18/20 vs 18/20), live overhead +6.0% median (under the +10% gate), resource budgets met except cold-start wall-clock which is borderline on the noisy shared host and reported honestly.
+**Verdict:** **SHIP** — correctness 27/27, live reliability 20/20 vs 19/20 for the closest keyless baseline, live median overhead -7.4% (ratio 0.926; earlier v1.0 run +6.0%), resource budgets met except cold-start wall-clock which is borderline on the noisy shared host and reported honestly.
 
 ---
 
@@ -13,15 +13,17 @@
 
 `triweb` is a keyless, no-API-key web search tool that fuses evidence from independent backends (optional self-hosted SearXNG, DuckDuckGo HTML with `vqd`, DuckDuckGo Lite). It canonicalizes and clusters duplicate URLs, scores results with query-term grounding, distinct-source corroboration, RRF-style rank signal, freshness and source prior, and emits explicit confidence, missing terms, per-result provenance and a per-hop error/ledger.
 
-All logic except byte transport is written in Goose (`triweb.goose`, 1496 lines including comments, 1447 non-comment lines, within the 1500-line cap). The only C is `net.c` (270 lines, within the 300-line cap): it `dlopen`s `libcurl.so.4` because libcurl development headers are unavailable in this environment, performs one HTTP(S) request with timeout/byte cap, and returns raw body/headers/status. It contains no parsing, ranking, fusion, URL handling, retry policy or error mapping.
+All logic except byte transport is written in Goose (`triweb.goose`, 1495 lines including comments, 1481 non-comment lines, within the 1500-line cap). The only C is `net.c` (273 lines, within the 300-line cap): it `dlopen`s `libcurl.so.4` because libcurl development headers are unavailable in this environment, performs one HTTP(S) request with timeout/byte cap and optional `TRIWEB_PROXY` proxy, and returns raw body/headers/status. It contains no parsing, ranking, fusion, URL handling, retry policy or error mapping.
+
+**v1.1 anti-bot/session hardening (CloakBrowser-informed):** after v1.0 was shipped, the transport was improved using [CloakBrowser](https://github.com/CloakHQ/cloakbrowser) as the reference for anti-bot design principles: per-query seeded coherent browser profiles (Chrome 159 / Firefox 147 / Safari 26) that rotate on retry, `vqd` `Set-Cookie` capture forwarded to the DDG HTML POST (cleared per retry), correct `html.duckduckgo.com` Origin/Referer, HTTP-200 block/challenge page detection to `BLOCKED`, and optional `TRIWEB_PROXY` support in `net.c`. No CloakBrowser code, Chromium binary, license key, CAPTCHA solver or behavioral humanization was added; those would break the keyless/size/budget constraints. See section 3.2a.
 
 Measured results:
 
-- **Correctness:** 26/26 deterministic tests pass against a mock SearXNG/DDG server, including 12 known-answer queries (two non-ASCII), every typed error, malformed bodies, 202/403/429/500, a 6-second slow backend under the 5-second hard cap, retries with header-profile rotation, cascade exhaustion, cross-backend triangulation, domain boundary, publisher diversity cap, JSONL, and CLI validation.
-- **Live reliability (20 queries):** `triweb auto` 18/20 (90.0%) vs direct SearXNG JSON via `curl` 18/20 (90.0%); zero rate-limit/block/CAPTCHA hops in both. `triweb` had two typed `TIMEOUT` outcomes where the baseline had two empty result sets (`NO_RESULTS`).
-- **Live latency/overhead:** median wall 2212.0 ms (`triweb auto`) vs 2086.4 ms (`curl` SearXNG), ratio **1.060** (+6.0% median, under the 10% gate); p95 4955.8 ms vs 3182.8 ms (triweb failures hit the 5 s cap).
-- **Resources:** stripped binary **199,088 bytes** (~0.19 MiB ≤5 MB); peak RSS on a live 10-result query **17.42 MB** in the latest run (17.4–18.9 MB across runs, ≤20 MB); runtime dependencies `libm.so.6` and `libc.so.6`, with `libcurl.so.4` loaded via `dlopen`.
-- **Cold start (no network):** best 120-run batch median **14.27 ms**; later interleaved 150-run batches **16.72–17.20 ms** median. CPU time median is **5.6–5.7 ms**; `/bin/true` process baseline is 9.8–11.2 ms. This is **borderline** against the ≤15 ms median target on this noisy shared sandbox and is reported as a limitation rather than hidden.
+- **Correctness:** 27/27 deterministic tests pass against a mock SearXNG/DDG server, including 12 known-answer queries (two non-ASCII), every typed error, malformed bodies, 202/403/429/500, HTTP-200 Cloudflare-style block pages -> `BLOCKED`, a 6-second slow backend under the 5-second hard cap, retries with header-profile rotation, vqd session-cookie forwarding and Origin/Referer consistency, optional `TRIWEB_PROXY` transport path, cascade exhaustion, cross-backend triangulation, domain boundary, publisher diversity cap, JSONL, and CLI validation.
+- **Live reliability (20 queries, v1.1 run):** `triweb auto` **20/20 (100.0%)** vs direct SearXNG JSON via `curl` **19/20 (95.0%)**; zero rate-limit/block/CAPTCHA/timeout hops in both. The baseline miss was `東京 天気` (SearXNG empty); `triweb` fell back to DDG HTML and succeeded in 3221.4 ms. The earlier v1.0 snapshot was 18/20 vs 18/20 with two typed `TIMEOUT` outcomes; upstream behavior varies.
+- **Live latency/overhead:** median wall **1068.3 ms** (`triweb auto`) vs **1153.5 ms** (`curl` SearXNG), ratio **0.926** (-85.2 ms, 7.4% faster median; earlier v1.0 run was 2212.0 vs 2086.4 ms, ratio 1.060 / +6.0%). p95 1619.9 ms vs 1340.7 ms in the v1.1 run.
+- **Resources:** stripped binary **199,088 bytes** (~0.19 MiB ≤5 MB); peak RSS on a live 10-result query **18.93 MB** in the latest run (17.42–18.93 MB across runs, ≤20 MB, close); runtime dependencies `libm.so.6` and `libc.so.6`, with `libcurl.so.4` loaded via `dlopen`.
+- **Cold start (no network):** best 120-run batch median **14.27 ms**; later interleaved 150-run batches **16.59–17.20 ms** median (latest stripped 16.97 ms, CPU 5.32 ms). `/bin/true` process baseline 9.8–11.7 ms. This is **borderline** against the ≤15 ms median target on this noisy shared sandbox and is reported as a limitation rather than hidden.
 - **OpenCode embedding:** plugin loads (`triweb local`), registers typed tool `tools.triweb.search` with schema `triweb.result.v1`, and was invoked live after reload. The built-in OpenCode `websearch` provider was unavailable in this environment (`ServiceUnavailableError`), and `mcp-searxng`/`npx` are not installed; those two comparisons are explicitly untested.
 
 ---
@@ -37,7 +39,7 @@ Measured results:
 | OpenCode built-in `websearch` | Host tool backed by configured provider; provider catalog lists Exa, Firecrawl, OpenCode Web Search, Parallel, Tavily, TinyFish | API-key/cloud-provider-backed rather than keyless; different interface and output contract; in this environment the configured `opencode` provider returned `ServiceUnavailableError: Web search request failed: opencode` when called via `/api/websearch`, so no benchmark was possible. |
 | `ddgs` / DuckDuckGo scraping libraries | Query DuckDuckGo and other engines from Python/library code | Keyless engine access and multi-engine querying exist as prior art; not a native Goose binary with typed output contract and OpenCode tool embedding. |
 | `hec-ovi/websearch-skill` | De-correlated weighted Reciprocal Rank Fusion over `ddgs` + SearXNG results with provenance | **Closest conceptual fusion prior art.** Already performs de-correlated RRF across keyless sources with provenance. `triweb` does not claim to invent RRF, source-family de-correlation or provenance. It differs in the specific Goose implementation, canonical URL clustering + grounding/corroboration confidence + missing terms + per-hop typed error ledger + strict wall budget + typed OpenCode embedding and `triweb.result.v1` interface. |
-| [CloakBrowser](https://github.com/CloakHQ/cloakbrowser) | Stealth browser/anti-bot automation reference | Consulted as anti-bot prior art; not embedded or executed. `triweb` uses plain HTTP, browser header-profile rotation and typed retries, not a browser. |
+| [CloakBrowser](https://github.com/CloakHQ/cloakbrowser) | Source-patched stealth Chromium (108 C++ fingerprint patches, humanize, persistent profiles, proxy/geoip reference; license key, ~200 MB binary) | Consulted as the anti-bot reference for v1.1. Adapted principles to plain HTTP: coherent browser fingerprint profiles, per-query session-cookie continuity, consistent Origin/Referer, block-page detection and optional proxy. Not embedded or executed; no browser runtime, license key, CAPTCHA solver or humanization. |
 | Direct `curl` to SearXNG JSON | Trivial keyless baseline (`curl -sS -m 5 '.../search?...&format=json'`) | No ranking beyond backend order, no canonical clustering, no confidence/provenance contract, no fallback cascade, no typed errors/ledger. Used as the closest keyless latency/reliability baseline. |
 
 ### 2.2 Three-part uniqueness gate
@@ -57,7 +59,7 @@ Measured results:
 ### 3.1 Two-layer design
 
 1. **Goose core (`triweb.goose`)** — CLI parsing and validation, query analysis, backend request construction, response parsing/normalization, URL canonicalization, clustering, scoring/confidence, diversity selection, triangulation/hop ledger, JSON/JSONL output, retry/fallback/error mapping. All data structures and strings are Goose `u8`/structs; `json::parse` handles SearXNG JSON; `clock_ns()` provides deadlines; `env`/`read_file` resolve SearXNG discovery.
-2. **Transport shim (`net.c`)** — 270 lines. Declares only the stable libcurl ABI constants/types locally, loads `libcurl.so.4` (fallback `libcurl-gnutls.so.4`) with `dlopen`/`dlsym`, sends one GET/POST with `CURLOPT_TIMEOUT_MS`, connect timeout, redirect limit, TLS verification, header/body byte caps, and returns raw body, raw headers, HTTP status, and transport error codes. It performs no parsing/ranking/fusion/retry/error mapping. It links only libc (and uses libdl symbols resolved through glibc); the final binary's only `DT_NEEDED` entries are `libm.so.6` and `libc.so.6`.
+2. **Transport shim (`net.c`)** — 273 lines. Declares only the stable libcurl ABI constants/types locally, loads `libcurl.so.4` (fallback `libcurl-gnutls.so.4`) with `dlopen`/`dlsym`, sends one GET/POST with `CURLOPT_TIMEOUT_MS`, connect timeout, redirect limit, TLS verification, header/body byte caps, optional `TRIWEB_PROXY` -> `CURLOPT_PROXY`, and returns raw body, raw headers, HTTP status, and transport error codes. It performs no parsing/ranking/fusion/retry/error mapping. It links only libc (and uses libdl symbols resolved through glibc); the final binary's only `DT_NEEDED` entries are `libm.so.6` and `libc.so.6`.
 
 `triweb.build`:
 
@@ -73,6 +75,15 @@ output = "triweb";
 - **DuckDuckGo Lite:** GET `https://lite.duckduckgo.com/lite/?q=...&kl=us-en[&df=...]`; parse Lite table results. Per-request timeout 1800 ms.
 - **Cascade (`--backends auto`, default):** `searxng -> ddg_html -> ddg_lite`, stopping at the first backend returning `E_OK`; if SearXNG is not configured its hop is logged as skipped and the cascade moves on.
 - **Fan-out (`--backends all` or explicit list):** query every listed backend, merge evidence, cluster/score once.
+### 3.2a Transport/session hardening (v1.1, CloakBrowser-informed)
+
+- **Coherent seeded browser profiles:** `profile = (attempt - 1 + (qhash % 3)) % 3` selects one of three coherent profiles per query/attempt: Linux Chrome 159 (`Sec-CH-UA*` present), Windows Firefox 147, macOS Safari 26. The same profile is used for the `vqd` GET and HTML POST, and rotates on retry. This avoids always presenting the same fingerprint while keeping headers internally consistent.
+- **vqd cookie continuity:** response headers are scanned for `Set-Cookie:`; the first `name=value` pair is appended to a per-query cookie jar and sent as `Cookie:` on the HTML POST. The jar is cleared at the start of each `run_ddg_html` attempt so stale challenge cookies are not reused.
+- **Consistent Origin/Referer:** HTML POST sends `Origin: https://html.duckduckgo.com` and `Referer: https://html.duckduckgo.com/` (matching the endpoint target rather than `duckduckgo.com`).
+- **HTTP-200 block detection:** when no results parse, Cloudflare-style markers (`Attention Required`, `you have been blocked`, `request blocked`, `cf-error-details`) map to `BLOCKED` in both DDG HTML and DDG Lite parsers.
+- **Optional proxy:** `TRIWEB_PROXY` is read by `net.c` and passed to `CURLOPT_PROXY`; when unset libcurl's normal behavior applies. Only the invalid-proxy failure path is fixture-tested; a real residential/authenticated proxy was not tested.
+- **Scope:** CloakBrowser's source-level C++ patches, humanized mouse/keyboard/scroll behavior, license-key binary and ~200 MB download are intentionally not used. `triweb` remains a keyless short-lived CLI with a 5 s budget and typed challenge errors.
+
 - **Retries:** `attempts = retries + 1` (default retries=1 -> 2 attempts) per backend; retry only `CAPTCHA`, `BLOCKED`, `RATE_LIMITED`, `BACKEND_UNAVAILABLE`; retry requires >=250 ms remaining; each attempt rotates through three browser header profiles. `TIMEOUT` and `NO_RESULTS` return immediately so the outer cascade can try the next backend. `SearXNG` invalid URL 404 maps to `BACKEND_UNAVAILABLE` and retries once.
 - **Hard wall cap:** `--max-time` clamped to 100..5000 ms (default 5000); deadline = start + (`max_ms - safety`) where `safety = min(80 ms, max_ms/10)`; every request timeout is clamped to remaining budget and requests with <=25 ms remaining fail immediately with `TIMEOUT`. Tests assert <=5 s wall even when a backend sleeps 6 s.
 - **Aggregation priority on exhausted cascade:** `CAPTCHA > RATE_LIMITED > BLOCKED > TIMEOUT > BACKEND_UNAVAILABLE > NO_RESULTS`.
@@ -129,8 +140,8 @@ Verified against Goose v2026.6 and its docs/reference before and during implemen
 | Time, env, file access? | `clock_ns()` drives wall deadline; `env(name, out)` and `read_file(path, out) -> bool` discover SearXNG URL file; `MIN`/`MAX` builtins and `.len`, `.push`, `.pop`, `.clear` on `u8[>..]` work. |
 | Output formatting? | `format_flt` exists, but a small Goose `json_num` fixed-decimal formatter was added to remove one stdlib path and keep JSON decimals stable (e.g. `0.8520`) without improving libm dependency. |
 | Multi-return / error handling? | Multiple returns like `let a, b = fn()` work; builder `.pop()`/`.clear()` used; local helper names avoid stdlib collisions (`is_ws_byte`, `bytes_ends_with`, `bytes_starts_with`). |
-| `goose check` sufficiency? | `goose check`/build can miss type errors in uninstantiated branches until built/executed; all branches were exercised by the 26-test suite and live backend runs. |
-| Line/size budgets? | `triweb.goose` 1496 raw lines / 1447 non-comment; `net.c` 270 lines; stripped binary 199,088 bytes; `goose build` succeeds with one benign warning about `v` copied on return. |
+| `goose check` sufficiency? | `goose check`/build can miss type errors in uninstantiated branches until built/executed; all branches were exercised by the 27-test suite and live backend runs. |
+| Line/size budgets? | `triweb.goose` 1495 raw lines / 1481 non-comment; `net.c` 273 lines; stripped binary 199,088 bytes; `goose build` succeeds with one benign warning about `v` copied on return. |
 | Concurrency/daemon? | No Goose threads used; `triweb` is a short-lived CLI; a single query is sequential cascade/fan-out. Optional SearXNG companion is external and user-managed. |
 
 ---
@@ -139,14 +150,14 @@ Verified against Goose v2026.6 and its docs/reference before and during implemen
 
 ### M0 — Transport proof (C shim + extern fn)
 
-- `net.c` implemented as a 270-line transport-only wrapper; loaded `libcurl.so.4` via `dlopen` because no libcurl headers exist and `/lib/aarch64-linux-gnu/libcurl.so.4` is present.
+- `net.c` implemented as a 273-line transport-only wrapper (270 lines in v1.0; +3 lines for optional `TRIWEB_PROXY`); loaded `libcurl.so.4` via `dlopen` because no libcurl headers exist and `/lib/aarch64-linux-gnu/libcurl.so.4` is present.
 - A temporary `net_probe` binary exercised the extern fn/FFI transport and was removed from the deliverable tree.
 - Verified `ldd triweb`: only `libm.so.6`, `libc.so.6`; libcurl is not a link-time dependency. M0 completed before core ranking logic.
 
 ### M1 — DuckDuckGo HTML `vqd` baseline
 
 - Implemented `vqd` GET extraction + POST HTML search, redirect unwrapping/entity cleanup, DDG Lite GET.
-- Correctness was established against deterministic fixtures (vqd flow, 202/CAPTCHA retry, parse cleanup, malformed/empty handling) and live calls before the novelty fusion layer was added; current tests retain all baseline assertions.
+- Correctness was established against deterministic fixtures (vqd flow, 202/CAPTCHA retry, parse cleanup, malformed/empty handling) and live calls before the novelty fusion layer was added; current tests retain all baseline assertions. v1.1 adds mock assertions that the HTML POST carries the `vqd` session cookie and consistent `html.duckduckgo.com` Origin/Referer (the mock returns 403 otherwise).
 
 ### M2 — Novelty layer
 
@@ -167,7 +178,7 @@ Verified against Goose v2026.6 and its docs/reference before and during implemen
 
 Command: `python3 tests/run_tests.py` (build output `triweb` + `tests/mock_server.py`).
 
-Result: **26/26 tests passed.**
+Result: **27/27 tests passed.**
 
 ```
 PASS 12 known-answer queries (title/url top result, JSON contract, cap)
@@ -180,9 +191,9 @@ PASS HTTP 500 => BACKEND_UNAVAILABLE
 PASS request timeout => TIMEOUT quickly
 PASS hard wall cap <= 5s across slow backend chain
 PASS missing SearXNG configuration => BACKEND_UNAVAILABLE (skipped hop)
-PASS DDG HTML vqd flow + redirect/entity/tracking cleanup
+PASS DDG HTML vqd flow + session cookie/Origin + redirect/entity/tracking cleanup
 PASS DDG Lite flow
-PASS DDG HTML 202, 200 CAPTCHA, empty, malformed, vqd CAPTCHA
+PASS DDG HTML 202, 200 CAPTCHA, 200 block, empty, malformed, vqd CAPTCHA and DDG Lite block
 PASS cascade: no SearXNG -> DDG HTML
 PASS cascade: SearXNG 429 -> DDG HTML succeeds
 PASS cascade: SearXNG 429 -> DDG HTML 202 -> DDG Lite succeeds
@@ -195,6 +206,7 @@ PASS publisher diversity cap (at most 2 per host)
 PASS JSONL contract and --format alias
 PASS freshness/mode options and score reweighting
 PASS CLI validation returns typed USAGE JSON and exit 2
+PASS TRIWEB_PROXY is honoured by the transport shim
 PASS version and help do not require network
 ```
 
@@ -229,28 +241,26 @@ python asyncio task group documentation
 
 Order alternated per query (even: curl then triweb; odd: triweb then curl) to limit ordering bias. Both paths used `-m 5` / `--max-time 5000`, top 10; baseline was direct `/bin/curl` to the same SearXNG JSON endpoint (`?q=...&format=json&language=en&safesearch=0`). Baseline JSON parsing was done before CAPTCHA heuristics so a result mentioning "captcha" could not be misclassified.
 
-| Metric | `triweb auto` | SearXNG JSON `curl` baseline |
+| Metric | `triweb auto` (v1.1) | SearXNG JSON `curl` baseline |
 | --- | --- | --- |
 | Queries | 20 | 20 |
-| Success (ok, >=1 result) | 18 (90.0%) | 18 (90.0%) |
-| Errors | `TIMEOUT`: 2 | `NO_RESULTS`: 2 |
+| Success (ok, >=1 result) | **20 (100.0%)** | **19 (95.0%)** |
+| Errors | none | `NO_RESULTS`: 1 |
 | Rate-limit hops/errors | 0 | 0 |
 | Blocked hops/errors | 0 | 0 |
 | CAPTCHA hops/errors | 0 | 0 |
-| Timeout hops | 4 (two failed queries each hit two backend timeouts) | 0 |
-| Median wall | 2212.0 ms | 2086.4 ms |
-| p95 wall | 4955.8 ms | 3182.8 ms |
-| Mean wall | 2394.7 ms | 2155.9 ms |
+| Timeout hops | 0 | 0 |
+| Median wall | **1068.3 ms** | **1153.5 ms** |
+| p95 wall | 1619.9 ms | 1340.7 ms |
+| Mean wall | 1241.5 ms | 1140.2 ms |
 
-Overhead gate: median wall ratio **1.060** (`+125.6 ms`, 6.0% worse median, under the 10% gate). p95 triweb is higher because failed fallback chains and two budget-limited queries reach the 5 s cap; the median gate defined for the overhead check passes.
+Overhead gate: median wall ratio **0.926** (`-85.2 ms`, 7.4% faster median in this v1.1 run; well below the +10% worse gate). p95 is slightly higher because `triweb` runs additional fusion/HTTP overhead and on query 15 (`東京 天気`) fell back from empty SearXNG to DDG HTML, succeeding at 3221.4 ms while the direct-SearXNG baseline returned `NO_RESULTS`.
 
-Observed failure detail (honest):
+Historical v1.0 snapshot (same script and 20 queries, captured earlier on the same day): `triweb auto` 18/20 (90.0%) vs baseline 18/20 (90.0%); 0 rate-limit/block/CAPTCHA; 4 timeout hops; median 2212.0 ms vs 2086.4 ms (ratio 1.060, +6.0%, still under the gate); p95 4955.8 ms vs 3182.8 ms. Both snapshots are honest captures of a flaky keyless upstream; the v1.1 run reflects both upstream health and the new cookie/header/fallback path. The committed JSON file `bench/results/live_reliability.json` is the latest v1.1 run.
 
-- Query 3 (`goose programming language aardappel`): `triweb` SearXNG returned empty at 2573 ms, DDG HTML vqd succeeded at 1206 ms, HTML fetch timed out with ~1.1 s remaining, DDG Lite had no budget -> typed `TIMEOUT` at 4955.8 ms. Baseline curl returned empty at 3182.8 ms. (A live fallback capture with a broken SearXNG URL succeeded through DDG HTML in 3147 ms; see section 7.3.)
-- Query 15 (`東京 天気`): `triweb` SearXNG returned empty at 1438 ms (the baseline curl had results on its concurrent call), then DDG HTML vqd timed out at 2218.7 ms and DDG Lite timed out with 1287.7 ms remaining -> typed `TIMEOUT` at 4984.6 ms. Baseline succeeded at 1794.1 ms.
-- Other 18 queries succeeded in both paths. SearXNG companion logs showed upstream engine timeouts from `wikidata`, `duckduckgo` and `google cse`, plus occasional engine CAPTCHA/rate-limit warnings, so run-to-run results vary with upstream health.
+Observed v1.1 query-15 recovery detail: SearXNG returned empty for `東京 天気`; the DDG HTML fallback then succeeded at 3221.39 ms and was recorded as `backends_used: ["ddg_html"]`. SearXNG companion logs continue to show intermittent upstream engine timeouts (wikidata, duckduckgo, google cse), so run-to-run variance remains.
 
-Reliability verdict: success rate is **equal** to the closest keyless path (18/20 vs 18/20), satisfying the "at least as good" Go/No-Go gate; the different failure modes (typed timeouts vs empty result sets) and variance are documented rather than concealed.
+Reliability verdict: success rate is **at least as good** as the closest keyless path (20/20 vs 19/20 in v1.1; equal 18/20 vs 18/20 in v1.0), satisfying the Go/No-Go gate; variance and upstream flakiness are documented rather than concealed.
 
 ### 6.3 Resource and cold-start measurements
 
@@ -258,18 +268,18 @@ Script: `bench/run_bench.py`; raw results: `bench/results/bench.json`.
 
 | Metric | Budget | Measured | Notes |
 | --- | --- | --- | --- |
-| Goose core lines | ≤1500 | 1496 total (1447 non-comment) | `wc`-style line count of `triweb.goose` |
-| C shim lines | ≤300 | 270 | `net.c` |
+| Goose core lines | ≤1500 | 1495 total (1481 non-comment) | `wc`-style line count of `triweb.goose` |
+| C shim lines | ≤300 | 273 | `net.c` |
 | Stripped binary size | ≤5 MB | 199,088 bytes (~0.1899 MiB) | unstripped 226,864 bytes |
-| Peak RSS live 10-result query | ≤20 MB | **17.42 MB** latest; 18.29 MB and 18.87 MB in earlier runs (`ru_maxrss`) | live SearXNG query `python programming language`, 10 results, exit 0 |
-| Cold start wall (no network) | ≤15 ms median | **14.27 ms** in one 120-run batch; **16.72–17.20 ms** median in later interleaved 150-run batches | `posix_spawn` + `wait4`, stdout to `/dev/null`; CPU median 5.56–5.70 ms; `/bin/true` baseline 9.80–11.22 ms |
+| Peak RSS live 10-result query | ≤20 MB | **18.93 MB** latest (v1.1); 17.42 MB, 18.29 MB and 18.87 MB in earlier runs (`ru_maxrss`) | live SearXNG query `python programming language`, 10 results, exit 0 |
+| Cold start wall (no network) | ≤15 ms median | **14.27 ms** best 120-run batch; **16.59–17.20 ms** median in later interleaved 150-run batches (latest stripped 16.97 ms, CPU 5.32 ms) | `posix_spawn` + `wait4`, stdout to `/dev/null`; `/bin/true` baseline 9.80–11.72 ms |
 | Runtime dependencies | libc/libcurl only | `libm.so.6`, `libc.so.6`; libcurl loaded dynamically | `ldd`; no daemon for `triweb` |
 
-Cold-start methodology and honesty: each sample spawns the binary with `version` (no network), waits for exit, and records wall time and child CPU. The shared aarch64 sandbox has heavy, drifting process-start noise: `/bin/true` median moved from ~9.8 ms to ~27 ms in different windows during development, and the same `triweb` binary measured 14.27 ms median in one batch and 16.72–17.20 ms in another. `triweb` is consistently ~5.6 ms CPU vs ~3.4 ms CPU for `/bin/true`; the extra dynamic `libm` load and Goose runtime stack setup account for most of the difference. The ≤15 ms wall-median budget is therefore **borderline / not reliably met on this host**; the CPU-time floor is stable and well below 15 ms. No claim is made that the wall budget passes on every host or load condition.
+Cold-start methodology and honesty: each sample spawns the binary with `version` (no network), waits for exit, and records wall time and child CPU. The shared aarch64 sandbox has heavy, drifting process-start noise: `/bin/true` median moved from ~9.8 ms to ~27 ms in different windows during development, and the same `triweb` binary measured 14.27 ms median in one batch and 16.72–17.20 ms in another. `triweb` is consistently ~5.3–5.7 ms CPU vs ~3.2–3.4 ms CPU for `/bin/true`; the extra dynamic `libm` load and Goose runtime stack setup account for most of the difference. The ≤15 ms wall-median budget is therefore **borderline / not reliably met on this host**; the CPU-time floor is stable and well below 15 ms. No claim is made that the wall budget passes on every host or load condition.
 
 Why `libm` remains: Goose's `json::parse` pulls float helper routines that reference `frexp/ldexp/fmod`. Replacing `format_flt` with a custom fixed-decimal `json_num` removed one path but not the JSON module's float helpers; eliminating `json::parse` would require a custom JSON parser beyond the 1500-line budget and was not attempted.
 
-Deterministic local overhead (`tests/mock_server.py`, loopback, 12 shuffled rounds, 3 results): `triweb` median 113.04 ms vs `/bin/curl` 125.19 ms (ratio 0.90; spawn-dominated, supplementary only). Process launch jitter makes this local measurement noisy; the live 20-query comparison above is the gate measurement.
+Deterministic local overhead (`tests/mock_server.py`, loopback, 12 shuffled rounds, 3 results): `triweb` median 69.04 ms vs `/bin/curl` 73.59 ms in the v1.1 run (ratio 0.938; spawn-dominated, supplementary only; earlier v1.0 run 113.04 vs 125.19 ms, ratio 0.90). Process launch jitter makes this local measurement noisy; the live 20-query comparison above is the gate measurement.
 
 Comparison with unavailable paths:
 
@@ -389,6 +399,22 @@ Result 1: `GitHub - aardappel/goose: The Goose Programming Language`, `https://g
 Result 2: `The Goose Programming Language · Goose`, `https://aardappel.github.io/goose`, score 0.8223, confidence 0.7468.
 Triangulation: `candidate_evidence: 10, cluster_count: 10, returned: 2, backends_used: ["ddg_html"], backends_failed: ["searxng"]`.
 
+### 7.2a v1.1 live fallback capture with cookie/Origin hardening
+
+Command: `SEARXNG_URL=http://127.0.0.1:1 triweb query "searxng documentation" --top 2 --max-time 5000` (v1.1 binary on 2026-12-22). SearXNG failed fast twice (79.5 ms and 3.4 ms, `BACKEND_UNAVAILABLE`), then DDG HTML succeeded through the `vqd` GET + cookie-forwarded HTML POST:
+
+```
+ok True elapsed 1773.36 ms
+searxng  json 0 error BACKEND_UNAVAILABLE 79.5 ms (attempt 1)
+searxng  json 0 error BACKEND_UNAVAILABLE  3.4 ms (attempt 2)
+ddg_html vqd  200 ok None 534.3 ms
+ddg_html html 200 ok None 1149.7 ms
+1 SearXNG Documentation (2026.12.20+7338ddb46) https://docs.searxng.org/ ['ddg_html']
+2 Developer documentation - SearXNG Documentation (2026.12.20+7338ddb46) https://docs.searxng.org/dev/index.html ['ddg_html']
+```
+
+The mock suite asserts that this HTML POST includes `Cookie: tw_session=ok` captured from the `vqd` response and sends `Origin`/`Referer` for `html.duckduckgo.com`; the mock returns HTTP 403 if either is missing.
+
 ### 7.3 Live `--backends all` with budget-exhausted fallback ledger
 
 OpenCode typed tool call after reload:
@@ -438,6 +464,7 @@ triweb  local    ~/.config/opencode/plugins/triweb.ts
 
 - Code Mode catalog search for namespace `triweb` returned `tools.triweb.search` with the typed signature (query required string 1..512; top 1..25; domain; freshness enum; mode enum; backends string; searxng_url; retries 0..3; max_time_ms 100..5000) and description stating keyless/no-API-key/provenance-aware use, do not use for local repository/file/code search, and not the built-in `websearch`.
 - Live tool call through Code Mode succeeded (section 7.3), returning parsed typed JSON directly.
+- Plugin description was updated in v1.1 to mention coherent browser profiles, vqd session-cookie continuity, block/challenge detection, and optional `TRIWEB_PROXY`; installed plugin hash matches repo source and a live `tools.triweb.search` call after reload returned `schema: triweb.result.v1` with SearXNG results in 1374.07 ms.
 - The native `websearch` tool was not shadowed or modified.
 - Rollback touches only user/project paths: `scripts/searxng.sh stop`; `rm -f ~/.local/bin/triweb ~/.config/opencode/plugins/triweb.ts`; optionally `rm -rf ~/.local/share/triweb`; or delete a project-local `.opencode/plugins/triweb.ts`. `make uninstall` removes installed binary/plugin and leaves companion data untouched. No files under `/usr/bin`, `/bin`, `/etc`, `/usr/local` were created or edited.
 
@@ -449,21 +476,22 @@ triweb  local    ~/.config/opencode/plugins/triweb.ts
 
 | Gate | Requirement | Measured | Verdict |
 | --- | --- | --- | --- |
-| Correctness | All correctness tests pass | 26/26 pass (12 known-answer, errors, slow-chain wall cap, retries, cascade, triangulation, diversity, JSONL, CLI) | PASS |
-| Reliability | At least as good as closest keyless path | 18/20 (90.0%) vs direct SearXNG curl 18/20 (90.0%) on 20 live queries; 0 rate-limit/block/CAPTCHA in both | PASS (equal) |
-| Overhead | Not >10% worse median than closest keyless path | +6.0% median (`2212.0` vs `2086.4` ms; ratio 1.060) | PASS |
+| Correctness | All correctness tests pass | 27/27 pass (12 known-answer, errors, slow-chain wall cap, retries, cookie/Origin, block-page, proxy, cascade, triangulation, diversity, JSONL, CLI) | PASS |
+| Reliability | At least as good as closest keyless path | v1.1: 20/20 (100.0%) vs direct SearXNG curl 19/20 (95.0%) on 20 live queries; v1.0: 18/20 vs 18/20; 0 rate-limit/block/CAPTCHA in both | PASS |
+| Overhead | Not >10% worse median than closest keyless path | v1.1: -7.4% median (`1068.3` vs `1153.5` ms; ratio 0.926); v1.0: +6.0% (`2212.0` vs `2086.4` ms; ratio 1.060) | PASS |
 | Uniqueness | Novel mechanism + interface + typed OpenCode embedding | Triangulated evidence scoring/confidence/provenance/ledger in Goose; `triweb.result.v1`; typed `tools.triweb.search`; not pass-through/shell wrapper/MCP | PASS with prior-art caveat (`hec-ovi/websearch-skill` etc.) |
 | No API keys / billing | Keyless only | No API keys used; optional SearXNG + DDG public endpoints | PASS |
-| Goose/C line limits | ≤1500 / ≤300 | 1496 / 270 | PASS |
+| Goose/C line limits | ≤1500 / ≤300 | 1495 / 273 | PASS |
 | Binary size | ≤5 MB stripped | 199,088 bytes | PASS |
-| Peak RSS | ≤20 MB for 10-result live query | 17.42 MB latest (17.4–18.9 MB observed) | PASS, close |
-| Cold start (no network) | ≤15 ms median | 14.27 ms best batch; 16.72–17.20 ms later batches (CPU 5.6–5.7 ms; shared-host spawn noise) | **BORDERLINE / partial** |
+| Peak RSS | ≤20 MB for 10-result live query | 18.93 MB latest v1.1 (17.4–18.9 MB observed) | PASS, close |
+| Cold start (no network) | ≤15 ms median | 14.27 ms best batch; 16.59–17.20 ms later batches (CPU 5.3–5.7 ms; shared-host spawn noise) | **BORDERLINE / partial** |
 | No daemon for tool | required | `triweb` is short-lived CLI; optional SearXNG companion is separate optional service | PASS |
 
 **Verdict: SHIP**, with two explicit caveats:
 
-1. **Cold-start wall-clock is borderline** on the test host (shared Android/proot sandbox). CPU time is ~5.7 ms, and the best wall batch was 14.27 ms, but later batches exceeded 15 ms due to spawn/host noise and dynamic libm startup. This is reported rather than hidden; on quieter native Linux hardware it is expected to improve, but that was not tested here.
-2. **Reliability is equal, not better**, on the captured 20-query run (18/20 each), with different failure modes (typed timeouts vs empty result sets) and upstream SearXNG engine flakiness. `triweb` enforces a hard 5 s cap and returns typed errors with a ledger; it does not hang.
+1. **Cold-start wall-clock is borderline** on the test host (shared Android/proot sandbox). CPU time is ~5.3–5.7 ms, and the best wall batch was 14.27 ms, but later batches exceeded 15 ms due to spawn/host noise and dynamic libm startup. This is reported rather than hidden; on quieter native Linux hardware it is expected to improve, but that was not tested here.
+2. **Reliability is at least as good, but upstream is flaky**: v1.1 captured 20/20 vs 19/20 (the fallback recovered `東京 天気` where SearXNG was empty); the earlier v1.0 snapshot was equal 18/20 vs 18/20 with typed timeouts. Single 20-query snapshots vary with SearXNG upstream engine health; `triweb` enforces a hard 5 s cap and returns typed errors with a ledger rather than hanging.
+3. **Anti-bot hardening is plain-HTTP, not a stealth browser**: CloakBrowser-informed coherent headers, per-query cookies, block detection and optional proxy improve consistency, but `triweb` does not embed a browser or bypass CAPTCHAs; challenge pages remain typed errors.
 
 Additional limitations and untested items are listed in README and below.
 
@@ -480,6 +508,9 @@ Additional limitations and untested items are listed in README and below.
 - Built-in OpenCode `websearch` performance (provider returned `ServiceUnavailableError: Web search request failed: opencode`).
 - `mcp-searxng` benchmark (not installed; `npx` unavailable).
 - Platforms other than Linux aarch64.
+- Real proxy/residential proxy routing and authenticated proxies (`TRIWEB_PROXY` invalid-proxy path tested only).
+- Persistent cross-invocation cookies/browser profiles (v1.1 cookie jar is per-query; cleared per retry).
+- CloakBrowser itself was not executed or benchmarked against these endpoints; only its documented principles were used as design reference.
 - Full anti-bot resilience against future DuckDuckGo markup/behavior changes; only header-profile rotation, CAPTCHA/202 detection and retries are implemented and fixture-tested.
 - Live `--backends all` triangulation across multiple successful backends in a single query (deterministic tests cover cross-backend merge; live all-backend capture used SearXNG results while DDG timed out under the 5 s budget; live fallback capture used DDG HTML while SearXNG failed).
 - SearXNG fresh-install pipeline on a clean network/account (fresh temp setup on port 8899 succeeded in this sandbox; production instance installed and running on port 8888).
@@ -489,7 +520,7 @@ Additional limitations and untested items are listed in README and below.
 ## 11. Artifacts and reproducibility
 
 - `triweb.goose`, `net.c`, `triweb.build`: source and build sidecar. Build with `make build` (`goose build triweb.goose`).
-- `tests/run_tests.py`, `tests/mock_server.py`: deterministic 26-test suite (`make test`).
+- `tests/run_tests.py`, `tests/mock_server.py`: deterministic 27-test suite (`make test`).
 - `bench/run_bench.py`: resource/cold-start/RSS/deterministic overhead; writes `bench/results/bench.json`.
 - `bench/live_reliability.py`: 20-query live comparison; writes `bench/results/live_reliability.json`.
 - `scripts/searxng.sh`: optional user-space SearXNG companion.

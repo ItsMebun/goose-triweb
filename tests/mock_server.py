@@ -231,11 +231,14 @@ class Handler(BaseHTTPRequestHandler):
     def state(self) -> State:
         return self.server.state  # type: ignore[attr-defined]
 
-    def _send(self, status: int, body: str | bytes, ctype: str = "text/html; charset=utf-8") -> None:
+    def _send(self, status: int, body: str | bytes, ctype: str = "text/html; charset=utf-8",
+              extra_headers: list[tuple[str, str]] | None = None) -> None:
         data = body.encode("utf-8") if isinstance(body, str) else body
         self.send_response(status)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
+        for k, v in (extra_headers or []):
+            self.send_header(k, v)
         self.end_headers()
         try:
             self.wfile.write(data)
@@ -323,7 +326,8 @@ class Handler(BaseHTTPRequestHandler):
         if "__vqd_fail__" in q:
             self._send(202, "<html><body>Human verification required on vqd</body></html>")
             return
-        self._send(200, "<!doctype html><html><body><script>vqd=\"" + VQD + "\";</script></body></html>")
+        self._send(200, "<!doctype html><html><body><script>vqd=\"" + VQD + "\";</script></body></html>",
+                   extra_headers=[("Set-Cookie", "tw_session=ok; Path=/; HttpOnly")])
 
     def _html_fixture(self, q: str) -> str:
         fx = fixture_for(q)
@@ -352,9 +356,16 @@ class Handler(BaseHTTPRequestHandler):
         q = (form.get("q") or [""])[0]
         vqd = (form.get("vqd") or [""])[0]
         ua = self.headers.get("User-Agent", "")
-        self.state.record({"backend": "ddg_html", "q": q, "path": "/html", "ua": ua, "vqd": vqd})
+        cookie = self.headers.get("Cookie", "")
+        origin = self.headers.get("Origin", "")
+        referer = self.headers.get("Referer", "")
+        self.state.record({"backend": "ddg_html", "q": q, "path": "/html", "ua": ua, "vqd": vqd,
+                           "cookie": cookie, "origin": origin, "referer": referer})
         if vqd != VQD:
             self._send(400, "missing or invalid vqd", "text/plain")
+            return
+        if "tw_session=ok" not in cookie or origin != "https://html.duckduckgo.com" or referer != "https://html.duckduckgo.com/":
+            self._send(403, "missing session cookie or inconsistent browser origin", "text/plain")
             return
         with self.state.lock:
             self.state.html_uas.append(ua)
@@ -382,6 +393,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if "__captcha200__" in q:
             self._send(200, '<!doctype html><html><body><div class="anomaly-modal">Human verification</div></body></html>')
+            return
+        if "__blocked200__" in q:
+            self._send(200, '<!doctype html><html><head><title>Attention Required! | Cloudflare</title></head><body>cf-error-details</body></html>')
             return
         self._send(200, self._html_fixture(q))
 
@@ -421,6 +435,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if "__captcha200__" in q:
             self._send(200, '<!doctype html><html><body><div class="anomaly-modal">Human verification</div></body></html>')
+            return
+        if "__blocked200__" in q:
+            self._send(200, '<!doctype html><html><head><title>Attention Required! | Cloudflare</title></head><body>cf-error-details</body></html>')
             return
         self._send(200, self._lite_fixture(q))
 
