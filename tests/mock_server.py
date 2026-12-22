@@ -1,0 +1,443 @@
+#!/usr/bin/env python3
+"""Deterministic local mock for SearXNG JSON, DDG vqd+HTML and DDG Lite.
+
+Used by tests/run_tests.py to exercise parsing, error mapping, retries,
+canonicalisation, cascade order and triangulation without the public internet.
+The tool points at this server through --searxng-url and the documented
+TRIWEB_DDG_*_URL endpoint overrides.
+"""
+from __future__ import annotations
+
+import html
+import json
+import threading
+import time
+import urllib.parse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+VQD = "4-1234567890-abcdef"
+
+# Each fixture has a known expected top result.  The first block doubles as the
+# 12-query correctness fixture with exact expected top titles/URLs.
+FIXTURES: dict[str, dict] = {
+    "goose programming language aardappel": {
+        "top": "https://github.com/aardappel/goose",
+        "top_title": "aardappel/goose: The Goose Programming Language - GitHub",
+        "results": [
+            {"title": "aardappel/goose: The Goose Programming Language - GitHub",
+             "url": "https://github.com/aardappel/goose",
+             "content": "The Goose Programming Language. A memory-safe systems language with no GC.",
+             "engines": ["duckduckgo", "google cse"], "publishedDate": "2026-01-01T00:00:00Z"},
+            {"title": "The Goose Programming Language · Goose",
+             "url": "https://aardappel.github.io/goose/",
+             "content": "Official Goose language home: features, install, build and documentation.",
+             "engines": ["google cse"], "publishedDate": "2025-06-01T00:00:00Z"},
+            {"title": "goose/docs/reference.md at master · aardappel/goose",
+             "url": "https://github.com/aardappel/goose/blob/master/docs/reference.md",
+             "content": "Goose language reference: syntax, extern fn, builders and arrays.",
+             "engines": ["duckduckgo"], "publishedDate": "2026-02-01T00:00:00Z"},
+            {"title": "Goose language tutorial",
+             "url": "https://example.org/goose-tutorial",
+             "content": "A tutorial for the Goose systems programming language by aardappel.",
+             "engines": ["bing"], "publishedDate": "2020-01-01T00:00:00Z"},
+        ],
+    },
+    "python official documentation": {
+        "top": "https://docs.python.org/3",
+        "top_title": "Python 3 Documentation",
+        "results": [
+            {"title": "Python 3 Documentation", "url": "https://docs.python.org/3/",
+             "content": "Official Python documentation: tutorial, library reference, language reference.",
+             "engines": ["duckduckgo", "google cse"], "publishedDate": "2026-03-01"},
+            {"title": "Python Documentation", "url": "https://www.python.org/doc/",
+             "content": "Python documentation index on python.org.", "engines": ["google cse"]},
+            {"title": "Evil Python mirror", "url": "https://evilpython.org/doc",
+             "content": "Unrelated unofficial mirror, not python.org.", "engines": ["bing"]},
+        ],
+    },
+    "rust ownership borrow checker": {
+        "top": "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html",
+        "top_title": "Understanding Ownership - The Rust Programming Language",
+        "results": [
+            {"title": "Understanding Ownership - The Rust Programming Language",
+             "url": "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html",
+             "content": "Ownership and the borrow checker in Rust, explained in the official Rust book.",
+             "engines": ["duckduckgo", "google cse"], "publishedDate": "2024-10-01"},
+            {"title": "Borrowing - Rust By Example", "url": "https://doc.rust-lang.org/rust-by-example/scope/borrow.html",
+             "content": "Rust borrowing examples with the borrow checker.", "engines": ["google cse"]},
+        ],
+    },
+    "rfc 9110 http semantics": {
+        "top": "https://rfc-editor.org/rfc/rfc9110.html",
+        "top_title": "RFC 9110: HTTP Semantics",
+        "results": [
+            {"title": "RFC 9110: HTTP Semantics", "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+             "content": "HTTP Semantics request for comments 9110 from the RFC Editor.",
+             "engines": ["duckduckgo", "google cse"], "publishedDate": "2022-06-01"},
+            {"title": "HTTP Semantics draft", "url": "https://datatracker.ietf.org/doc/draft-ietf-httpbis-semantics/",
+             "content": "IETF datatracker draft for HTTP semantics.", "engines": ["bing"]},
+        ],
+    },
+    "wikipedia ada lovelace": {
+        "top": "https://en.wikipedia.org/wiki/Ada_Lovelace",
+        "top_title": "Ada Lovelace - Wikipedia",
+        "results": [
+            {"title": "Ada Lovelace - Wikipedia", "url": "https://en.wikipedia.org/wiki/Ada_Lovelace",
+             "content": "Ada Lovelace was an English mathematician and writer, chiefly known for work on Charles Babbage's Analytical Engine.",
+             "engines": ["duckduckgo", "google cse", "wikipedia"], "publishedDate": "2026-01-15"},
+            {"title": "Ada Lovelace | Biography", "url": "https://www.britannica.com/biography/Ada-Lovelace",
+             "content": "Ada Lovelace biography from Britannica.", "engines": ["bing"]},
+        ],
+    },
+    "linux kernel official website": {
+        "top": "https://kernel.org/",
+        "top_title": "The Linux Kernel Archives",
+        "results": [
+            {"title": "The Linux Kernel Archives", "url": "https://www.kernel.org/",
+             "content": "Official Linux kernel website and source archives.", "engines": ["duckduckgo", "google cse"]},
+            {"title": "Linux kernel - Wikipedia", "url": "https://en.wikipedia.org/wiki/Linux_kernel",
+             "content": "The Linux kernel is a free and open-source kernel.", "engines": ["wikipedia"]},
+        ],
+    },
+    "opencode plugin documentation": {
+        "top": "https://opencode.ai/docs/build/plugins",
+        "top_title": "Plugins | OpenCode",
+        "results": [
+            {"title": "Plugins | OpenCode", "url": "https://opencode.ai/docs/build/plugins/",
+             "content": "OpenCode plugin documentation: server plugins, Plugin.define, typed tools and transforms.",
+             "engines": ["duckduckgo", "google cse"], "publishedDate": "2026-05-01"},
+            {"title": "Server plugins | OpenCode", "url": "https://opencode.ai/docs/build/plugins/server/",
+             "content": "OpenCode server plugin API, ctx.tool.transform and tool registration.", "engines": ["google cse"]},
+        ],
+    },
+    "searxng documentation": {
+        "top": "https://docs.searxng.org/",
+        "top_title": "SearXNG documentation",
+        "results": [
+            {"title": "SearXNG documentation", "url": "https://docs.searxng.org/",
+             "content": "Official SearXNG documentation and setup guide for a metasearch engine.",
+             "engines": ["duckduckgo", "google cse"], "publishedDate": "2025-11-01"},
+            {"title": "searxng/searxng on GitHub", "url": "https://github.com/searxng/searxng",
+             "content": "SearXNG source repository on GitHub.", "engines": ["github"]},
+        ],
+    },
+    "duckduckgo html search": {
+        "top": "https://html.duckduckgo.com/html",
+        "top_title": "DuckDuckGo HTML Search",
+        "results": [
+            {"title": "DuckDuckGo HTML Search", "url": "https://html.duckduckgo.com/html/",
+             "content": "DuckDuckGo HTML search endpoint using vqd token flow.", "engines": ["duckduckgo"]},
+            {"title": "DuckDuckGo Lite", "url": "https://lite.duckduckgo.com/lite/",
+             "content": "DuckDuckGo Lite HTML search endpoint.", "engines": ["duckduckgo"]},
+        ],
+    },
+    "sqlite json1 functions": {
+        "top": "https://sqlite.org/json1.html",
+        "top_title": "JSON Functions And Operators - SQLite",
+        "results": [
+            {"title": "JSON Functions And Operators - SQLite", "url": "https://sqlite.org/json1.html",
+             "content": "SQLite JSON1 functions and operators documentation.", "engines": ["duckduckgo", "google cse"], "publishedDate": "2023-11-01"},
+            {"title": "SQLite JSON documentation", "url": "https://www.sqlite.org/json1.html",
+             "content": "SQLite JSON functions documentation mirror.", "engines": ["google cse"]},
+        ],
+    },
+    "postgresql vacuum documentation": {
+        "top": "https://postgresql.org/docs/current/sql-vacuum.html",
+        "top_title": "PostgreSQL: Documentation: VACUUM",
+        "results": [
+            {"title": "PostgreSQL: Documentation: VACUUM",
+             "url": "https://www.postgresql.org/docs/current/sql-vacuum.html",
+             "content": "VACUUM documentation for PostgreSQL.", "engines": ["duckduckgo", "google cse"], "publishedDate": "2026-02-01"},
+            {"title": "Routine Vacuuming - PostgreSQL", "url": "https://www.postgresql.org/docs/current/routine-vacuuming.html",
+             "content": "PostgreSQL routine vacuuming documentation.", "engines": ["google cse"]},
+        ],
+    },
+    "東京 天気": {
+        "top": "https://weather.example.jp/tokyo",
+        "top_title": "東京の天気予報",
+        "results": [
+            {"title": "東京の天気予報", "url": "https://weather.example.jp/tokyo",
+             "content": "東京都の今日・明日の天気予報と週間予報です。", "engines": ["duckduckgo", "google cse"], "publishedDate": "2026-06-01"},
+            {"title": "Tokyo weather", "url": "https://weather.example.org/tokyo",
+             "content": "Tokyo weather forecast in English.", "engines": ["bing"]},
+        ],
+    },
+    "café résumé guide": {
+        "top": "https://example.com/cafe-resume",
+        "top_title": "Café Résumé Guide",
+        "results": [
+            {"title": "Café Résumé Guide", "url": "https://example.com/cafe-resume",
+             "content": "A guide to café résumé writing with Unicode accents.", "engines": ["duckduckgo", "google cse"]},
+            {"title": "Resume tips", "url": "https://example.org/resume-tips",
+             "content": "General resume tips.", "engines": ["bing"]},
+        ],
+    },
+    "diversity test": {
+        "top": "https://one.example.com/a",
+        "top_title": "Diversity One",
+        "results": [
+            {"title": "Diversity One", "url": "https://one.example.com/a", "content": "Diversity test result one.", "engines": ["duckduckgo"]},
+            {"title": "Diversity Two", "url": "https://one.example.com/b", "content": "Diversity test result two.", "engines": ["duckduckgo"]},
+            {"title": "Diversity Three", "url": "https://one.example.com/c", "content": "Diversity test result three.", "engines": ["duckduckgo"]},
+            {"title": "Diversity Four", "url": "https://two.example.org/d", "content": "Diversity test result four.", "engines": ["google cse"]},
+            {"title": "Diversity Five", "url": "https://three.example.net/e", "content": "Diversity test result five.", "engines": ["googLe cse"]},
+        ],
+    },
+}
+
+
+def clean_query(q: str) -> str:
+    # Strip test marker tokens and the site: filter added by the tool.
+    q = q.split(" site:", 1)[0]
+    return " ".join(tok for tok in q.split() if not tok.startswith("__")).strip()
+
+
+def fixture_for(q: str) -> dict:
+    cq = clean_query(q)
+    if cq in FIXTURES:
+        return FIXTURES[cq]
+    # Case-insensitive fallback for a few fixtures.
+    for k, v in FIXTURES.items():
+        if k.lower() == cq.lower():
+            return v
+    return FIXTURES["goose programming language aardappel"]
+
+
+class State:
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.counts: dict[str, int] = {}
+        self.html_uas: list[str] = []
+        self.requests: list[dict] = []
+
+    def bump(self, key: str) -> int:
+        with self.lock:
+            n = self.counts.get(key, 0)
+            self.counts[key] = n + 1
+            return n
+
+    def record(self, row: dict) -> None:
+        with self.lock:
+            self.requests.append(row)
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "triweb-mock/1.0"
+
+    def log_message(self, fmt: str, *args) -> None:
+        return
+
+    @property
+    def state(self) -> State:
+        return self.server.state  # type: ignore[attr-defined]
+
+    def _send(self, status: int, body: str | bytes, ctype: str = "text/html; charset=utf-8") -> None:
+        data = body.encode("utf-8") if isinstance(body, str) else body
+        self.send_response(status)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        try:
+            self.wfile.write(data)
+        except BrokenPipeError:
+            pass
+
+    def do_GET(self) -> None:
+        parsed = urllib.parse.urlsplit(self.path)
+        path = parsed.path
+        qs = urllib.parse.parse_qs(parsed.query)
+        if path == "/healthz":
+            self._send(200, "OK", "text/plain")
+            return
+        if path == "/vqd":
+            self._handle_vqd(qs)
+            return
+        if path == "/lite" or path == "/lite/":
+            self._handle_lite(qs)
+            return
+        if path == "/search":
+            self._handle_searx(qs)
+            return
+        self._send(404, "not found", "text/plain")
+
+    def do_POST(self) -> None:
+        parsed = urllib.parse.urlsplit(self.path)
+        length = int(self.headers.get("Content-Length", "0"))
+        raw = self.rfile.read(length).decode("utf-8", "replace")
+        form = urllib.parse.parse_qs(raw)
+        if parsed.path == "/html" or parsed.path == "/html/":
+            self._handle_html(form)
+            return
+        self._send(404, "not found", "text/plain")
+
+    def _handle_searx(self, qs: dict[str, list[str]]) -> None:
+        q = (qs.get("q") or [""])[0]
+        self.state.record({"backend": "searxng", "q": q, "path": "/search", "status": None})
+        if "__slow__" in q:
+            time.sleep(6.0)
+        if "__searx_fail__" in q:
+            self._send(429, "Too Many Requests", "text/plain")
+            return
+        if "__429_once__" in q:
+            key = "searx:" + clean_query(q)
+            if self.state.bump(key) == 0:
+                self._send(429, "Too Many Requests", "text/plain")
+                return
+        if "__429__" in q:
+            self._send(429, "Too Many Requests", "text/plain")
+            return
+        if "__403__" in q:
+            self._send(403, "Forbidden", "text/plain")
+            return
+        if "__202__" in q:
+            self._send(202, "<html><body>Human verification required</body></html>")
+            return
+        if "__500__" in q:
+            self._send(500, "Internal Server Error", "text/plain")
+            return
+        if "__malformed__" in q:
+            self._send(200, "{broken json", "application/json")
+            return
+        if "__empty__" in q:
+            self._send(200, json.dumps({"query": q, "results": []}), "application/json")
+            return
+        fx = fixture_for(q)
+        out = []
+        for r in fx["results"]:
+            item = {
+                "title": r["title"],
+                "url": r["url"],
+                "content": r["content"],
+                "engine": r["engines"][0],
+                "engines": r["engines"],
+                "score": 1.0,
+                "publishedDate": r.get("publishedDate"),
+            }
+            out.append(item)
+        self._send(200, json.dumps({"query": q, "results": out}), "application/json")
+
+    def _handle_vqd(self, qs: dict[str, list[str]]) -> None:
+        q = (qs.get("q") or [""])[0]
+        ua = self.headers.get("User-Agent", "")
+        self.state.record({"backend": "ddg_vqd", "q": q, "path": "/vqd", "ua": ua})
+        if "__vqd_fail__" in q:
+            self._send(202, "<html><body>Human verification required on vqd</body></html>")
+            return
+        self._send(200, "<!doctype html><html><body><script>vqd=\"" + VQD + "\";</script></body></html>")
+
+    def _html_fixture(self, q: str) -> str:
+        fx = fixture_for(q)
+        parts = ["<!doctype html><html><body>"]
+        for i, r in enumerate(fx["results"]):
+            url = r["url"]
+            if i == 0:
+                # Redirect wrapper plus tracking parameter to exercise canonicalisation.
+                target = url + ("&" if "?" in url else "?") + "utm_source=mock&utm_medium=test"
+                href = "//duckduckgo.com/l/?uddg=" + urllib.parse.quote_plus(target) + "&rut=abc123"
+            else:
+                href = url
+            title = html.escape(r["title"], quote=True)
+            if i == 0:
+                title = "<b>" + title + "</b>"
+            snippet = html.escape(r["content"], quote=True) + " &amp; more"
+            parts.append(
+                f'<div class="result"><h2 class="result__title">'
+                f'<a rel="nofollow" class="result__a" href="{html.escape(href, quote=True)}">{title}</a>'
+                f'</h2><a class="result__snippet" href="{html.escape(href, quote=True)}">{snippet}</a></div>'
+            )
+        parts.append("</body></html>")
+        return "".join(parts)
+
+    def _handle_html(self, form: dict[str, list[str]]) -> None:
+        q = (form.get("q") or [""])[0]
+        vqd = (form.get("vqd") or [""])[0]
+        ua = self.headers.get("User-Agent", "")
+        self.state.record({"backend": "ddg_html", "q": q, "path": "/html", "ua": ua, "vqd": vqd})
+        if vqd != VQD:
+            self._send(400, "missing or invalid vqd", "text/plain")
+            return
+        with self.state.lock:
+            self.state.html_uas.append(ua)
+        if "__slow__" in q:
+            time.sleep(6.0)
+        if "__rotate__" in q:
+            key = "rotate:" + clean_query(q)
+            if self.state.bump(key) == 0:
+                self._send(202, "<html><body>Human verification required</body></html>")
+                return
+        if "__202__" in q or "__html_fail__" in q:
+            self._send(202, "<html><body>Human verification required</body></html>")
+            return
+        if "__403__" in q:
+            self._send(403, "Forbidden", "text/plain")
+            return
+        if "__429__" in q:
+            self._send(429, "Too Many Requests", "text/plain")
+            return
+        if "__empty__" in q:
+            self._send(200, "<!doctype html><html><body>No results.</body></html>")
+            return
+        if "__malformed__" in q:
+            self._send(200, "not html at all")
+            return
+        if "__captcha200__" in q:
+            self._send(200, '<!doctype html><html><body><div class="anomaly-modal">Human verification</div></body></html>')
+            return
+        self._send(200, self._html_fixture(q))
+
+    def _lite_fixture(self, q: str) -> str:
+        fx = fixture_for(q)
+        parts = ["<!doctype html><html><body><table>"]
+        for i, r in enumerate(fx["results"]):
+            url = r["url"]
+            if i == 0:
+                href = "//duckduckgo.com/l/?uddg=" + urllib.parse.quote_plus(url + "?utm_medium=mock") + "&rut=xyz"
+            else:
+                href = url
+            title = html.escape(r["title"], quote=True)
+            snip = html.escape(r["content"], quote=True)
+            parts.append(
+                f"<tr><td>{i + 1}.</td><td><a rel=\"nofollow\" href=\"{html.escape(href, quote=True)}\" "
+                f"class='result-link'>{title}</a></td></tr>"
+                f"<tr><td>&nbsp;</td><td class='result-snippet'>{snip}</td></tr>"
+            )
+        parts.append("</table></body></html>")
+        return "".join(parts)
+
+    def _handle_lite(self, qs: dict[str, list[str]]) -> None:
+        q = (qs.get("q") or [""])[0]
+        ua = self.headers.get("User-Agent", "")
+        self.state.record({"backend": "ddg_lite", "q": q, "path": "/lite", "ua": ua})
+        if "__slow__" in q:
+            time.sleep(6.0)
+        if "__lite_fail__" in q:
+            self._send(202, "<html><body>Human verification required</body></html>")
+            return
+        if "__empty__" in q:
+            self._send(200, "<!doctype html><html><body>No results.</body></html>")
+            return
+        if "__malformed__" in q:
+            self._send(200, "not html at all")
+            return
+        if "__captcha200__" in q:
+            self._send(200, '<!doctype html><html><body><div class="anomaly-modal">Human verification</div></body></html>')
+            return
+        self._send(200, self._lite_fixture(q))
+
+
+def start_server(port: int = 0) -> ThreadingHTTPServer:
+    srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    srv.state = State()  # type: ignore[attr-defined]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    return srv
+
+
+if __name__ == "__main__":
+    s = start_server(18999)
+    print("mock server on http://127.0.0.1:18999", flush=True)
+    try:
+        while True:
+            time.sleep(1)
+    except KeyboardInterrupt:
+        s.shutdown()

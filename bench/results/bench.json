@@ -1,0 +1,90 @@
+{
+  "generated_at_unix": 1797951562,
+  "host": {
+    "platform": "linux-aarch64",
+    "kernel": "5.10.246-android12-9-ga2e5b8e3517e-dirty"
+  },
+  "binary": {
+    "unstripped_bytes": 226864,
+    "stripped_bytes": 199088,
+    "stripped_mb": 0.19
+  },
+  "source_lines": {
+    "triweb.goose_total": 1496,
+    "triweb.goose_non_comment": 1447,
+    "net.c": 270
+  },
+  "cold_start": {
+    "triweb_unstripped": {
+      "runs": 150,
+      "warmup_per_case": 15,
+      "method": "posix_spawn + wait4, stdout to /dev/null, no network; interleaved shuffled rounds",
+      "median_ms": 17.2,
+      "p95_ms": 32.55,
+      "mean_ms": 18.32,
+      "min_ms": 11.61,
+      "cpu_median_ms": 5.68
+    },
+    "triweb_stripped": {
+      "runs": 150,
+      "warmup_per_case": 15,
+      "method": "posix_spawn + wait4, stdout to /dev/null, no network; interleaved shuffled rounds",
+      "median_ms": 16.72,
+      "p95_ms": 31.6,
+      "mean_ms": 18.51,
+      "min_ms": 11.72,
+      "cpu_median_ms": 5.63
+    },
+    "process_baseline_true": {
+      "runs": 150,
+      "warmup_per_case": 15,
+      "method": "posix_spawn + wait4, stdout to /dev/null, no network; interleaved shuffled rounds",
+      "median_ms": 11.22,
+      "p95_ms": 21.04,
+      "mean_ms": 12.52,
+      "min_ms": 8.04,
+      "cpu_median_ms": 3.38
+    }
+  },
+  "peak_rss_live_10_result_query": {
+    "query": "python programming language",
+    "requested_top": 10,
+    "exit": 0,
+    "wall_ms": 1821.5,
+    "results": 10,
+    "ok": true,
+    "backends_used": [
+      "searxng"
+    ],
+    "elapsed_ms": 1792.17,
+    "ru_maxrss_kb": 17836,
+    "ru_maxrss_mb": 17.42
+  },
+  "deterministic_overhead_vs_curl": {
+    "rounds": 12,
+    "mock_results_per_query": 3,
+    "triweb_median_ms": 113.04,
+    "triweb_p95_ms": 151.12,
+    "curl_median_ms": 125.19,
+    "curl_p95_ms": 243.64,
+    "delta_ms": -12.14,
+    "ratio_triweb_over_curl": 0.903,
+    "note": "Local loopback mock; process spawn dominates. Live 20-query comparison is in live_reliability.json."
+  },
+  "opencode_websearch_provider": {
+    "available": true,
+    "exit": 0,
+    "providers": [
+      "exa",
+      "firecrawl",
+      "opencode",
+      "parallel",
+      "tavily",
+      "tinyfish"
+    ]
+  },
+  "mcp_searxng": {
+    "installed": false,
+    "npx_available": false
+  }
+}
