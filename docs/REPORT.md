@@ -525,7 +525,7 @@ Additional limitations and untested items are listed in README and below.
 - `bench/live_reliability.py`: 20-query live comparison; writes `bench/results/live_reliability.json`.
 - `scripts/searxng.sh`: optional user-space SearXNG companion.
 - `opencode-plugin/index.ts`: OpenCode V2 typed plugin.
-- `README.md`, `THIRD_PARTY_NOTICES.md`, `LICENSE` (MIT, 2026 ItsMebun).
+- `README.md`, `THIRD_PARTY_NOTICES.md`, `LICENSE` (MIT, 2026 ItsMebun), `docs/LICENSE_REVIEW.md` (component/license audit and redistribution checklist), and `licenses/` (Apache-2.0 and curl license texts).
 - Raw measurements: `bench/results/bench.json`, `bench/results/live_reliability.json` (commit-time captures; timings vary on rerun due host and upstream conditions).
 
 Reproduce:

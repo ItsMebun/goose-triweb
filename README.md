@@ -486,6 +486,10 @@ No claim is made that the general ideas of RRF, evidence fusion or keyless searc
 ```
 .
 ├── LICENSE
+├── licenses/
+│   ├── Apache-2.0.txt         # Goose runtime license text
+│   ├── curl-LICENSE.txt       # libcurl notice
+│   └── README.md
 ├── Makefile
 ├── README.md
 ├── THIRD_PARTY_NOTICES.md
@@ -506,6 +510,7 @@ No claim is made that the general ideas of RRF, evidence fusion or keyless searc
 │       ├── bench.json
 │       └── live_reliability.json
 └── docs/
+    ├── LICENSE_REVIEW.md      # license review and redistribution checklist
     └── REPORT.md              # full phase report, measurements, verdict
 ```
 
@@ -529,4 +534,7 @@ If you installed the plugin into a project `.opencode/plugins/triweb.ts`, remove
 
 - Project code: **MIT** — see [LICENSE](LICENSE). Copyright (c) 2026 ItsMebun.
 - Third-party components and services (Goose, libcurl, SearXNG, DuckDuckGo endpoints, OpenCode, CloakBrowser reference): see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-- SearXNG is AGPL-3.0-or-later and is not bundled into the `triweb` binary; the optional companion script installs it under your home directory.
+- **Full license review:** [docs/LICENSE_REVIEW.md](docs/LICENSE_REVIEW.md) — component-by-component audit, obligations, redistribution checklist and scope limitations (not legal advice).
+- Bundled attribution texts: [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt) (Goose runtime), [`licenses/curl-LICENSE.txt`](licenses/curl-LICENSE.txt) (libcurl notice).
+- SearXNG is AGPL-3.0-or-later and is not bundled into the `triweb` binary; the optional companion script installs it under your home directory. If you redistribute a SearXNG checkout or expose a modified version over a network, comply with AGPL-3.0-or-later.
+- Captured third-party search snippets in docs remain the property of their sources and are not relicensed under MIT.
