@@ -514,6 +514,7 @@ Additional limitations and untested items are listed in README and below.
 - Full anti-bot resilience against future DuckDuckGo markup/behavior changes; only header-profile rotation, CAPTCHA/202 detection and retries are implemented and fixture-tested.
 - Live `--backends all` triangulation across multiple successful backends in a single query (deterministic tests cover cross-backend merge; live all-backend capture used SearXNG results while DDG timed out under the 5 s budget; live fallback capture used DDG HTML while SearXNG failed).
 - SearXNG fresh-install pipeline on a clean network/account (fresh temp setup on port 8899 succeeded in this sandbox; production instance installed and running on port 8888).
+- Live result ranking for this repository itself: a live `tools.triweb.search` check for `ItsMebun goose-triweb` found the `ItsMebun` GitHub profile but not `ItsMebun/goose-triweb` itself, because the new repository was not yet in the upstream search indexes; results honestly reported low confidence and `missing_terms` rather than fabricating a match. With `domain: github.com`, only 2 GitHub results were returned because the max-2-per-host publisher diversity cap applies to the single filtered host (`triangulation.diversity_skipped` counts the skipped candidates); both behaviors are documented in README limitations.
 
 ---
 

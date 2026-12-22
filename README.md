@@ -2,7 +2,7 @@
 
 **Keyless, no-API-key, provenance-aware web search with triangulated evidence, written in Goose and embedded as a typed OpenCode tool.**
 
-**Current release: `v1.1.0`** — anti-bot/session hardening informed by [CloakBrowser](https://github.com/CloakHQ/cloakbrowser) (see [Transport hardening](#transport-hardening-cloakbrowser-informed)).
+**Current release: `v1.1.2`** — `v1.1` code (anti-bot/session hardening informed by [CloakBrowser](https://github.com/CloakHQ/cloakbrowser), see [Transport hardening](#transport-hardening-cloakbrowser-informed)) plus license-review and known-limitations documentation updates.
 
 `triweb` fuses independent search backends (optional self-hosted SearXNG, DuckDuckGo HTML with `vqd`, DuckDuckGo Lite), clusters duplicate URLs, grounds results against query terms, and attaches explicit confidence, missing terms, per-source evidence and a hop/error ledger. It is a single native binary compiled with `goose build` from `triweb.goose` plus a 273-line C transport shim (`net.c`). All parsing, normalization, URL canonicalization, clustering, scoring, fusion, confidence, retry/fallback policy and error mapping are in Goose.
 
@@ -452,6 +452,8 @@ Direct comparisons against OpenCode's built-in `websearch` and `mcp-searxng` are
 
 - **Keyless endpoints are not contractual.** DuckDuckGo HTML can return HTTP 202/CAPTCHA or change markup; header rotation and retries improve odds but cannot guarantee availability. SearXNG's upstream engines can time out, causing empty results or slow queries.
 - **Cascade budget trade-off.** In `auto` mode, a slow or empty SearXNG query can consume most of the 5000 ms budget before DDG fallbacks finish; the wall cap is enforced, so the result can be a typed `TIMEOUT` rather than a hang. `--backends all` intentionally fans out and can spend the whole budget waiting on a slow backend too.
+- **Domain filter + publisher diversity cap.** Publisher diversity limits selection to at most 2 results per host. With a single-host domain filter such as `--domain github.com`, the result set is therefore capped at 2 GitHub URLs and skipped candidates are counted in `triangulation.diversity_skipped`, even when more results were available.
+- **Search-index freshness.** Newly created repositories/pages may not appear in upstream search indexes (SearXNG/DDG) immediately. `triweb` does not fabricate matches: it reports low confidence and `missing_terms` when query terms are absent from returned results.
 - **Cold-start wall clock is borderline** on the noisy shared test host (14.3–17.2 ms median across batches vs the <=15 ms target); most of the remaining time is process spawn + Goose/libm dynamic startup and `posix_spawn` overhead of the environment.
 - **Peak RSS** measured 17.4–18.9 MB, close to the 20 MB target; libcurl/OpenSSL mappings dominate. Larger pages or more backends could increase memory.
 - **Heuristic parsing.** DDG HTML/Lite extraction and CAPTCHA detection are fixture-tested heuristics, not a browser engine; severely changed pages are reported as `BACKEND_UNAVAILABLE` rather than guessed.
