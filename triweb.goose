@@ -1,4 +1,4 @@
-// goose-triweb: keyless, provenance-aware triangulated web search in Goose.
+// SPDX-License-Identifier: MIT -- goose-triweb: keyless, provenance-aware triangulated web search in Goose.
 // Logic: parsing, canonicalisation, clustering, scoring, fusion, retries, typed errors. C (net.c): byte transport only.
 import std;
 import os;

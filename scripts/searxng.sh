@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # triweb companion: optional user-space SearXNG setup for keyless JSON search.
 #
 # Everything is installed under $TRIWEB_DATA_DIR (default ~/.local/share/triweb):

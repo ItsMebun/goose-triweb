@@ -61,6 +61,7 @@ No license conflict was found in the reviewed scope.
 ### 3.1 Project code (MIT)
 
 - `LICENSE`: standard MIT License, Copyright (c) 2026 ItsMebun.
+- Source/script files carry short `SPDX-License-Identifier: MIT` headers (Goose, C, plugin, shell, Python, Makefile) to make the project license explicit per file. The installed plugin inherits the header because it is copied verbatim.
 - Repository source files (`triweb.goose`, `net.c`, `opencode-plugin/index.ts`,
   `scripts/searxng.sh`, `tests/*.py`, `bench/*.py`, `Makefile`, docs) were
   written for this project; no third-party source headers or copied code were
@@ -122,13 +123,19 @@ No license conflict was found in the reviewed scope.
   network service:** AGPL-3.0-or-later requires providing corresponding source
   and license notices to network users. The triweb repo does not bundle SearXNG
   source, so the MIT license on this repo does not cover a SearXNG checkout.
-- SearXNG's Python dependencies: 35 distributions were observed in the local
-  test setup with metadata falling into MIT (13), BSD-3-Clause (9), BSD-2-Clause
-  (1), Apache-2.0 (1), PSF-2.0 (1), ISC (1), MPL-2.0 (1), MIT-0 (1) plus 5
-  packages whose METADATA did not yield a simple license field (their dist-info
-  includes license files). They are installed on demand by pip, not shipped in
-  this repo or binary; redistributors of that dependency directory must preserve
-  their notices.
+- SearXNG's Python dependencies: 35 `.dist-info` distributions were observed in
+  the local test setup. Raw `License`/`License-Expression` fields gave MIT (13),
+  BSD-3-Clause (9), BSD-2-Clause (1), Apache-2.0 (1), PSF-2.0 (1), ISC (1),
+  MPL-2.0 (1), MIT-0 (1), one "Dual License" string and one copyright-notice
+  string. Five entries lacked a clean license field but carried OSI classifiers:
+  three MIT (`blinker`, `markdown-it-py`, `mdurl`) and two BSD (`itsdangerous`,
+  `Jinja2`), bringing approximate totals to MIT ~16 and BSD-3 ~11. Some wheels
+  bundle third-party native libraries whose notices are not captured by
+  METADATA alone (for example `curl_cffi` bundles libcurl/nghttp2 symbols under
+  an MIT package license), so redistributors must inspect bundled wheel
+  licenses, not just package metadata. Dependencies are installed on demand by
+  pip from upstream requirements without a hash lock, not shipped in this repo
+  or binary.
 
 ### 3.6 OpenCode plugin (MIT host, MIT plugin source)
 
@@ -173,8 +180,10 @@ No license conflict was found in the reviewed scope.
 ### If you redistribute source only
 
 - Keep [`LICENSE`](../LICENSE) (MIT) with its copyright notice.
-- Keep this review, [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) and
-  [`licenses/`](../licenses/) for informational attribution.
+- Keep this review, [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md),
+  [`LIMITATIONS.md`](LIMITATIONS.md) and [`licenses/`](../licenses/) for
+  informational attribution and accuracy. `make install` copies the license
+  notices to `~/.local/share/doc/triweb`.
 - Do not state that third-party services (DuckDuckGo, SearXNG, OpenCode,
   CloakBrowser, Goose) endorse this project.
 
@@ -201,9 +210,12 @@ No license conflict was found in the reviewed scope.
 - This review is not exhaustive automated license scanning (e.g. SCANOSS,
   FOSSA); it is a manual review of this small repository and its observed
   runtime/build dependencies.
-- Five SearXNG Python dependency METADATA files did not expose a machine-simple
-  license field in the local install; their bundled license files were not
-  individually recatalogued because they are not redistributed by this repo.
+- Five SearXNG Python dependency METADATA entries lacked a simple license field;
+  their OSI classifiers were inspected, but bundled native libraries inside
+  wheels (e.g. `curl_cffi`) were not individually recatalogued because they are
+  not redistributed by this repo. The pip dependency install is not hash-locked
+  and `scripts/searxng.sh` can fall back from the preferred pin to the default
+  branch if the pinned fetch fails.
 - The Goose compiler's own `third_party/` dependencies (e.g. TinyCC for
   building Goose) are outside this repo's distribution scope and were not
   audited in detail; review them if you redistribute Goose itself.

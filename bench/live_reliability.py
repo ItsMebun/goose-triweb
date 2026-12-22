@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Live 20-query reliability and latency comparison.
 
 Paths compared, alternating order per query to limit ordering bias:

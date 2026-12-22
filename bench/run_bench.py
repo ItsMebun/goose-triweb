@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Resource, cold-start and deterministic-overhead benchmarks for triweb.
 
 Measures:

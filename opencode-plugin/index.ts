@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // OpenCode V2 server plugin exposing the compiled Goose binary `triweb`
 // as a first-class typed tool (`triweb_search`, namespace `triweb`).
 //

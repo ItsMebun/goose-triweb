@@ -1,7 +1,9 @@
+# SPDX-License-Identifier: MIT
 GOOSE ?= goose
 PREFIX ?= $(HOME)/.local
 PLUGIN_DIR ?= $(HOME)/.config/opencode/plugins
 DATA_DIR ?= $(HOME)/.local/share/triweb
+DOC_DIR ?= $(PREFIX)/share/doc/triweb
 
 .PHONY: check build test install uninstall searxng clean bench
 
@@ -19,6 +21,9 @@ install: build
 	install -m 755 triweb $(PREFIX)/bin/triweb
 	install -d $(PLUGIN_DIR)
 	install -m 644 opencode-plugin/index.ts $(PLUGIN_DIR)/triweb.ts
+	install -d $(DOC_DIR)/licenses
+	install -m 644 LICENSE THIRD_PARTY_NOTICES.md $(DOC_DIR)/
+	install -m 644 licenses/Apache-2.0.txt licenses/curl-LICENSE.txt licenses/README.md $(DOC_DIR)/licenses/
 	install -d $(DATA_DIR)
 
 searxng:
@@ -26,6 +31,7 @@ searxng:
 
 uninstall:
 	rm -f $(PREFIX)/bin/triweb $(PLUGIN_DIR)/triweb.ts
+	rm -rf $(DOC_DIR)
 	@echo "Companion SearXNG files under $(DATA_DIR) were not removed; run scripts/searxng.sh stop and delete that directory to remove them."
 
 clean:

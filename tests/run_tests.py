@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Deterministic integration/correctness suite for triweb.
 
 Runs the compiled Goose binary against tests/mock_server.py.  The suite covers:

@@ -1,4 +1,4 @@
-/* net.c -- transport-only C shim for triweb (Goose triangulated websearch).
+/* SPDX-License-Identifier: MIT -- net.c -- transport-only C shim for triweb (Goose triangulated websearch).
  *
  * Responsibilities are deliberately tiny:
  *   - load libcurl.so.4 at run time with dlopen/dlsym (no curl headers or

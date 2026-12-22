@@ -10,12 +10,18 @@ relevant when redistributing `triweb` or compiled `triweb` binaries:
 
 The project's own license is [`../LICENSE`](../LICENSE) (MIT).
 
+`make install` copies `LICENSE`, `THIRD_PARTY_NOTICES.md` and this `licenses/`
+directory to `~/.local/share/doc/triweb` (`DOC_DIR` overridable).
+
 SearXNG (AGPL-3.0-or-later) is **not** bundled in this repository or in the
 `triweb` binary. The optional companion script fetches an upstream SearXNG
 checkout under your home directory; see [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md)
 and [`../docs/LICENSE_REVIEW.md`](../docs/LICENSE_REVIEW.md). If you redistribute
 SearXNG, include its license and comply with AGPL-3.0-or-later, including source
-availability obligations for modified versions used over a network.
+availability obligations for modified versions used over a network. A full
+AGPL-3.0 text is not stored here because no SearXNG code is distributed by this
+repository; obtain it from the upstream checkout (`searxng/LICENSE`) or
+https://www.gnu.org/licenses/agpl-3.0.html if you redistribute the companion.
 
 This directory is not legal advice; see the scope note in
 [`../docs/LICENSE_REVIEW.md`](../docs/LICENSE_REVIEW.md).

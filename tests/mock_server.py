@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Deterministic local mock for SearXNG JSON, DDG vqd+HTML and DDG Lite.
 
 Used by tests/run_tests.py to exercise parsing, error mapping, retries,
