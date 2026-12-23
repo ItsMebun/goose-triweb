@@ -193,8 +193,45 @@ def clean_query(q: str) -> str:
     return " ".join(tok for tok in q.split() if not tok.startswith("__")).strip()
 
 
-def fixture_for(q: str) -> dict:
+def fixture_for(q: str, base: str = "http://127.0.0.1") -> dict:
     cq = clean_query(q)
+    if cq == "long page extraction test":
+        return {
+            "top": base + "/long",
+            "top_title": "Long Page Extraction Test",
+            "results": [
+                {"title": "Long Page Extraction Test", "url": base + "/long",
+                 "content": "long page extraction test", "engines": ["duckduckgo"]},
+            ],
+        }
+    if cq == "independence alias test":
+        return {
+            "top": "https://alias1.example.com/startpage",
+            "top_title": "Independence alias test One",
+            "results": [
+                {"title": "Independence alias test One", "url": "https://alias1.example.com/startpage",
+                 "content": "independence alias test startpage google cse",
+                 "engines": ["Startpage", "Google CSE"]},
+                {"title": "Independence alias test Two", "url": "https://alias2.example.org/yahoo",
+                 "content": "independence alias test yahoo ecosia qwant bing",
+                 "engines": ["Yahoo", "Ecosia", "Qwant", "Bing"]},
+                {"title": "Independence alias test Three", "url": "https://alias3.example.net/brave",
+                 "content": "independence alias test brave search mojeek",
+                 "engines": ["Brave Search", "Mojeek"]},
+            ],
+        }
+    if cq == "page extraction test":
+        return {
+            "top": base + "/page",
+            "top_title": "Page Extraction Test",
+            "results": [
+                {"title": "Page Extraction Test", "url": base + "/page",
+                 "content": "page extraction test example article content",
+                 "engines": ["duckduckgo", "google cse"]},
+                {"title": "Unrelated dead link", "url": base.replace("://127.0.0.1", "://localhost") + "/missing",
+                 "content": "gone unavailable placeholder", "engines": ["bing"]},
+            ],
+        }
     if cq in FIXTURES:
         return FIXTURES[cq]
     # Case-insensitive fallback for a few fixtures.
@@ -262,6 +299,21 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/search":
             self._handle_searx(qs)
             return
+        if path == "/page":
+            self._send(200, "<!doctype html><html><head><title>Extract Me</title><style>.hidden{color:red}</style>"
+                            "<script>var secret='script-side';</script></head><body><h1>Goose page extraction works</h1>"
+                            "<p>Real content &amp; entities for readers.</p><!-- hidden comment --></body></html>")
+            return
+        if path == "/page2":
+            self._send(200, "<html><body><p>Second page body text for extraction tests.</p></body></html>")
+            return
+        if path == "/long":
+            body = "<html><body><p>LongStart " + ("extraction word " * 400) + "LongEnd</p></body></html>"
+            self._send(200, body)
+            return
+        if path == "/missing":
+            self._send(404, "not found", "text/plain")
+            return
         self._send(404, "not found", "text/plain")
 
     def do_POST(self) -> None:
@@ -273,6 +325,10 @@ class Handler(BaseHTTPRequestHandler):
             self._handle_html(form)
             return
         self._send(404, "not found", "text/plain")
+
+    def base_url(self) -> str:
+        host = self.headers.get("Host") or f"127.0.0.1:{self.server.server_port}"
+        return "http://" + host
 
     def _handle_searx(self, qs: dict[str, list[str]]) -> None:
         q = (qs.get("q") or [""])[0]
@@ -305,7 +361,7 @@ class Handler(BaseHTTPRequestHandler):
         if "__empty__" in q:
             self._send(200, json.dumps({"query": q, "results": []}), "application/json")
             return
-        fx = fixture_for(q)
+        fx = fixture_for(q, self.base_url())
         out = []
         for r in fx["results"]:
             item = {
@@ -331,7 +387,7 @@ class Handler(BaseHTTPRequestHandler):
                    extra_headers=[("Set-Cookie", "tw_session=ok; Path=/; HttpOnly")])
 
     def _html_fixture(self, q: str) -> str:
-        fx = fixture_for(q)
+        fx = fixture_for(q, self.base_url())
         parts = ["<!doctype html><html><body>"]
         for i, r in enumerate(fx["results"]):
             url = r["url"]
@@ -401,7 +457,7 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, self._html_fixture(q))
 
     def _lite_fixture(self, q: str) -> str:
-        fx = fixture_for(q)
+        fx = fixture_for(q, self.base_url())
         parts = ["<!doctype html><html><body><table>"]
         for i, r in enumerate(fx["results"]):
             url = r["url"]

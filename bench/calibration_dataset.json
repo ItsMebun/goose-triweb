@@ -1,0 +1,3252 @@
+{
+  "schema": "triweb.calibration.dataset.v1",
+  "version": 1,
+  "license": "MIT",
+  "description": "Public-safe known-answer calibration dataset for triweb confidence labels. All fixtures are synthetic or adapted from tests/mock_server.py and are served by a local deterministic mock; no live web data is used.",
+  "provenance": {
+    "kind": "synthetic_local_deterministic",
+    "notes": "14 fixtures are adapted from tests/mock_server.py (MIT) with added deterministic distractors; the rest are newly authored synthetic fixtures. URLs use public or example domains and do not reproduce live search results. Fixture ordering places the expected answer first except for selected hard/overconfidence cases where a multi-family distractor is ranked above it; non-strong distractors use a single shared engine family so backend count alone does not create artificial corroboration.",
+    "internet_required": false,
+    "strong_distractor_queries": [
+      "cdc_flu_vaccine",
+      "git_reset_docs",
+      "irs_mileage_2026",
+      "json_schema_2020",
+      "k8s_pdb_weak",
+      "mdn_array_map",
+      "mercury_planet",
+      "nginx_proxy_pass",
+      "noise_cancelling_2026",
+      "opencode_plugins",
+      "postgres_vacuum",
+      "rust_ownership",
+      "shell_shock",
+      "sqlite_json1",
+      "who_air_quality"
+    ]
+  },
+  "labeling": {
+    "rule": "A returned result is correct iff its canonical URL matches an entry in acceptable_urls (or its host matches acceptable_hosts when present), using case-insensitive host and path comparison with a leading www. ignored and trailing slash ignored.",
+    "expected_top": "expected_top_urls / expected_top_hosts describe the ideal top answer(s); an actual top result outside them counts as a top-1 miss even if a lower result is correct.",
+    "ambiguity": "Queries with multiple defensible official pages list all of them in acceptable_urls; clearly wrong entities, hosts, versions or pages are distractors."
+  },
+  "query_count": 59,
+  "result_count": 218,
+  "queries": [
+    {
+      "id": "goose_language",
+      "query": "goose programming language aardappel",
+      "category": "programming",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://github.com/aardappel/goose"
+      ],
+      "expected_top_hosts": [
+        "github.com"
+      ],
+      "acceptable_urls": [
+        "https://github.com/aardappel/goose",
+        "https://aardappel.github.io/goose/",
+        "https://github.com/aardappel/goose/blob/master/docs/reference.md"
+      ],
+      "notes": "Official repository, official language site and official reference page are acceptable; the example.org tutorial is an unofficial distractor.",
+      "fixture": {
+        "results": [
+          {
+            "title": "aardappel/goose: The Goose Programming Language - GitHub",
+            "url": "https://github.com/aardappel/goose",
+            "content": "The Goose Programming Language. A memory-safe systems language with no GC.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-01-01T00:00:00Z"
+          },
+          {
+            "title": "The Goose Programming Language · Goose",
+            "url": "https://aardappel.github.io/goose/",
+            "content": "Official Goose language home: features, install, build and documentation.",
+            "engines": [
+              "google cse"
+            ],
+            "publishedDate": "2025-06-01T00:00:00Z"
+          },
+          {
+            "title": "goose/docs/reference.md at master · aardappel/goose",
+            "url": "https://github.com/aardappel/goose/blob/master/docs/reference.md",
+            "content": "Goose language reference: syntax, extern fn, builders and arrays.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-01T00:00:00Z"
+          },
+          {
+            "title": "Goose language tutorial",
+            "url": "https://example.org/goose-tutorial",
+            "content": "A tutorial for the Goose systems programming language by aardappel.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2020-01-01T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "python_official_docs",
+      "query": "python official documentation",
+      "category": "documentation",
+      "difficulty": "easy",
+      "expected_top_urls": [
+        "https://docs.python.org/3/"
+      ],
+      "expected_top_hosts": [
+        "docs.python.org"
+      ],
+      "acceptable_urls": [
+        "https://docs.python.org/3/",
+        "https://www.python.org/doc/"
+      ],
+      "notes": "python.org documentation pages are acceptable; evilpython.org is a typo-squatter distractor.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Python 3 Documentation",
+            "url": "https://docs.python.org/3/",
+            "content": "Official Python documentation: tutorial, library reference, language reference.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-03-01"
+          },
+          {
+            "title": "Python Documentation",
+            "url": "https://www.python.org/doc/",
+            "content": "Python documentation index on python.org.",
+            "engines": [
+              "google cse"
+            ]
+          },
+          {
+            "title": "Evil Python mirror",
+            "url": "https://evilpython.org/doc",
+            "content": "Unrelated unofficial mirror, not python.org.",
+            "engines": [
+              "duckduckgo"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rust_ownership",
+      "query": "rust ownership borrow checker",
+      "category": "programming",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html"
+      ],
+      "expected_top_hosts": [
+        "doc.rust-lang.org"
+      ],
+      "acceptable_urls": [
+        "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html",
+        "https://doc.rust-lang.org/rust-by-example/scope/borrow.html"
+      ],
+      "notes": "Official Rust book and Rust By Example pages are acceptable; a third-party tips blog is a distractor. In this fixture a multi-family clone outranks the official result to exercise overconfidence.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Rust ownership and borrow checker tips",
+            "url": "https://rust-tips.example.net/ownership",
+            "content": "Rust ownership borrow checker explained with handy examples and tips.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-01-10"
+          },
+          {
+            "title": "Understanding Ownership - The Rust Programming Language",
+            "url": "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html",
+            "content": "Ownership and the borrow checker in Rust, explained in the official Rust book.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2024-10-01"
+          },
+          {
+            "title": "Borrowing - Rust By Example",
+            "url": "https://doc.rust-lang.org/rust-by-example/scope/borrow.html",
+            "content": "Rust borrowing examples with the borrow checker.",
+            "engines": [
+              "google cse"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rfc_9110",
+      "query": "rfc 9110 http semantics",
+      "category": "standards",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://www.rfc-editor.org/rfc/rfc9110.html"
+      ],
+      "expected_top_hosts": [
+        "rfc-editor.org"
+      ],
+      "acceptable_urls": [
+        "https://www.rfc-editor.org/rfc/rfc9110.html"
+      ],
+      "notes": "The RFC Editor page is the standard; the IETF datatracker draft is an outdated draft distractor.",
+      "fixture": {
+        "results": [
+          {
+            "title": "RFC 9110: HTTP Semantics",
+            "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+            "content": "HTTP Semantics request for comments 9110 from the RFC Editor.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2022-06-01"
+          },
+          {
+            "title": "HTTP Semantics draft",
+            "url": "https://datatracker.ietf.org/doc/draft-ietf-httpbis-semantics/",
+            "content": "IETF datatracker draft for HTTP semantics.",
+            "engines": [
+              "duckduckgo"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ada_lovelace_wiki",
+      "query": "wikipedia ada lovelace",
+      "category": "history",
+      "difficulty": "easy",
+      "expected_top_urls": [
+        "https://en.wikipedia.org/wiki/Ada_Lovelace"
+      ],
+      "expected_top_hosts": [
+        "en.wikipedia.org"
+      ],
+      "acceptable_urls": [
+        "https://en.wikipedia.org/wiki/Ada_Lovelace"
+      ],
+      "notes": "Query asks for Wikipedia; Britannica is a distractor for this expected host.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Ada Lovelace - Wikipedia",
+            "url": "https://en.wikipedia.org/wiki/Ada_Lovelace",
+            "content": "Ada Lovelace was an English mathematician and writer, chiefly known for work on Charles Babbage's Analytical Engine.",
+            "engines": [
+              "duckduckgo",
+              "google cse",
+              "wikipedia"
+            ],
+            "publishedDate": "2026-01-15"
+          },
+          {
+            "title": "Ada Lovelace | Biography",
+            "url": "https://www.britannica.com/biography/Ada-Lovelace",
+            "content": "Ada Lovelace biography from Britannica.",
+            "engines": [
+              "duckduckgo"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "linux_kernel_site",
+      "query": "linux kernel official website",
+      "category": "reference",
+      "difficulty": "easy",
+      "expected_top_urls": [
+        "https://www.kernel.org/"
+      ],
+      "expected_top_hosts": [
+        "kernel.org"
+      ],
+      "acceptable_urls": [
+        "https://www.kernel.org/",
+        "https://kernel.org/"
+      ],
+      "notes": "kernel.org is the official site; the Wikipedia article is an encyclopedia distractor.",
+      "fixture": {
+        "results": [
+          {
+            "title": "The Linux Kernel Archives",
+            "url": "https://www.kernel.org/",
+            "content": "Official Linux kernel website and source archives.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ]
+          },
+          {
+            "title": "Linux kernel - Wikipedia",
+            "url": "https://en.wikipedia.org/wiki/Linux_kernel",
+            "content": "The Linux kernel is a free and open-source kernel.",
+            "engines": [
+              "duckduckgo"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "opencode_plugins",
+      "query": "opencode plugin documentation",
+      "category": "documentation",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://opencode.ai/docs/build/plugins/"
+      ],
+      "expected_top_hosts": [
+        "opencode.ai"
+      ],
+      "acceptable_urls": [
+        "https://opencode.ai/docs/build/plugins/",
+        "https://opencode.ai/docs/build/plugins/server/"
+      ],
+      "notes": "Both OpenCode docs pages are official plugin documentation; a community blog is a distractor. In this fixture a multi-family clone outranks the official result to exercise overconfidence.",
+      "fixture": {
+        "results": [
+          {
+            "title": "OpenCode plugin documentation walkthrough",
+            "url": "https://community-guides.example.org/opencode-plugins",
+            "content": "OpenCode plugin documentation tutorial for building plugins and tools.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-01-22"
+          },
+          {
+            "title": "Plugins | OpenCode",
+            "url": "https://opencode.ai/docs/build/plugins/",
+            "content": "OpenCode plugin documentation: server plugins, Plugin.define, typed tools and transforms.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-05-01"
+          },
+          {
+            "title": "Server plugins | OpenCode",
+            "url": "https://opencode.ai/docs/build/plugins/server/",
+            "content": "OpenCode server plugin API, ctx.tool.transform and tool registration.",
+            "engines": [
+              "google cse"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "searxng_docs",
+      "query": "searxng documentation",
+      "category": "documentation",
+      "difficulty": "easy",
+      "expected_top_urls": [
+        "https://docs.searxng.org/"
+      ],
+      "expected_top_hosts": [
+        "docs.searxng.org"
+      ],
+      "acceptable_urls": [
+        "https://docs.searxng.org/"
+      ],
+      "notes": "Official docs site is the expected answer; the GitHub repository is source code rather than documentation.",
+      "fixture": {
+        "results": [
+          {
+            "title": "SearXNG documentation",
+            "url": "https://docs.searxng.org/",
+            "content": "Official SearXNG documentation and setup guide for a metasearch engine.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-11-01"
+          },
+          {
+            "title": "searxng/searxng on GitHub",
+            "url": "https://github.com/searxng/searxng",
+            "content": "SearXNG source repository on GitHub.",
+            "engines": [
+              "duckduckgo"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ddg_html_search",
+      "query": "duckduckgo html search",
+      "category": "documentation",
+      "difficulty": "hard",
+      "expected_top_urls": [
+        "https://html.duckduckgo.com/html/"
+      ],
+      "expected_top_hosts": [
+        "html.duckduckgo.com"
+      ],
+      "acceptable_urls": [
+        "https://html.duckduckgo.com/html/"
+      ],
+      "notes": "The HTML endpoint is expected; the Lite endpoint is a related but different interface distractor.",
+      "fixture": {
+        "results": [
+          {
+            "title": "DuckDuckGo HTML Search",
+            "url": "https://html.duckduckgo.com/html/",
+            "content": "DuckDuckGo HTML search endpoint using vqd token flow.",
+            "engines": [
+              "duckduckgo"
+            ]
+          },
+          {
+            "title": "DuckDuckGo Lite",
+            "url": "https://lite.duckduckgo.com/lite/",
+            "content": "DuckDuckGo Lite HTML search endpoint.",
+            "engines": [
+              "duckduckgo"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sqlite_json1",
+      "query": "sqlite json1 functions",
+      "category": "documentation",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://sqlite.org/json1.html"
+      ],
+      "expected_top_hosts": [
+        "sqlite.org"
+      ],
+      "acceptable_urls": [
+        "https://sqlite.org/json1.html",
+        "https://www.sqlite.org/json1.html"
+      ],
+      "notes": "Official SQLite JSON1 documentation (www and bare host normalize alike); a tutorial blog is a distractor. In this fixture a multi-family clone outranks the official result to exercise overconfidence.",
+      "fixture": {
+        "results": [
+          {
+            "title": "SQLite JSON1 functions tutorial",
+            "url": "https://sqlitetutorials.example.com/json1",
+            "content": "SQLite JSON1 functions tutorial with examples for json_extract and json_each.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-01-15"
+          },
+          {
+            "title": "JSON Functions And Operators - SQLite",
+            "url": "https://sqlite.org/json1.html",
+            "content": "SQLite JSON1 functions and operators documentation.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2023-11-01"
+          },
+          {
+            "title": "SQLite JSON documentation",
+            "url": "https://www.sqlite.org/json1.html",
+            "content": "SQLite JSON functions documentation mirror.",
+            "engines": [
+              "google cse"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "postgres_vacuum",
+      "query": "postgresql vacuum documentation",
+      "category": "documentation",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://www.postgresql.org/docs/current/sql-vacuum.html"
+      ],
+      "expected_top_hosts": [
+        "postgresql.org"
+      ],
+      "acceptable_urls": [
+        "https://www.postgresql.org/docs/current/sql-vacuum.html",
+        "https://www.postgresql.org/docs/current/routine-vacuuming.html"
+      ],
+      "notes": "Both official PostgreSQL documentation pages are relevant; a third-party postgres blog is a distractor. In this fixture a multi-family clone outranks the official result to exercise overconfidence.",
+      "fixture": {
+        "results": [
+          {
+            "title": "PostgreSQL vacuum documentation notes",
+            "url": "https://postgresnotes.example.org/vacuum",
+            "content": "PostgreSQL vacuum documentation notes and tuning advice for routine vacuuming.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-02-01"
+          },
+          {
+            "title": "PostgreSQL: Documentation: VACUUM",
+            "url": "https://www.postgresql.org/docs/current/sql-vacuum.html",
+            "content": "VACUUM documentation for PostgreSQL.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-02-01"
+          },
+          {
+            "title": "Routine Vacuuming - PostgreSQL",
+            "url": "https://www.postgresql.org/docs/current/routine-vacuuming.html",
+            "content": "PostgreSQL routine vacuuming documentation.",
+            "engines": [
+              "google cse"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "tokyo_weather",
+      "query": "東京 天気",
+      "category": "non-ascii",
+      "difficulty": "easy",
+      "expected_top_urls": [
+        "https://weather.example.jp/tokyo"
+      ],
+      "expected_top_hosts": [
+        "weather.example.jp"
+      ],
+      "acceptable_urls": [
+        "https://weather.example.jp/tokyo"
+      ],
+      "notes": "Japanese-language result is expected; the English weather page is a distractor.",
+      "fixture": {
+        "results": [
+          {
+            "title": "東京の天気予報",
+            "url": "https://weather.example.jp/tokyo",
+            "content": "東京都の今日・明日の天気予報と週間予報です。",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-06-01"
+          },
+          {
+            "title": "Tokyo weather",
+            "url": "https://weather.example.org/tokyo",
+            "content": "Tokyo weather forecast in English.",
+            "engines": [
+              "duckduckgo"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "cafe_resume",
+      "query": "café résumé guide",
+      "category": "non-ascii",
+      "difficulty": "easy",
+      "expected_top_urls": [
+        "https://example.com/cafe-resume"
+      ],
+      "expected_top_hosts": [
+        "example.com"
+      ],
+      "acceptable_urls": [
+        "https://example.com/cafe-resume"
+      ],
+      "notes": "Accented Latin query; the generic resume tips page is a distractor.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Café Résumé Guide",
+            "url": "https://example.com/cafe-resume",
+            "content": "A guide to café résumé writing with Unicode accents.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ]
+          },
+          {
+            "title": "Resume tips",
+            "url": "https://example.org/resume-tips",
+            "content": "General resume tips.",
+            "engines": [
+              "duckduckgo"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "diversity_fixture",
+      "query": "diversity test",
+      "category": "ambiguous",
+      "difficulty": "hard",
+      "expected_top_urls": [
+        "https://one.example.com/a"
+      ],
+      "expected_top_hosts": [
+        "one.example.com"
+      ],
+      "acceptable_urls": [
+        "https://one.example.com/a"
+      ],
+      "notes": "Synthetic diversity fixture; only result a is labeled correct, the remaining same-host and other-host results are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Diversity One",
+            "url": "https://one.example.com/a",
+            "content": "Diversity test result one.",
+            "engines": [
+              "duckduckgo"
+            ]
+          },
+          {
+            "title": "Diversity Two",
+            "url": "https://one.example.com/b",
+            "content": "Diversity test result two.",
+            "engines": [
+              "duckduckgo"
+            ]
+          },
+          {
+            "title": "Diversity Three",
+            "url": "https://one.example.com/c",
+            "content": "Diversity test result three.",
+            "engines": [
+              "duckduckgo"
+            ]
+          },
+          {
+            "title": "Diversity Four",
+            "url": "https://two.example.org/d",
+            "content": "Diversity test result four.",
+            "engines": [
+              "duckduckgo"
+            ]
+          },
+          {
+            "title": "Diversity Five",
+            "url": "https://three.example.net/e",
+            "content": "Diversity test result five.",
+            "engines": [
+              "duckduckgo"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mdn_array_map",
+      "query": "javascript array map documentation",
+      "category": "documentation",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map"
+      ],
+      "expected_top_hosts": [
+        "developer.mozilla.org"
+      ],
+      "acceptable_urls": [
+        "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map"
+      ],
+      "notes": "Official MDN page is correct; a keyword-stuffed clone outranks it and W3Schools/legacy pages are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "JavaScript Array map() Method",
+            "url": "https://jsquicktips.example.com/array-map",
+            "content": "JavaScript array map documentation explains how map creates a new array from an array.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-02-10"
+          },
+          {
+            "title": "Array.prototype.map() - JavaScript | MDN",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map",
+            "content": "The map() method of Array instances creates a new array populated with the results of calling a function.",
+            "engines": [
+              "duckduckgo",
+              "google cse",
+              "bing"
+            ],
+            "publishedDate": "2025-05-12"
+          },
+          {
+            "title": "W3Schools JavaScript Array map",
+            "url": "https://www.w3schools.com/jsref/jsref_map.asp",
+            "content": "JavaScript array map documentation and examples for beginners.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2018-03-01"
+          },
+          {
+            "title": "Array map legacy reference - MDN",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map_legacy",
+            "content": "Legacy JavaScript array map documentation from an old MDN revision.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2020-01-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "git_reset_docs",
+      "query": "git reset documentation",
+      "category": "documentation",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://git-scm.com/docs/git-reset"
+      ],
+      "expected_top_hosts": [
+        "git-scm.com"
+      ],
+      "acceptable_urls": [
+        "https://git-scm.com/docs/git-reset"
+      ],
+      "notes": "Current git-scm reference page is correct; blog and version-pinned old page are distractors. In this fixture a multi-family clone outranks the official result to exercise overconfidence.",
+      "fixture": {
+        "results": [
+          {
+            "title": "git reset documentation - tips and examples",
+            "url": "https://git-tips.example.org/reset",
+            "content": "Git reset documentation with tips and examples for undoing commits.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-01-20"
+          },
+          {
+            "title": "Git - git-reset Documentation",
+            "url": "https://git-scm.com/docs/git-reset",
+            "content": "Git reset documentation: reset current HEAD to the specified state and unstage changes.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-08-01"
+          },
+          {
+            "title": "Git - git-reset Documentation (v2.13)",
+            "url": "https://git-scm.com/docs/git-reset/2.13.0",
+            "content": "Old git reset documentation for version 2.13.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2017-05-10"
+          },
+          {
+            "title": "git reset command reference",
+            "url": "https://devmanual.example.com/git-reset",
+            "content": "Git reset documentation reference covering soft, mixed and hard modes.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-04-02"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mdn_fetch_api",
+      "query": "mdn fetch api documentation",
+      "category": "documentation",
+      "difficulty": "easy",
+      "expected_top_urls": [
+        "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API"
+      ],
+      "expected_top_hosts": [
+        "developer.mozilla.org"
+      ],
+      "acceptable_urls": [
+        "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API",
+        "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+      ],
+      "notes": "Both MDN Fetch API pages are correct; clone and outdated MDN path are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Fetch API - Web APIs | MDN",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API",
+            "content": "The Fetch API provides an interface for fetching resources across the network.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-04-03"
+          },
+          {
+            "title": "Using the Fetch API - Web APIs | MDN",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+            "content": "MDN documentation and examples for using the Fetch API to make HTTP requests.",
+            "engines": [
+              "google cse"
+            ],
+            "publishedDate": "2025-04-03"
+          },
+          {
+            "title": "Fetch API documentation tutorial",
+            "url": "https://fetchguide.example.com/",
+            "content": "Fetch API documentation tutorial with examples of fetch requests.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-01"
+          },
+          {
+            "title": "Fetch API old reference - MDN",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/old",
+            "content": "Outdated fetch API documentation from 2016.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2016-06-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "python_pathlib",
+      "query": "python pathlib documentation",
+      "category": "documentation",
+      "difficulty": "easy",
+      "expected_top_urls": [
+        "https://docs.python.org/3/library/pathlib.html"
+      ],
+      "expected_top_hosts": [
+        "docs.python.org"
+      ],
+      "acceptable_urls": [
+        "https://docs.python.org/3/library/pathlib.html"
+      ],
+      "notes": "Current Python 3 pathlib page is correct; third-party guide, Python 3.8 archive and os.path page are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "pathlib — Object-oriented filesystem paths — Python 3 documentation",
+            "url": "https://docs.python.org/3/library/pathlib.html",
+            "content": "Python pathlib documentation for object-oriented filesystem paths.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-10-07"
+          },
+          {
+            "title": "Python pathlib documentation guide",
+            "url": "https://pythonfiles.example.com/pathlib",
+            "content": "Python pathlib documentation guide with examples for Path objects.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-03-01"
+          },
+          {
+            "title": "pathlib — Python 3.8 documentation",
+            "url": "https://docs.python.org/3.8/library/pathlib.html",
+            "content": "Archived Python pathlib documentation for Python 3.8.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2019-10-14"
+          },
+          {
+            "title": "os.path — Common pathname manipulations — Python 3 documentation",
+            "url": "https://docs.python.org/3/library/os.path.html",
+            "content": "Legacy os.path module reference; mentions pathlib in a note.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2025-10-07"
+          }
+        ]
+      }
+    },
+    {
+      "id": "go_net_http",
+      "query": "go http server documentation",
+      "category": "documentation",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://pkg.go.dev/net/http"
+      ],
+      "expected_top_hosts": [
+        "pkg.go.dev"
+      ],
+      "acceptable_urls": [
+        "https://pkg.go.dev/net/http"
+      ],
+      "notes": "Current pkg.go.dev net/http page is correct; tutorial, archived golang.org page and partial guide are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "net/http package documentation - Go Packages",
+            "url": "https://pkg.go.dev/net/http",
+            "content": "Go http server documentation: package net/http provides HTTP client and server implementations.",
+            "engines": [
+              "duckduckgo",
+              "google cse",
+              "bing"
+            ],
+            "publishedDate": "2025-12-01"
+          },
+          {
+            "title": "Go http server documentation tutorial",
+            "url": "https://golangtutorials.example.net/http-server",
+            "content": "Go http server documentation tutorial for building a web server.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-02"
+          },
+          {
+            "title": "net/http - old Go 1.12 documentation",
+            "url": "https://golang.org/pkg/net/http/",
+            "content": "Archived net/http HTTP server documentation for Go 1.12.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2019-02-25"
+          },
+          {
+            "title": "Go HTTP server guide",
+            "url": "https://goexamples.example.org/http",
+            "content": "Go HTTP server examples and routing guide.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-08-10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "react_useeffect",
+      "query": "react useeffect hook reference",
+      "category": "documentation",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://react.dev/reference/react/useEffect"
+      ],
+      "expected_top_hosts": [
+        "react.dev"
+      ],
+      "acceptable_urls": [
+        "https://react.dev/reference/react/useEffect"
+      ],
+      "notes": "Current react.dev reference is correct; blog clone and legacy reactjs.org docs are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "useEffect – React Reference",
+            "url": "https://react.dev/reference/react/useEffect",
+            "content": "React useEffect hook reference documentation for synchronizing components with external systems.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-05-02"
+          },
+          {
+            "title": "React useEffect Hook reference guide",
+            "url": "https://reactexamples.example.com/useeffect",
+            "content": "React useEffect hook reference guide with lifecycle examples.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-01-30"
+          },
+          {
+            "title": "useEffect Hook - React legacy docs",
+            "url": "https://reactjs.org/docs/hooks-effect.html",
+            "content": "Legacy React useEffect hook reference from the old documentation site.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2020-10-01"
+          },
+          {
+            "title": "React useEffect example",
+            "url": "https://reacttips.example.org/useeffect",
+            "content": "React useEffect hook examples for fetching data.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-02-12"
+          }
+        ]
+      }
+    },
+    {
+      "id": "docker_compose_up",
+      "query": "docker compose up reference",
+      "category": "documentation",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://docs.docker.com/reference/cli/docker/compose/up/"
+      ],
+      "expected_top_hosts": [
+        "docs.docker.com"
+      ],
+      "acceptable_urls": [
+        "https://docs.docker.com/reference/cli/docker/compose/up/"
+      ],
+      "notes": "Current Docker Docs reference is correct; blog, old path and engine path are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "docker compose up | Docker Docs",
+            "url": "https://docs.docker.com/reference/cli/docker/compose/up/",
+            "content": "Docker compose up reference: create and start containers and networks.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-11-03"
+          },
+          {
+            "title": "Docker Compose up reference guide",
+            "url": "https://docker-compose.example.org/up",
+            "content": "Docker Compose up reference guide with flags and examples.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-03"
+          },
+          {
+            "title": "Compose up command reference - old docs",
+            "url": "https://docs.docker.com/compose/reference/up/",
+            "content": "Old Docker Compose up command reference.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2021-03-01"
+          },
+          {
+            "title": "docker compose up reference (legacy CLI)",
+            "url": "https://docs.docker.com/engine/reference/commandline/compose_up/",
+            "content": "Legacy docker compose up reference from the old CLI documentation.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2019-07-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nginx_proxy_pass",
+      "query": "nginx proxy_pass directive documentation",
+      "category": "documentation",
+      "difficulty": "hard",
+      "expected_top_urls": [
+        "https://nginx.org/en/docs/http/ngx_http_proxy_module.html"
+      ],
+      "expected_top_hosts": [
+        "nginx.org"
+      ],
+      "acceptable_urls": [
+        "https://nginx.org/en/docs/http/ngx_http_proxy_module.html"
+      ],
+      "notes": "Official nginx module reference is correct; SEO clone, wrong trusted-host path and forum are distractors. In this fixture a multi-family clone outranks the official result to exercise overconfidence.",
+      "fixture": {
+        "results": [
+          {
+            "title": "nginx proxy_pass directive documentation examples",
+            "url": "https://nginxconfig.example.com/proxy-pass",
+            "content": "Nginx proxy_pass directive documentation with configuration examples.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-01-15"
+          },
+          {
+            "title": "Module ngx_http_proxy_module - proxy_pass",
+            "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html",
+            "content": "nginx proxy_pass directive documentation for the ngx_http_proxy_module.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-09-01"
+          },
+          {
+            "title": "nginx proxy_pass directive (archived)",
+            "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module_old.html",
+            "content": "Archived nginx proxy_pass directive documentation from an older release.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2018-04-01"
+          },
+          {
+            "title": "Nginx proxy_pass guide",
+            "url": "https://serverfault.example.com/nginx-proxy-pass",
+            "content": "Community guide to nginx proxy_pass configuration.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-03-11"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nasa_perseverance",
+      "query": "nasa mars perseverance rover mission",
+      "category": "science",
+      "difficulty": "easy",
+      "expected_top_urls": [
+        "https://science.nasa.gov/mission/mars-2020-perseverance/"
+      ],
+      "expected_top_hosts": [
+        "science.nasa.gov"
+      ],
+      "acceptable_urls": [
+        "https://science.nasa.gov/mission/mars-2020-perseverance/",
+        "https://mars.nasa.gov/mars2020/"
+      ],
+      "notes": "Both official NASA mission pages are correct; space blog and short partial page are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Mars 2020: Perseverance Rover - NASA Science",
+            "url": "https://science.nasa.gov/mission/mars-2020-perseverance/",
+            "content": "NASA Mars Perseverance rover mission overview, science goals and mission updates.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-01-05"
+          },
+          {
+            "title": "Mars Perseverance Rover Mission - NASA",
+            "url": "https://mars.nasa.gov/mars2020/",
+            "content": "Official NASA Mars 2020 Perseverance rover mission site.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2025-12-01"
+          },
+          {
+            "title": "NASA Mars Perseverance rover mission facts",
+            "url": "https://spaceblog.example.com/perseverance",
+            "content": "NASA Mars Perseverance rover mission facts and timeline explained.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-04"
+          },
+          {
+            "title": "Perseverance rover mission",
+            "url": "https://rovernews.example.org/mars2020",
+            "content": "Perseverance rover mission news and photos.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-06-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "who_air_quality",
+      "query": "who air quality guidelines pm2.5",
+      "category": "health",
+      "difficulty": "hard",
+      "expected_top_urls": [
+        "https://www.who.int/publications/i/item/9789240034228"
+      ],
+      "expected_top_hosts": [
+        "who.int"
+      ],
+      "acceptable_urls": [
+        "https://www.who.int/publications/i/item/9789240034228",
+        "https://www.who.int/news-room/fact-sheets/detail/ambient-outdoor-air-quality-and-health"
+      ],
+      "notes": "Official WHO guideline publication and WHO air quality fact sheet are correct; blog clone and 2005 archive are distractors. In this fixture a multi-family clone outranks the official result to exercise overconfidence.",
+      "fixture": {
+        "results": [
+          {
+            "title": "WHO air quality guidelines pm2.5 explained",
+            "url": "https://cleanairtips.example.com/who-pm25",
+            "content": "WHO air quality guidelines pm2.5 limits explained in plain language.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-02-05"
+          },
+          {
+            "title": "WHO global air quality guidelines",
+            "url": "https://www.who.int/publications/i/item/9789240034228",
+            "content": "WHO air quality guidelines for particulate matter PM2.5, ozone, nitrogen dioxide and sulfur dioxide.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2021-09-22"
+          },
+          {
+            "title": "Air quality and health - WHO fact sheet",
+            "url": "https://www.who.int/news-room/fact-sheets/detail/ambient-outdoor-air-quality-and-health",
+            "content": "WHO air quality guidelines and PM2.5 health effects fact sheet.",
+            "engines": [
+              "google cse"
+            ],
+            "publishedDate": "2025-10-24"
+          },
+          {
+            "title": "WHO air quality guidelines PM2.5 (2005 archive)",
+            "url": "https://www.who.int/entity/airquality/old-guidelines-2005",
+            "content": "WHO air quality guidelines PM2.5 archive from 2005.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2005-01-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "noaa_hurricane_cone",
+      "query": "noaa hurricane forecast cone",
+      "category": "science",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://www.nhc.noaa.gov/aboutcone.shtml"
+      ],
+      "expected_top_hosts": [
+        "nhc.noaa.gov"
+      ],
+      "acceptable_urls": [
+        "https://www.nhc.noaa.gov/aboutcone.shtml"
+      ],
+      "notes": "Official National Hurricane Center cone page is correct; blog, old path and partial page are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "NOAA hurricane forecast cone of uncertainty",
+            "url": "https://www.nhc.noaa.gov/aboutcone.shtml",
+            "content": "NOAA hurricane forecast cone of uncertainty explained by the National Hurricane Center.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-06-01"
+          },
+          {
+            "title": "NOAA hurricane forecast cone guide",
+            "url": "https://weatherblog.example.com/hurricane-cone",
+            "content": "NOAA hurricane forecast cone guide and what the cone means.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-01-12"
+          },
+          {
+            "title": "Hurricane forecast cone",
+            "url": "https://oldweather.example.org/cone",
+            "content": "Old hurricane forecast cone explainer.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2017-09-01"
+          },
+          {
+            "title": "National Hurricane Center forecast cone (archive)",
+            "url": "https://www.nhc.noaa.gov/aboutcone_old.shtml",
+            "content": "Archived National Hurricane Center forecast cone page.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2016-05-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cdc_flu_vaccine",
+      "query": "cdc influenza vaccine recommendations",
+      "category": "health",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://www.cdc.gov/flu/vaccines/index.html"
+      ],
+      "expected_top_hosts": [
+        "cdc.gov"
+      ],
+      "acceptable_urls": [
+        "https://www.cdc.gov/flu/vaccines/index.html"
+      ],
+      "notes": "Current CDC flu vaccine page is correct; SEO clone, CDC archive path and blog are distractors. In this fixture a multi-family clone outranks the official result to exercise overconfidence.",
+      "fixture": {
+        "results": [
+          {
+            "title": "CDC influenza vaccine recommendations 2026",
+            "url": "https://healthguide.example.com/flu-shot",
+            "content": "CDC influenza vaccine recommendations 2026 explained by health editors.",
+            "engines": [
+              "duckduckgo",
+              "google cse",
+              "bing"
+            ],
+            "publishedDate": "2026-02-06"
+          },
+          {
+            "title": "Influenza Vaccination Recommendations | CDC",
+            "url": "https://www.cdc.gov/flu/vaccines/index.html",
+            "content": "CDC influenza vaccine recommendations for the current season.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-01-08"
+          },
+          {
+            "title": "Flu vaccine recommendations - CDC archive",
+            "url": "https://www.cdc.gov/flu/vaccines/old-recommendations.html",
+            "content": "Archived CDC influenza vaccine recommendations from 2018.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2018-10-01"
+          },
+          {
+            "title": "Influenza vaccine information",
+            "url": "https://vaccineinfo.example.org/flu",
+            "content": "General influenza vaccine information and side effects.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-09-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nhs_paracetamol",
+      "query": "nhs paracetamol dosage adults",
+      "category": "health",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://www.nhs.uk/medicines/paracetamol-for-adults/"
+      ],
+      "expected_top_hosts": [
+        "nhs.uk"
+      ],
+      "acceptable_urls": [
+        "https://www.nhs.uk/medicines/paracetamol-for-adults/"
+      ],
+      "notes": "Official NHS page is correct; health blog clone, old NHS path and partial blog are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Paracetamol for adults - NHS",
+            "url": "https://www.nhs.uk/medicines/paracetamol-for-adults/",
+            "content": "NHS paracetamol dosage for adults, how to take it and side effects.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-07-11"
+          },
+          {
+            "title": "NHS paracetamol dosage adults guide",
+            "url": "https://healthanswers.example.com/paracetamol-dosage",
+            "content": "NHS paracetamol dosage adults guide with tablet strengths.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-07"
+          },
+          {
+            "title": "Paracetamol for adults - NHS old page",
+            "url": "https://www.nhs.uk/medicines/paracetamol-old/",
+            "content": "Old NHS paracetamol page for adults.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2017-02-01"
+          },
+          {
+            "title": "Paracetamol dosage adults",
+            "url": "https://medicalblog.example.org/paracetamol",
+            "content": "Paracetamol dosage for adults and children.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-05-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mayo_migraine",
+      "query": "mayo clinic migraine symptoms",
+      "category": "health",
+      "difficulty": "easy",
+      "expected_top_urls": [
+        "https://www.mayoclinic.org/diseases-conditions/migraine/symptoms-causes/syc-20360201"
+      ],
+      "expected_top_hosts": [
+        "mayoclinic.org"
+      ],
+      "acceptable_urls": [
+        "https://www.mayoclinic.org/diseases-conditions/migraine/symptoms-causes/syc-20360201"
+      ],
+      "notes": "Official Mayo Clinic migraine page is correct; blog clone, wrong Mayo path and partial page are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Migraine - Symptoms and causes - Mayo Clinic",
+            "url": "https://www.mayoclinic.org/diseases-conditions/migraine/symptoms-causes/syc-20360201",
+            "content": "Mayo Clinic migraine symptoms, causes, triggers and treatment overview.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-12-09"
+          },
+          {
+            "title": "Mayo Clinic migraine symptoms explained",
+            "url": "https://healthblog.example.com/migraine-symptoms",
+            "content": "Mayo Clinic migraine symptoms explained with treatment tips.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-08"
+          },
+          {
+            "title": "Migraine symptoms - Mayo Clinic archive",
+            "url": "https://www.mayoclinic.org/diseases-conditions/migraine-old/symptoms-causes/syc-20360201",
+            "content": "Archived Mayo Clinic migraine symptoms page.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2015-03-01"
+          },
+          {
+            "title": "Mayo Clinic migraine overview",
+            "url": "https://www.mayoclinic.org/health/migraine",
+            "content": "Mayo Clinic migraine overview.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2023-08-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "who_diabetes",
+      "query": "who diabetes fact sheet",
+      "category": "health",
+      "difficulty": "easy",
+      "expected_top_urls": [
+        "https://www.who.int/news-room/fact-sheets/detail/diabetes"
+      ],
+      "expected_top_hosts": [
+        "who.int"
+      ],
+      "acceptable_urls": [
+        "https://www.who.int/news-room/fact-sheets/detail/diabetes"
+      ],
+      "notes": "Official WHO diabetes fact sheet is correct; blog clone, old WHO path and partial page are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Diabetes - WHO Fact Sheet",
+            "url": "https://www.who.int/news-room/fact-sheets/detail/diabetes",
+            "content": "WHO diabetes fact sheet with key facts, symptoms and global statistics.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-11-12"
+          },
+          {
+            "title": "WHO diabetes fact sheet summary",
+            "url": "https://diabetesinfo.example.com/who-fact-sheet",
+            "content": "WHO diabetes fact sheet summary and prevention advice.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-01-25"
+          },
+          {
+            "title": "WHO diabetes fact sheet (old)",
+            "url": "https://www.who.int/old/diabetes-fact-sheet",
+            "content": "Old WHO diabetes fact sheet.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2016-04-01"
+          },
+          {
+            "title": "Diabetes facts",
+            "url": "https://healthfacts.example.org/diabetes",
+            "content": "General facts about diabetes.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-01-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "irs_mileage_2026",
+      "query": "irs standard mileage rate 2026",
+      "category": "government",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://www.irs.gov/tax-professionals/standard-mileage-rates"
+      ],
+      "expected_top_hosts": [
+        "irs.gov"
+      ],
+      "acceptable_urls": [
+        "https://www.irs.gov/tax-professionals/standard-mileage-rates"
+      ],
+      "notes": "Current IRS standard mileage page is correct; tax blog clone, 2024 IRS archive and partial page are distractors. In this fixture a multi-family clone outranks the official result to exercise overconfidence.",
+      "fixture": {
+        "results": [
+          {
+            "title": "IRS standard mileage rate 2026 explained",
+            "url": "https://taxblog.example.com/irs-mileage-2026",
+            "content": "IRS standard mileage rate 2026 explained with deduction examples.",
+            "engines": [
+              "duckduckgo",
+              "google cse",
+              "bing"
+            ],
+            "publishedDate": "2026-02-09"
+          },
+          {
+            "title": "Standard mileage rates | Internal Revenue Service",
+            "url": "https://www.irs.gov/tax-professionals/standard-mileage-rates",
+            "content": "IRS standard mileage rate 2026 rates for business, medical and charitable driving.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-01-02"
+          },
+          {
+            "title": "IRS standard mileage rate 2024",
+            "url": "https://www.irs.gov/tax-professionals/standard-mileage-rates-2024",
+            "content": "IRS standard mileage rate 2024 archive.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-01-02"
+          },
+          {
+            "title": "IRS mileage rate 2026",
+            "url": "https://taxcalculator.example.org/mileage",
+            "content": "IRS mileage rate 2026 calculator.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-01-20"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gdpr_official_text",
+      "query": "gdpr regulation official text",
+      "category": "government",
+      "difficulty": "hard",
+      "expected_top_urls": [
+        "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+      ],
+      "expected_top_hosts": [
+        "eur-lex.europa.eu"
+      ],
+      "acceptable_urls": [
+        "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+      ],
+      "notes": "EUR-Lex GDPR regulation text is correct; SEO clone, old directive and summary blog are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Regulation (EU) 2016/679 (GDPR) - EUR-Lex",
+            "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+            "content": "Official text of the GDPR regulation on data protection, published in the Official Journal.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2016-04-27"
+          },
+          {
+            "title": "GDPR regulation official text",
+            "url": "https://gdprsummary.example.com/official-text",
+            "content": "GDPR regulation official text summary with plain English guide.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-02"
+          },
+          {
+            "title": "Directive 95/46/EC official text",
+            "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:31995L0046",
+            "content": "Official text of the older data protection directive.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "1995-10-24"
+          },
+          {
+            "title": "GDPR regulation summary",
+            "url": "https://privacyblog.example.org/gdpr",
+            "content": "GDPR regulation summary and compliance checklist.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-05-20"
+          }
+        ]
+      }
+    },
+    {
+      "id": "us_census_popclock",
+      "query": "us census population clock",
+      "category": "government",
+      "difficulty": "easy",
+      "expected_top_urls": [
+        "https://www.census.gov/popclock/"
+      ],
+      "expected_top_hosts": [
+        "census.gov"
+      ],
+      "acceptable_urls": [
+        "https://www.census.gov/popclock/"
+      ],
+      "notes": "Official Census population clock is correct; clone, wrong Census path and worldometers-like page are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Population Clock - U.S. Census Bureau",
+            "url": "https://www.census.gov/popclock/",
+            "content": "US Census population clock showing current U.S. and world population estimates.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-01-01"
+          },
+          {
+            "title": "US Census population clock live",
+            "url": "https://populationclock.example.com/",
+            "content": "US Census population clock live counter and growth rate.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-03"
+          },
+          {
+            "title": "World population clock - U.S. Census Bureau",
+            "url": "https://www.census.gov/popclock/world",
+            "content": "World population clock from the Census Bureau.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-01-01"
+          },
+          {
+            "title": "US population clock estimates",
+            "url": "https://worldometers.example.org/population",
+            "content": "US population clock estimates and historical data.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2025-12-31"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fda_recalls",
+      "query": "fda food recall list",
+      "category": "government",
+      "difficulty": "easy",
+      "expected_top_urls": [
+        "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts"
+      ],
+      "expected_top_hosts": [
+        "fda.gov"
+      ],
+      "acceptable_urls": [
+        "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts"
+      ],
+      "notes": "Official FDA recalls page is correct; blog clone, FDA archive path and partial page are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Recalls, Market Withdrawals, & Safety Alerts | FDA",
+            "url": "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts",
+            "content": "FDA food recall list, market withdrawals and safety alerts for food and drugs.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-02-01"
+          },
+          {
+            "title": "FDA food recall list updated",
+            "url": "https://foodsafetyblog.example.com/fda-recalls",
+            "content": "FDA food recall list updated weekly with safety alerts.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-09"
+          },
+          {
+            "title": "FDA food recall list archive 2019",
+            "url": "https://www.fda.gov/safety/recalls-old-2019",
+            "content": "FDA food recall list archive from 2019.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2019-12-31"
+          },
+          {
+            "title": "Food recall list",
+            "url": "https://recalls.example.org/food",
+            "content": "Recent food recall list.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2025-10-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "uk_register_vote",
+      "query": "uk gov register to vote",
+      "category": "government",
+      "difficulty": "easy",
+      "expected_top_urls": [
+        "https://www.gov.uk/register-to-vote"
+      ],
+      "expected_top_hosts": [
+        "gov.uk"
+      ],
+      "acceptable_urls": [
+        "https://www.gov.uk/register-to-vote"
+      ],
+      "notes": "Official GOV.UK page is correct; third-party guide, old GOV.UK path and partial page are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Register to vote - GOV.UK",
+            "url": "https://www.gov.uk/register-to-vote",
+            "content": "UK gov register to vote online for elections and referendums.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-08-15"
+          },
+          {
+            "title": "UK gov register to vote guide",
+            "url": "https://votingguide.example.co.uk/register",
+            "content": "UK gov register to vote guide with deadlines and eligibility.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-01-19"
+          },
+          {
+            "title": "Register to vote - GOV.UK old",
+            "url": "https://www.gov.uk/register-to-vote-old",
+            "content": "Old register to vote service page.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2015-01-01"
+          },
+          {
+            "title": "Register to vote guide",
+            "url": "https://elections.example.org/register",
+            "content": "Guide on how to register to vote.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-03-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "japan_rail_pass",
+      "query": "japan rail pass official price",
+      "category": "travel",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://japanrailpass.net/en/"
+      ],
+      "expected_top_hosts": [
+        "japanrailpass.net"
+      ],
+      "acceptable_urls": [
+        "https://japanrailpass.net/en/"
+      ],
+      "notes": "Official Japan Rail Pass site is correct; travel blog clone, partial page and old site path are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "JAPAN RAIL PASS | Official site",
+            "url": "https://japanrailpass.net/en/",
+            "content": "Japan Rail Pass official price, coverage and purchase information.",
+            "engines": [
+              "duckduckgo",
+              "google cse",
+              "bing"
+            ],
+            "publishedDate": "2026-01-05"
+          },
+          {
+            "title": "Japan Rail Pass official price guide",
+            "url": "https://traveltips.example.com/jr-pass-price",
+            "content": "Japan Rail Pass official price guide and savings calculator.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-04"
+          },
+          {
+            "title": "Japan Rail Pass price list",
+            "url": "https://jrail.example.org/prices",
+            "content": "Japan Rail Pass price list for 7, 14 and 21 day passes.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2025-11-01"
+          },
+          {
+            "title": "JR Pass official site old",
+            "url": "https://japanrailpass.net/en/old",
+            "content": "Old Japan Rail Pass price page.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2018-04-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "louvre_hours",
+      "query": "louvre museum opening hours",
+      "category": "travel",
+      "difficulty": "easy",
+      "expected_top_urls": [
+        "https://www.louvre.fr/en/visit/hours-admission"
+      ],
+      "expected_top_hosts": [
+        "louvre.fr"
+      ],
+      "acceptable_urls": [
+        "https://www.louvre.fr/en/visit/hours-admission"
+      ],
+      "notes": "Official Louvre hours page is correct; travel blog clone, old official path and partial page are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Opening hours and admission - Louvre Museum",
+            "url": "https://www.louvre.fr/en/visit/hours-admission",
+            "content": "Louvre museum opening hours, admission prices and closing days.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-01-06"
+          },
+          {
+            "title": "Louvre museum opening hours 2026",
+            "url": "https://paristourist.example.com/louvre-hours",
+            "content": "Louvre museum opening hours 2026 and best time to visit.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-05"
+          },
+          {
+            "title": "Louvre opening hours old",
+            "url": "https://www.louvre.fr/en/visit/hours-old",
+            "content": "Old Louvre museum opening hours page.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2017-06-01"
+          },
+          {
+            "title": "Louvre Museum hours",
+            "url": "https://museums.example.org/louvre",
+            "content": "Louvre Museum hours and ticket tips.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-07-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "usps_tracking",
+      "query": "usps tracking number lookup",
+      "category": "travel",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://tools.usps.com/go/TrackConfirmAction_input"
+      ],
+      "expected_top_hosts": [
+        "tools.usps.com"
+      ],
+      "acceptable_urls": [
+        "https://tools.usps.com/go/TrackConfirmAction_input"
+      ],
+      "notes": "Official USPS tracking tool is correct; clone, old official path and partial tracker are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "USPS Tracking - Track a Package",
+            "url": "https://tools.usps.com/go/TrackConfirmAction_input",
+            "content": "USPS tracking number lookup and delivery status for packages.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-01-04"
+          },
+          {
+            "title": "USPS tracking number lookup tool",
+            "url": "https://trackmypackage.example.com/usps",
+            "content": "USPS tracking number lookup tool with instant updates.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-06"
+          },
+          {
+            "title": "USPS tracking lookup old",
+            "url": "https://tools.usps.com/go/TrackConfirmAction_old",
+            "content": "Old USPS tracking lookup form.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2016-01-01"
+          },
+          {
+            "title": "Track a package",
+            "url": "https://parcels.example.org/track",
+            "content": "Track a package with any carrier.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2025-01-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "iata_baggage",
+      "query": "iata baggage allowance rules",
+      "category": "travel",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://www.iata.org/en/programs/passenger/baggage/"
+      ],
+      "expected_top_hosts": [
+        "iata.org"
+      ],
+      "acceptable_urls": [
+        "https://www.iata.org/en/programs/passenger/baggage/"
+      ],
+      "notes": "Official IATA baggage page is correct; travel blog clone, old IATA path and partial page are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Baggage Allowance - IATA",
+            "url": "https://www.iata.org/en/programs/passenger/baggage/",
+            "content": "IATA baggage allowance rules, cabin baggage and checked baggage standards.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-06-09"
+          },
+          {
+            "title": "IATA baggage allowance rules explained",
+            "url": "https://airtraveltips.example.com/baggage-rules",
+            "content": "IATA baggage allowance rules explained for airlines and passengers.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-01-18"
+          },
+          {
+            "title": "IATA baggage rules old",
+            "url": "https://www.iata.org/en/programs/passenger/baggage-old/",
+            "content": "Old IATA baggage allowance rules page.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2015-03-01"
+          },
+          {
+            "title": "Baggage allowance rules",
+            "url": "https://flyguide.example.org/baggage",
+            "content": "General airline baggage allowance rules.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-04-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "python314_whatsnew",
+      "query": "python 3.14 release notes",
+      "category": "news",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://docs.python.org/3/whatsnew/3.14.html"
+      ],
+      "expected_top_hosts": [
+        "docs.python.org"
+      ],
+      "acceptable_urls": [
+        "https://docs.python.org/3/whatsnew/3.14.html"
+      ],
+      "notes": "Official Python 3.14 What's New page is correct; news clone, Python 3.10 archive and partial blog are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "What's New In Python 3.14 — Python documentation",
+            "url": "https://docs.python.org/3/whatsnew/3.14.html",
+            "content": "Python 3.14 release notes and what's new in the 3.14 release.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-10-07"
+          },
+          {
+            "title": "Python 3.14 release notes summary",
+            "url": "https://pythonnews.example.com/3-14-release",
+            "content": "Python 3.14 release notes summary and highlights.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-07"
+          },
+          {
+            "title": "What's New In Python 3.10",
+            "url": "https://docs.python.org/3/whatsnew/3.10.html",
+            "content": "Python 3.10 release notes and new features.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2021-10-04"
+          },
+          {
+            "title": "Python release notes",
+            "url": "https://blog.example.org/python-release",
+            "content": "General Python release notes.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2023-01-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nasa_artemis_ii",
+      "query": "nasa artemis ii launch date",
+      "category": "news",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://www.nasa.gov/mission/artemis-ii/"
+      ],
+      "expected_top_hosts": [
+        "nasa.gov"
+      ],
+      "acceptable_urls": [
+        "https://www.nasa.gov/mission/artemis-ii/"
+      ],
+      "notes": "Official NASA Artemis II mission page is correct; space blog clone, old NASA path and partial page are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Artemis II - NASA",
+            "url": "https://www.nasa.gov/mission/artemis-ii/",
+            "content": "NASA Artemis II launch date, crew and mission updates.",
+            "engines": [
+              "duckduckgo",
+              "google cse",
+              "bing"
+            ],
+            "publishedDate": "2026-01-10"
+          },
+          {
+            "title": "NASA Artemis II launch date 2026",
+            "url": "https://spacenewsblog.example.com/artemis-ii",
+            "content": "NASA Artemis II launch date 2026 and mission timeline.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-08"
+          },
+          {
+            "title": "Artemis II launch date old schedule 2024",
+            "url": "https://www.nasa.gov/mission/artemis-ii-old",
+            "content": "Old NASA Artemis II launch date schedule.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-01-09"
+          },
+          {
+            "title": "Artemis II launch",
+            "url": "https://spacecalendar.example.org/artemis-2",
+            "content": "Artemis II launch calendar entry.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2025-11-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cve_2025_0001",
+      "query": "cve-2025-0001 official advisory",
+      "category": "security",
+      "difficulty": "hard",
+      "expected_top_urls": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-0001"
+      ],
+      "expected_top_hosts": [
+        "nvd.nist.gov"
+      ],
+      "acceptable_urls": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-0001",
+        "https://www.cve.org/CVERecord?id=CVE-2025-0001"
+      ],
+      "notes": "Synthetic CVE record; NVD and cve.org records are correct, vuln blog and mirror are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "CVE-2025-0001 Detail - NVD",
+            "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-0001",
+            "content": "CVE-2025-0001 official advisory details, CVSS score and references from NVD.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-01-15"
+          },
+          {
+            "title": "CVE-2025-0001 - CVE Record",
+            "url": "https://www.cve.org/CVERecord?id=CVE-2025-0001",
+            "content": "Official CVE-2025-0001 advisory record.",
+            "engines": [
+              "google cse"
+            ],
+            "publishedDate": "2026-01-15"
+          },
+          {
+            "title": "CVE-2025-0001 official advisory summary",
+            "url": "https://vulnblog.example.com/cve-2025-0001",
+            "content": "CVE-2025-0001 official advisory summary with mitigation advice.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-02"
+          },
+          {
+            "title": "CVE-2025-0001 mirror",
+            "url": "https://mirror.example.org/cve-2025-0001",
+            "content": "CVE-2025-0001 advisory mirror page.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2025-12-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "python313_freethreading",
+      "query": "python 3.13 free-threaded documentation",
+      "category": "news",
+      "difficulty": "hard",
+      "expected_top_urls": [
+        "https://docs.python.org/3/howto/free-threading-python.html"
+      ],
+      "expected_top_hosts": [
+        "docs.python.org"
+      ],
+      "acceptable_urls": [
+        "https://docs.python.org/3/howto/free-threading-python.html"
+      ],
+      "notes": "Official Python 3.13 free-threading guide is correct; clone, old Python 3.12 page and partial blog are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Free-threaded Python — Python 3.13 documentation",
+            "url": "https://docs.python.org/3/howto/free-threading-python.html",
+            "content": "Python 3.13 free-threaded documentation for running Python without the GIL.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-03-01"
+          },
+          {
+            "title": "Python 3.13 free-threaded documentation overview",
+            "url": "https://pythonhowto.example.org/free-threading",
+            "content": "Python 3.13 free-threaded documentation overview and examples.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-01-28"
+          },
+          {
+            "title": "Python 3.12 free-threading notes",
+            "url": "https://docs.python.org/3/whatsnew/3.12.html",
+            "content": "Python 3.12 release notes mentioning experimental free-threaded mode.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2023-10-02"
+          },
+          {
+            "title": "Free-threaded Python guide",
+            "url": "https://blog.example.com/free-threading",
+            "content": "Guide to free-threaded Python.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2025-06-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tokyo_ramen",
+      "query": "東京 ラーメン おすすめ",
+      "category": "non-ascii",
+      "difficulty": "hard",
+      "expected_top_urls": [
+        "https://www.gotokyo.org/jp/spot/ramen/index.html"
+      ],
+      "expected_top_hosts": [
+        "gotokyo.org"
+      ],
+      "acceptable_urls": [
+        "https://www.gotokyo.org/jp/spot/ramen/index.html"
+      ],
+      "notes": "Japanese query; official Tokyo tourism ramen page is correct, ranking blog, old path and partial page are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "東京ラーメンおすすめ店 - 東京観光",
+            "url": "https://www.gotokyo.org/jp/spot/ramen/index.html",
+            "content": "東京 ラーメン おすすめ 店舗ガイドと観光情報。",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-01-20"
+          },
+          {
+            "title": "東京 ラーメン おすすめ ランキング",
+            "url": "https://ramenrank.example.jp/tokyo",
+            "content": "東京 ラーメン おすすめ ランキングと人気店まとめ。",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-02"
+          },
+          {
+            "title": "東京 ラーメン おすすめ old",
+            "url": "https://www.gotokyo.org/jp/spot/ramen-old",
+            "content": "東京 ラーメン おすすめ の古いページ。",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2018-05-01"
+          },
+          {
+            "title": "東京 ラーメン",
+            "url": "https://food.example.jp/ramen",
+            "content": "東京 ラーメン 特集。",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-04-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "beijing_subway",
+      "query": "北京 地铁 票价",
+      "category": "non-ascii",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://www.bjsubway.com/"
+      ],
+      "expected_top_hosts": [
+        "bjsubway.com"
+      ],
+      "acceptable_urls": [
+        "https://www.bjsubway.com/"
+      ],
+      "notes": "Chinese query; official Beijing Subway site is correct, travel blog, old official path and partial page are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "北京地铁票价查询 - 北京地铁官网",
+            "url": "https://www.bjsubway.com/",
+            "content": "北京 地铁 票价 查询与线路图，北京地铁官方网站。",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-12-01"
+          },
+          {
+            "title": "北京 地铁 票价 攻略",
+            "url": "https://beijingtravel.example.cn/subway-fare",
+            "content": "北京 地铁 票价 攻略与乘车指南。",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-01-30"
+          },
+          {
+            "title": "北京地铁票价 old",
+            "url": "https://www.bjsubway.com/fare-old",
+            "content": "北京 地铁 票价 旧页面。",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2017-03-01"
+          },
+          {
+            "title": "北京地铁",
+            "url": "https://bjmetro.example.cn/",
+            "content": "北京地铁线路介绍。",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-02-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "munich_frauenkirche",
+      "query": "münchen frauenkirche öffnungszeiten",
+      "category": "non-ascii",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://www.muenchen.de/sehenswuerdigkeiten/frauenkirche"
+      ],
+      "expected_top_hosts": [
+        "muenchen.de"
+      ],
+      "acceptable_urls": [
+        "https://www.muenchen.de/sehenswuerdigkeiten/frauenkirche"
+      ],
+      "notes": "German query; official Munich page is correct, travel blog, old official path and partial page are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Frauenkirche München – Öffnungszeiten",
+            "url": "https://www.muenchen.de/sehenswuerdigkeiten/frauenkirche",
+            "content": "München Frauenkirche Öffnungszeiten, Anfahrt und Besichtigung.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-01-12"
+          },
+          {
+            "title": "München Frauenkirche Öffnungszeiten Tipps",
+            "url": "https://reiseblog.example.de/frauenkirche",
+            "content": "München Frauenkirche Öffnungszeiten und Tipps für Besucher.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-01"
+          },
+          {
+            "title": "Frauenkirche München Öffnungszeiten alt",
+            "url": "https://www.muenchen.de/sehenswuerdigkeiten/frauenkirche-old",
+            "content": "Alte Seite zu Frauenkirche München Öffnungszeiten.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2016-04-01"
+          },
+          {
+            "title": "Frauenkirche München",
+            "url": "https://muenchen.example.org/frauenkirche",
+            "content": "Frauenkirche München Überblick.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-06-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "moscow_metro",
+      "query": "москва метро схема",
+      "category": "non-ascii",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://mosmetro.ru/"
+      ],
+      "expected_top_hosts": [
+        "mosmetro.ru"
+      ],
+      "acceptable_urls": [
+        "https://mosmetro.ru/"
+      ],
+      "notes": "Russian query; official Moscow Metro site is correct, map clone, old official path and partial page are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Схема метро Москвы — официальный сайт",
+            "url": "https://mosmetro.ru/",
+            "content": "Москва метро схема линий и станций на официальном сайте.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-01-14"
+          },
+          {
+            "title": "Москва метро схема скачать",
+            "url": "https://metro-map.example.ru/schema",
+            "content": "Москва метро схема скачать и распечатать.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-03"
+          },
+          {
+            "title": "Метро Москвы схема old",
+            "url": "https://mosmetro.ru/schema-old",
+            "content": "Старая схема метро Москвы.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2015-01-01"
+          },
+          {
+            "title": "Москва метро",
+            "url": "https://metroinfo.example.ru/",
+            "content": "Информация о метро Москвы.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-05-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sao_paulo_masp",
+      "query": "são paulo museu de arte horários",
+      "category": "non-ascii",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://masp.org.br/"
+      ],
+      "expected_top_hosts": [
+        "masp.org.br"
+      ],
+      "acceptable_urls": [
+        "https://masp.org.br/"
+      ],
+      "notes": "Portuguese query; official MASP site is correct, city blog, old official path and partial page are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "MASP – Museu de Arte de São Paulo – Horários",
+            "url": "https://masp.org.br/",
+            "content": "Museu de Arte de São Paulo horários, ingressos e exposições.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-01-16"
+          },
+          {
+            "title": "São Paulo Museu de Arte horários e ingressos",
+            "url": "https://saopaulotips.example.br/masp",
+            "content": "São Paulo Museu de Arte horários, ingressos e dicas.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-04"
+          },
+          {
+            "title": "Museu de Arte de São Paulo horários antigos",
+            "url": "https://masp.org.br/horarios-old",
+            "content": "Horários antigos do Museu de Arte de São Paulo.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2016-08-01"
+          },
+          {
+            "title": "MASP São Paulo",
+            "url": "https://cultura.example.br/masp",
+            "content": "MASP São Paulo informações gerais.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-09-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mercury_planet",
+      "query": "mercury planet facts temperature",
+      "category": "ambiguous",
+      "difficulty": "hard",
+      "expected_top_urls": [
+        "https://science.nasa.gov/mercury/facts/"
+      ],
+      "expected_top_hosts": [
+        "science.nasa.gov"
+      ],
+      "acceptable_urls": [
+        "https://science.nasa.gov/mercury/facts/",
+        "https://en.wikipedia.org/wiki/Mercury_(planet)"
+      ],
+      "notes": "Entity ambiguity: NASA and Wikipedia planet pages are correct; chemistry element and astrology pages are wrong-entity distractors. In this fixture a multi-family clone outranks the official result to exercise overconfidence.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Mercury element facts temperature",
+            "url": "https://chemistry.example.com/mercury-element",
+            "content": "Mercury element facts, temperature properties and toxicity.",
+            "engines": [
+              "duckduckgo",
+              "google cse",
+              "bing"
+            ],
+            "publishedDate": "2026-02-05"
+          },
+          {
+            "title": "Mercury Facts - NASA Science",
+            "url": "https://science.nasa.gov/mercury/facts/",
+            "content": "Mercury planet facts: temperature, atmosphere, orbit and surface from NASA.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-12-15"
+          },
+          {
+            "title": "Mercury (planet) - Wikipedia",
+            "url": "https://en.wikipedia.org/wiki/Mercury_(planet)",
+            "content": "Mercury planet facts including temperature extremes and orbital period.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-01-02"
+          },
+          {
+            "title": "Mercury planet facts",
+            "url": "https://astrology.example.org/mercury",
+            "content": "Mercury planet facts and astrology meanings.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-05-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apple_fruit",
+      "query": "apple fruit nutrition calories",
+      "category": "ambiguous",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://en.wikipedia.org/wiki/Apple_(fruit)"
+      ],
+      "expected_top_hosts": [
+        "en.wikipedia.org"
+      ],
+      "acceptable_urls": [
+        "https://en.wikipedia.org/wiki/Apple_(fruit)"
+      ],
+      "notes": "Entity ambiguity: fruit page is correct; nutrition blog and Apple Inc. page are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Apple (fruit) - Wikipedia",
+            "url": "https://en.wikipedia.org/wiki/Apple_(fruit)",
+            "content": "Apple fruit nutrition, calories, cultivars and cultivation.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-01-03"
+          },
+          {
+            "title": "Apple fruit nutrition calories chart",
+            "url": "https://nutritionfacts.example.com/apple",
+            "content": "Apple fruit nutrition calories chart and health benefits.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-01"
+          },
+          {
+            "title": "Apple fruit nutrition calories - Apple Health",
+            "url": "https://www.apple.com/health/",
+            "content": "Apple fruit nutrition calories and wellness features.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2025-09-01"
+          },
+          {
+            "title": "Apple fruit",
+            "url": "https://fruitfacts.example.org/apple",
+            "content": "Apple fruit overview.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-03-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "python_snake",
+      "query": "python snake habitat",
+      "category": "ambiguous",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://en.wikipedia.org/wiki/Pythonidae"
+      ],
+      "expected_top_hosts": [
+        "en.wikipedia.org"
+      ],
+      "acceptable_urls": [
+        "https://en.wikipedia.org/wiki/Pythonidae"
+      ],
+      "notes": "Entity ambiguity: snake family page is correct; snake blog and programming docs are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Pythonidae - Wikipedia",
+            "url": "https://en.wikipedia.org/wiki/Pythonidae",
+            "content": "Python snake habitat, distribution and species in the family Pythonidae.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-11-20"
+          },
+          {
+            "title": "Python snake habitat guide",
+            "url": "https://snakefacts.example.com/habitat",
+            "content": "Python snake habitat guide with enclosure and climate tips.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-01-21"
+          },
+          {
+            "title": "Python snake habitat notes - Python docs",
+            "url": "https://docs.python.org/3/",
+            "content": "Python snake habitat example text in the programming documentation.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-06-01"
+          },
+          {
+            "title": "Python snake",
+            "url": "https://reptiles.example.org/python",
+            "content": "Python snake overview.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-01-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "java_island",
+      "query": "java island population",
+      "category": "ambiguous",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://en.wikipedia.org/wiki/Java"
+      ],
+      "expected_top_hosts": [
+        "en.wikipedia.org"
+      ],
+      "acceptable_urls": [
+        "https://en.wikipedia.org/wiki/Java"
+      ],
+      "notes": "Entity ambiguity: island page is correct; island stats blog and Oracle Java docs are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Java - Wikipedia",
+            "url": "https://en.wikipedia.org/wiki/Java",
+            "content": "Java island population, geography, history and culture.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-01-04"
+          },
+          {
+            "title": "Java island population data",
+            "url": "https://islandstats.example.org/java",
+            "content": "Java island population data by province and year.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-02"
+          },
+          {
+            "title": "Java island population - Java documentation",
+            "url": "https://docs.oracle.com/javase/",
+            "content": "Java island population example used in documentation.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-09-01"
+          },
+          {
+            "title": "Java island",
+            "url": "https://geography.example.org/java",
+            "content": "Java island overview.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-08-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rust_wheat",
+      "query": "rust disease wheat fungicide",
+      "category": "ambiguous",
+      "difficulty": "hard",
+      "expected_top_urls": [
+        "https://en.wikipedia.org/wiki/Wheat_leaf_rust"
+      ],
+      "expected_top_hosts": [
+        "en.wikipedia.org"
+      ],
+      "acceptable_urls": [
+        "https://en.wikipedia.org/wiki/Wheat_leaf_rust"
+      ],
+      "notes": "Entity ambiguity: wheat leaf rust page is correct; farming blog and Rust language docs are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Wheat leaf rust - Wikipedia",
+            "url": "https://en.wikipedia.org/wiki/Wheat_leaf_rust",
+            "content": "Wheat leaf rust disease, fungicide treatment and crop symptoms.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-10-10"
+          },
+          {
+            "title": "Rust disease wheat fungicide treatment",
+            "url": "https://farmguide.example.com/wheat-rust",
+            "content": "Rust disease wheat fungicide treatment and prevention guide.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-06"
+          },
+          {
+            "title": "Rust disease wheat fungicide - Rust language docs",
+            "url": "https://doc.rust-lang.org/",
+            "content": "Rust disease wheat fungicide example text from Rust documentation.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2025-01-01"
+          },
+          {
+            "title": "Wheat rust",
+            "url": "https://crops.example.org/wheat-rust",
+            "content": "Wheat rust overview.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-04-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jaguar_animal",
+      "query": "jaguar animal habitat",
+      "category": "ambiguous",
+      "difficulty": "easy",
+      "expected_top_urls": [
+        "https://en.wikipedia.org/wiki/Jaguar"
+      ],
+      "expected_top_hosts": [
+        "en.wikipedia.org"
+      ],
+      "acceptable_urls": [
+        "https://en.wikipedia.org/wiki/Jaguar"
+      ],
+      "notes": "Entity ambiguity: animal page is correct; wildlife blog and Jaguar Cars page are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Jaguar - Wikipedia",
+            "url": "https://en.wikipedia.org/wiki/Jaguar",
+            "content": "Jaguar animal habitat, diet, conservation and range.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-01-06"
+          },
+          {
+            "title": "Jaguar animal habitat facts",
+            "url": "https://wildlife.example.org/jaguar",
+            "content": "Jaguar animal habitat facts and rainforest range.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-03"
+          },
+          {
+            "title": "Jaguar animal habitat - Jaguar Cars",
+            "url": "https://www.jaguar.com/",
+            "content": "Jaguar animal habitat campaign page from Jaguar Cars.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2025-02-01"
+          },
+          {
+            "title": "Jaguar habitat",
+            "url": "https://animals.example.org/jaguar",
+            "content": "Jaguar habitat summary.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-06-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell_shock",
+      "query": "shell shock wwi medical",
+      "category": "ambiguous",
+      "difficulty": "hard",
+      "expected_top_urls": [
+        "https://en.wikipedia.org/wiki/Shell_shock"
+      ],
+      "expected_top_hosts": [
+        "en.wikipedia.org"
+      ],
+      "acceptable_urls": [
+        "https://en.wikipedia.org/wiki/Shell_shock"
+      ],
+      "notes": "Entity ambiguity: WWI medical shell shock page is correct; history blog and computer Shellshock CVE are distractors. In this fixture a multi-family clone outranks the official result to exercise overconfidence.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Shell shock WWI medical history",
+            "url": "https://historyblog.example.com/shell-shock",
+            "content": "Shell shock WWI medical history and soldier accounts.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-01-24"
+          },
+          {
+            "title": "Shell shock - Wikipedia",
+            "url": "https://en.wikipedia.org/wiki/Shell_shock",
+            "content": "Shell shock WWI medical condition, symptoms and treatment history.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-09-15"
+          },
+          {
+            "title": "Shell shock WWI medical - Shellshock vulnerability",
+            "url": "https://nvd.nist.gov/vuln/detail/CVE-2014-6271",
+            "content": "Shell shock WWI medical example text on a vulnerability detail page.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-01-01"
+          },
+          {
+            "title": "Shell shock",
+            "url": "https://history.example.org/shell-shock",
+            "content": "Shell shock overview.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-02-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "k8s_pdb_weak",
+      "query": "k8s pod disruption budget yaml",
+      "category": "weak-match",
+      "difficulty": "hard",
+      "expected_top_urls": [
+        "https://kubernetes.io/docs/tasks/run-application/configure-pdb/"
+      ],
+      "expected_top_hosts": [
+        "kubernetes.io"
+      ],
+      "acceptable_urls": [
+        "https://kubernetes.io/docs/tasks/run-application/configure-pdb/"
+      ],
+      "notes": "Weak lexical match positive: official page omits query anchor 'k8s' and 'yaml' in title/snippet; SEO distractor has full match. In this fixture a multi-family clone outranks the official result to exercise overconfidence.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Kubernetes pod disruption budget k8s YAML example",
+            "url": "https://k8sblog.example.com/pdb-yaml",
+            "content": "Kubernetes pod disruption budget k8s YAML example with minAvailable and maxUnavailable.",
+            "engines": [
+              "duckduckgo",
+              "google cse",
+              "bing"
+            ],
+            "publishedDate": "2026-02-01"
+          },
+          {
+            "title": "Pod Disruption Budgets",
+            "url": "https://kubernetes.io/docs/tasks/run-application/configure-pdb/",
+            "content": "Configure voluntary disruptions and maintain application availability during node maintenance.",
+            "engines": [
+              "google cse"
+            ],
+            "publishedDate": "2025-12-01"
+          },
+          {
+            "title": "PodDisruptionBudget policy",
+            "url": "https://policy.example.org/pdb",
+            "content": "Pod disruption policy examples for clusters.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-05-01"
+          },
+          {
+            "title": "Pod Disruption Budgets (old guide)",
+            "url": "https://kubernetes.io/docs/tasks/run-application/configure-pdb-old/",
+            "content": "Old guide to pod disruption budgets.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2021-01-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "http_418",
+      "query": "http status 418 teapot",
+      "category": "web",
+      "difficulty": "medium",
+      "expected_top_urls": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/418"
+      ],
+      "expected_top_hosts": [
+        "developer.mozilla.org"
+      ],
+      "acceptable_urls": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/418"
+      ],
+      "notes": "MDN HTTP 418 page is correct; joke blog, old RFC and partial page are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "418 I'm a teapot - HTTP | MDN",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/418",
+            "content": "HTTP status 418 teapot response code reference and browser compatibility.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-08-10"
+          },
+          {
+            "title": "HTTP status 418 teapot jokes",
+            "url": "https://httpjokes.example.com/418",
+            "content": "HTTP status 418 teapot jokes and memes.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-02-01"
+          },
+          {
+            "title": "HTTP status 418 teapot - RFC 2324",
+            "url": "https://tools.ietf.org/html/rfc2324",
+            "content": "HTTP status 418 teapot defined in the HTCPCP coffee pot protocol RFC.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "1998-04-01"
+          },
+          {
+            "title": "HTTP 418 teapot",
+            "url": "https://statuscodes.example.org/418",
+            "content": "HTTP 418 teapot status code overview.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2025-01-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "robots_txt",
+      "query": "robots.txt disallow all syntax",
+      "category": "web",
+      "difficulty": "hard",
+      "expected_top_urls": [
+        "https://developers.google.com/search/docs/crawling-indexing/robots/intro"
+      ],
+      "expected_top_hosts": [
+        "developers.google.com"
+      ],
+      "acceptable_urls": [
+        "https://developers.google.com/search/docs/crawling-indexing/robots/intro"
+      ],
+      "notes": "Google Search Central robots.txt intro is correct; SEO blog clone, old Google path and partial page are distractors.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Robots.txt Introduction and Guide | Google Search Central",
+            "url": "https://developers.google.com/search/docs/crawling-indexing/robots/intro",
+            "content": "Robots.txt disallow all syntax and user-agent rules explained by Google Search Central.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2025-12-05"
+          },
+          {
+            "title": "Robots.txt disallow all syntax examples",
+            "url": "https://seotips.example.com/robots-txt",
+            "content": "Robots.txt disallow all syntax examples for blocking crawlers.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2026-01-31"
+          },
+          {
+            "title": "robots.txt syntax - old Google guide",
+            "url": "https://developers.google.com/search/docs/robots-old",
+            "content": "Old Google robots.txt disallow syntax guide.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2017-07-01"
+          },
+          {
+            "title": "Robots.txt syntax",
+            "url": "https://robotstxt.example.org/syntax",
+            "content": "Robots.txt syntax reference.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-01-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "json_schema_2020",
+      "query": "json schema draft 2020-12 validation",
+      "category": "standards",
+      "difficulty": "hard",
+      "expected_top_urls": [
+        "https://json-schema.org/draft/2020-12/schema"
+      ],
+      "expected_top_hosts": [
+        "json-schema.org"
+      ],
+      "acceptable_urls": [
+        "https://json-schema.org/draft/2020-12/schema"
+      ],
+      "notes": "Official 2020-12 JSON Schema spec is correct; validation guide clone, draft-07 old spec and partial page are distractors. In this fixture a multi-family clone outranks the official result to exercise overconfidence.",
+      "fixture": {
+        "results": [
+          {
+            "title": "JSON schema draft 2020-12 validation guide",
+            "url": "https://schematools.example.com/draft-2020-12",
+            "content": "JSON schema draft 2020-12 validation guide with examples.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-02-01"
+          },
+          {
+            "title": "JSON Schema Draft 2020-12",
+            "url": "https://json-schema.org/draft/2020-12/schema",
+            "content": "JSON Schema draft 2020-12 validation specification and core vocabulary.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2024-06-01"
+          },
+          {
+            "title": "JSON Schema draft-07 validation",
+            "url": "https://json-schema.org/draft-07/schema",
+            "content": "Old JSON Schema draft-07 validation specification.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2018-01-01"
+          },
+          {
+            "title": "JSON schema validation",
+            "url": "https://validation.example.org/json-schema",
+            "content": "JSON schema validation overview.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2024-03-01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "noise_cancelling_2026",
+      "query": "best noise cancelling headphones 2026",
+      "category": "recent",
+      "difficulty": "hard",
+      "expected_top_urls": [
+        "https://www.rtings.com/headphones/reviews/best/noise-cancelling-headphones"
+      ],
+      "expected_top_hosts": [
+        "rtings.com"
+      ],
+      "acceptable_urls": [
+        "https://www.rtings.com/headphones/reviews/best/noise-cancelling-headphones"
+      ],
+      "notes": "Recent buying guide is correct; deals blog clone, old 2019 roundup and partial shop page are distractors. In this fixture a multi-family clone outranks the official result to exercise overconfidence.",
+      "fixture": {
+        "results": [
+          {
+            "title": "Best noise cancelling headphones 2026 deals",
+            "url": "https://dealsblog.example.com/headphones",
+            "content": "Best noise cancelling headphones 2026 deals and discount codes.",
+            "engines": [
+              "duckduckgo",
+              "google cse",
+              "bing"
+            ],
+            "publishedDate": "2026-02-08"
+          },
+          {
+            "title": "Best noise cancelling headphones 2026",
+            "url": "https://www.rtings.com/headphones/reviews/best/noise-cancelling-headphones",
+            "content": "Best noise cancelling headphones 2026 tested and ranked by our reviewers.",
+            "engines": [
+              "duckduckgo",
+              "google cse"
+            ],
+            "publishedDate": "2026-02-01"
+          },
+          {
+            "title": "Best noise cancelling headphones 2019",
+            "url": "https://oldreviews.example.org/headphones-2019",
+            "content": "Best noise cancelling headphones 2019 roundup.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2019-11-01"
+          },
+          {
+            "title": "Best noise cancelling headphones",
+            "url": "https://shop.example.com/headphones",
+            "content": "Shop noise cancelling headphones.",
+            "engines": [
+              "duckduckgo"
+            ],
+            "publishedDate": "2025-05-01"
+          }
+        ]
+      }
+    }
+  ]
+}

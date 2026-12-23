@@ -24,6 +24,19 @@ interface TriwebEvidence {
   rank: number
 }
 
+interface TriwebPage {
+  ok: boolean
+  status: number
+  url: string
+  text: string
+  truncated: boolean
+  words: number
+  content_type: string
+  cached: boolean
+  elapsed_ms: number
+  error: string | null
+}
+
 interface TriwebResult {
   rank: number
   title: string
@@ -35,6 +48,7 @@ interface TriwebResult {
   source_families: string[]
   score: number
   confidence: number
+  confidence_raw?: number
   confidence_label: "high" | "medium" | "low"
   corroborated: boolean
   coverage: number
@@ -49,6 +63,7 @@ interface TriwebResult {
     family_count: number
     evidence: TriwebEvidence[]
   }
+  page?: TriwebPage
   components: Record<string, number | boolean>
 }
 
@@ -73,6 +88,10 @@ interface SearchInput {
   searxng_url?: string
   retries?: number
   max_time_ms?: number
+  extract?: number
+  cache_ttl?: number
+  no_cache?: boolean
+  refresh_cache?: boolean
 }
 
 interface RunOutcome {
@@ -133,7 +152,9 @@ export default Plugin.define({
           "native grep/glob/read tools for local files. This is not the built-in `websearch` tool and does not replace it. " +
           "Returns typed JSON (schema triweb.result.v1) with title, url, snippet, engine, engines, backends, " +
           "source_families, score, confidence, confidence_label, corroborated, coverage, grounding, missing_terms, " +
-          "provenance.evidence, triangulation, hops and stats. " +
+          "provenance.evidence, optional extracted page text, triangulation, hops and stats. " +
+          "Successful JSON results are persisted in a local cache (TTL 300s by default; set cache_ttl=0 or no_cache to disable) " +
+          "and can optionally fetch/extract top result pages with extract=N. " +
           "By default it cascades SearXNG -> DDG HTML -> DDG Lite and returns the first backend with results; " +
           "set backends to 'all' to fan out and merge cross-backend evidence. " +
           "Transport uses coherent browser profiles, vqd session-cookie continuity, block/challenge detection and optional TRIWEB_PROXY.",
@@ -189,6 +210,30 @@ export default Plugin.define({
               maximum: 5000,
               description: "Hard wall-clock budget in milliseconds (default 5000, capped at 5000).",
             },
+            extract: {
+              type: "integer",
+              minimum: 0,
+              maximum: 25,
+              description:
+                "Fetch and extract readable text from the top N results into result.page (default 0). " +
+                "Respects the global wall-clock budget; inaccessible pages return page.ok=false without failing the search.",
+            },
+            cache_ttl: {
+              type: "integer",
+              minimum: 0,
+              maximum: 86400,
+              description:
+                "Persistent search cache TTL in seconds (default 300, env TRIWEB_CACHE_TTL; 0 disables). " +
+                "Successful JSON responses are cached under TRIWEB_CACHE_DIR or ~/.cache/triweb and marked stats.cached=true on replay.",
+            },
+            no_cache: {
+              type: "boolean",
+              description: "Disable persistent search cache reads and writes for this call.",
+            },
+            refresh_cache: {
+              type: "boolean",
+              description: "Ignore any cached response for this query and overwrite the cache entry with fresh results.",
+            },
           },
           required: ["query"],
           additionalProperties: false,
@@ -217,6 +262,10 @@ export default Plugin.define({
           if (typeof input.backends === "string" && input.backends.length > 0) args.push("--backends", input.backends)
           if (typeof input.searxng_url === "string" && input.searxng_url.length > 0) args.push("--searxng-url", input.searxng_url)
           if (typeof input.retries === "number") args.push("--retries", String(Math.trunc(input.retries)))
+          if (typeof input.extract === "number") args.push("--extract", String(Math.trunc(input.extract)))
+          if (typeof input.cache_ttl === "number") args.push("--cache-ttl", String(Math.trunc(input.cache_ttl)))
+          if (input.no_cache === true) args.push("--no-cache")
+          if (input.refresh_cache === true) args.push("--refresh-cache")
 
           const outcome = await runTriweb(binary, args, context.signal, maxTime + 3000)
           if (outcome.spawnError) {

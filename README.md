@@ -2,13 +2,13 @@
 
 **Keyless, no-API-key, provenance-aware web search with triangulated evidence, written in Goose and embedded as a typed OpenCode tool.**
 
-**Current documentation release: `v1.1.3`** — compiled code remains `triweb 1.1` (anti-bot/session hardening informed by [CloakBrowser](https://github.com/CloakHQ/cloakbrowser), see [Transport hardening](#transport-hardening-cloakbrowser-informed)); tags `v1.1.1`–`v1.1.3` are documentation/license/limitations updates. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md) for the full audit of known limitations.
+**Current release: `v1.2`** — compiled binary reports `triweb 1.2`. v1.2 adds full-page retrieval/extraction (`--extract`), a persistent search cache, expanded source-family aliases, and calibrated confidence (raw heuristic `confidence_raw` retained; calibrated `confidence` via an embedded piecewise-linear lookup table fit on a synthetic local dataset). The v1.1 anti-bot/session hardening (informed by [CloakBrowser](https://github.com/CloakHQ/cloakbrowser), see [Transport hardening](#transport-hardening-cloakbrowser-informed)) remains. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md) for the full audit of known limitations and [bench/CALIBRATION.md](bench/CALIBRATION.md) for what the calibration does and does not claim.
 
-`triweb` fuses independent search backends (optional self-hosted SearXNG, DuckDuckGo HTML with `vqd`, DuckDuckGo Lite), clusters duplicate URLs, grounds results against query terms, and attaches explicit confidence, missing terms, per-source evidence and a hop/error ledger. It is a single native binary compiled with `goose build` from `triweb.goose` plus a 273-line C transport shim (`net.c`). All parsing, normalization, URL canonicalization, clustering, scoring, fusion, confidence, retry/fallback policy and semantic typed error mapping are in Goose; `net.c` only maps libcurl transport failures to numeric transport codes and enforces URL/byte/timeout limits.
+`triweb` fuses independent search backends (optional self-hosted SearXNG, DuckDuckGo HTML with `vqd`, DuckDuckGo Lite), clusters duplicate URLs, grounds results against query terms, and attaches explicit confidence (raw + calibrated), missing terms, per-source evidence and a hop/error ledger. It can optionally extract readable text from the top result pages and cache successful JSON searches locally. It is a single native binary compiled with `goose build` from `triweb.goose` plus a 273-line C transport shim (`net.c`). All parsing, normalization, URL canonicalization, clustering, scoring, fusion, extraction, caching, calibration, retry/fallback policy and semantic typed error mapping are in Goose; `net.c` only maps libcurl transport failures to numeric transport codes and enforces URL/byte/timeout limits.
 
 No API key, account, billing, Docker, root access, or background service is required for `triweb` itself. An optional user-space SearXNG companion can be installed under your home directory; without it, `triweb` falls back to DuckDuckGo HTML and DDG Lite.
 
-Real live CLI capture from this repository's verification run (`--format jsonl`, one result requested, 2026-12-22; abbreviated only where marked):
+Historical v1.1 live CLI capture from the 2026-12-22 verification run (`--format jsonl`, one result requested; abbreviated only where marked). This predates v1.2: current output adds `confidence_raw`, reports calibrated `confidence`/labels, and includes `stats.cached`, `cache_ttl`, `extract_requested`, `pages_ok`, `pages_failed`, plus an optional `page` object when `--extract` is used. The `confidence: 0.7500 high` shown here was the pre-calibration v1.1 heuristic value, not the v1.2 calibrated value:
 
 ```json
 {"type":"meta","schema":"triweb.result.v1","ok":true,"query":{"text":"searxng documentation","domain":null,"top":1,"freshness":"any","mode":"balanced","backends":"auto","analyzed_terms":["searxng","documentation"],"retries":1,"max_time_ms":5000},"triangulation":{"candidate_evidence":10,"cluster_count":10,"returned":1,"corroborated_results":0,"multi_backend_results":0,"mean_confidence":0.7500,"backends_used":["searxng"],"backends_failed":[],"diversity_skipped":0},"hops":[{"backend":"searxng","attempt":1,"stage":"json","status":200,"outcome":"ok","error":null,"results":10,"elapsed_ms":3269.3,"url":"http://127.0.0.1:8888/search?q=searxng+documentation&format=json&language=en&safesearch=0","message":""}],"stats":{"elapsed_ms":3277.41,"max_time_ms":5000,"returned":1,"candidate_evidence":10}}
@@ -89,10 +89,14 @@ Most keyless search scripts are a pass-through: call one engine (or a SearXNG in
 - **Hard wall budget**: default and hard cap 5000 ms; per-request timeouts are clamped to remaining budget; no hang tests verify the cap.
 - **Triangulated ranking**: RRF-style rank signal + query-term grounding + distinct-source corroboration + freshness + source prior, with publisher diversity cap (at most 2 results per host).
 - **Explicit output contract**: `triweb.result.v1`, JSON or JSONL, `top` 1..25 (default 8), domain filter, freshness hint (`any|day|week|month|year`), scoring mode (`balanced|primary|recent`).
-- **OpenCode typed tool**: plugin id `triweb`, namespace `triweb`, tool `search`, JSON Schema-typed arguments and typed JSON return, distinct from `websearch` (the plugin manually validates non-empty query and output shape; CLI validates the rest).
+- **Full-page extraction (v1.2)**: `--extract N` (0..25, env `TRIWEB_EXTRACT`) fetches the top N selected result URLs within the wall budget and extracts basic readable HTML text into an optional `result.page` object (`ok`, `status`, `url`, `text`, `truncated`, `words`, `content_type`, `cached`, `elapsed_ms`, `error`). Successful/failed pages are counted in `stats.pages_ok` / `stats.pages_failed` and logged as hops with backend `page`, stage `extract`. It is a simple HTML text stripper, not a JavaScript renderer or PDF extractor.
+- **Persistent search cache (v1.2)**: successful JSON responses are cached by default for 300 seconds under `TRIWEB_CACHE_DIR` or `~/.cache/triweb`; control with `--cache-ttl` (0..86400), `--no-cache`, `--refresh-cache`, `--cache-dir` and env `TRIWEB_CACHE_TTL` / `TRIWEB_CACHE_DIR`. Cache hits replay the prior response without backend requests, setting only `stats.cached` to `true` (including with `--extract`); JSONL bypasses the cache.
+- **Source-family independence mapping (v1.2)**: expanded engine-family aliases (`duckduckgo`/`ddg`, Google/Startpage, Bing/Yahoo/Ecosia/Qwant, Brave, Mojeek, Wikimedia/Wikipedia/Wikidata, Marginalia, Yandex, Baidu, Seznam, Naver, Presearch, Kagi, Stract, smallweb Wiby/Mwmbl, unknown hash) with deduplication per backend+family so syndicated engines do not fake independent corroboration.
+- **Calibrated confidence (v1.2)**: heuristic confidence retained as `confidence_raw` (and `components.confidence_raw`); calibrated `confidence` is a piecewise-linear isotonic lookup fit on a synthetic deterministic local dataset, with labels high ≥0.75 / medium ≥0.50 / low on the calibrated value. This is dataset calibration, not broad live-web validation — see [bench/CALIBRATION.md](bench/CALIBRATION.md).
+- **OpenCode typed tool**: plugin id `triweb`, namespace `triweb`, tool `search`, JSON Schema-typed arguments and typed JSON return, distinct from `websearch` (the plugin manually validates non-empty query and output shape; CLI validates the rest). Plugin fields include `extract`, `cache_ttl`, `no_cache` and `refresh_cache`.
 - **Anti-bot/session hardening (v1.1)**: per-query seeded coherent browser header profiles (Chrome, Firefox, Safari) that rotate on retry, DDG `vqd` `Set-Cookie` capture forwarded to the HTML POST within the query, correct `html.duckduckgo.com` Origin/Referer, HTTP-200 block/challenge page detection (`BLOCKED`), and optional `TRIWEB_PROXY` proxy support in the transport shim.
-- **Small and dependency-light**: 1495-line Goose core (limit 1500; 1481 non-comment), 273-line C shim (limit 300), stripped copy 199,088 bytes (~0.19 MiB; installed unstripped build 227,040 bytes), runtime linkage only `libc` + `libm`; libcurl is loaded lazily from `libcurl.so.4` via `dlopen`.
-- **No daemon for the tool**: `triweb` is a short-lived CLI/one-shot tool invocation. SearXNG is an optional separately managed companion.
+- **Small and dependency-light**: 487-line Goose core (351 non-comment lines; 363 non-blank), 273-line C shim (300-line limit), stripped copy 264,624 bytes (~0.25 MiB; installed unstripped build 295,104 bytes), runtime linkage only `libc` + `libm`; libcurl is loaded lazily from `libcurl.so.4` via `dlopen`.
+- **No daemon for the tool**: `triweb` is a short-lived CLI/one-shot tool invocation. The optional search cache is plain local files; SearXNG is an optional separately managed companion.
 
 ---
 
@@ -138,11 +142,18 @@ For each clustered result, `triweb` computes:
 
 `score = clamp(0.48*rank_sig + 0.30*grounding + 0.14*corr + fw*fresh + pw*source_prior - anchor_penalty, 0, 1)`
 
-Confidence separates ranking from evidence quality; it is a deterministic weighted heuristic, not an empirically calibrated probability:
+Confidence separates ranking from evidence quality. The raw heuristic is:
 
-`confidence = clamp(0.40*grounding + 0.25*corr + 0.20*rank_sig + 0.15*anchor_factor, 0, 1)` where `anchor_factor` is `0.25` if a missing anchor term exists, otherwise `1.0`. Labels: `high >= 0.75`, `medium >= 0.50`, otherwise `low`.
+`confidence_raw = clamp(0.40*grounding + 0.25*corr + 0.20*rank_sig + 0.15*anchor_factor, 0, 1)` where `anchor_factor` is `0.25` if a missing anchor term exists, otherwise `1.0`.
 
-Engine names are mapped to independent **source families** (for example DuckDuckGo -> 0, Google/Google CSE/Startpage -> 1, Bing/Yahoo -> 2, Brave -> 3, Mojeek -> 4, Wikipedia/Wikidata -> 5, Qwant -> 6, Marginalia -> 7, unknown engines hash into a stable family). SearXNG result items that list multiple engines contribute evidence per engine family per backend (same-family engines are deduplicated).
+v1.2 retains this as `confidence_raw` and `components.confidence_raw`, then maps it through an embedded 9-knot monotonic piecewise-linear isotonic lookup table (fit from `bench/calibration.json`) to produce `confidence`. Labels use calibrated thresholds: `high >= 0.75`, `medium >= 0.50`, otherwise `low`. The table was fit on a synthetic deterministic local known-answer dataset (59 queries, 633 labeled returned rows), top confidence is plateaued at 0.754, and it is **not** a claim of broad live-web calibration; recalibrate on live labeled data before relying on probabilities. See [bench/CALIBRATION.md](bench/CALIBRATION.md).
+
+Engine names are mapped to independent **source families** (v1.2 expanded): DuckDuckGo/`ddg` = 0; Google/Google CSE/Startpage = 1; Bing/Yahoo/Ecosia/Qwant = 2; Brave = 3; Mojeek = 4; Wikimedia/Wikipedia/Wikidata = 5; Marginalia = 7; Yandex = 8; Baidu = 9; Seznam = 10; Naver = 11; Presearch = 12; Kagi = 13; Stract = 14; smallweb (Wiby/Mwmbl) = 15; unknown engines hash into 100..799 with a fallback label. SearXNG result items that list multiple engines contribute evidence per engine family per backend; evidence is deduplicated per `(cluster, backend, family)`, so same-family engines do not count as independent corroboration.
+
+### Page extraction and cache
+
+- **Extraction**: `--extract N` fetches up to N selected results sequentially (same transport, 1800 ms per-page timeout clamped to the remaining wall budget, 512 KiB page-body cap, 2000-byte extracted-text cap). Basic HTML stripping removes comments, `script`/`style`/`noscript`/`template` blocks and tags, decodes a small named/numeric entity set, collapses whitespace, rejects bodies containing NUL bytes as binary, and reports `truncated`/`words`. Page failures do not fail the search; they set `page.ok=false` with an error and increment `stats.pages_failed`. No JavaScript execution, PDF parsing or content summarization is performed.
+- **Cache**: successful JSON response bodies are stored as `TRIWEB_CACHE_V1 <expiry_epoch>\n<body>` in `<cache-dir>/<fnv1a64-hex>.json`, where the key covers version, lowercased query text, domain, selected backends, SearXNG URL, top, retries, extract count, freshness, mode, `TRIWEB_DDG_*_URL` endpoint overrides and `TRIWEB_PROXY` when set. Cache directory precedence is `--cache-dir`, `TRIWEB_CACHE_DIR`, then `$HOME/.cache/triweb`; files are written via an atomic-write helper without cross-process locking. A valid unexpired entry is replayed with its prior `stats.elapsed_ms` and hops, without contacting backends, and the unique stats fragment `"cached":false,"cache_ttl"` is replaced by `"cached":true ,"cache_ttl"` (same byte length), so `stats.cached` becomes `true` while any `page.cached` fields remain unchanged, including with `--extract`. TTL is wall-clock since write; `--refresh-cache` bypasses reads and stores fresh results when TTL > 0, `--no-cache`/`--cache-ttl 0` disables reads and writes, JSONL output bypasses the cache, and `max_time_ms` is not part of the key.
 
 ### Retries and fallback
 
@@ -163,7 +174,7 @@ Engine names are mapped to independent **source families** (for example DuckDuck
 - **Challenge/block detection**: in addition to HTTP 202/403/429 mapping, HTTP-200 pages with Cloudflare-style block markers (`Attention Required`, `you have been blocked`, `cf-error-details`, `request blocked`) map to `BLOCKED` when no results parse.
 - **Bring-your-own proxy**: set `TRIWEB_PROXY=http://host:port` (or a SOCKS URL supported by libcurl) and the transport shim sets `CURLOPT_PROXY`. Proxy credentials/rotation and a real residential proxy path were not tested here.
 
-`triweb` does **not** ship CloakBrowser, a Chromium binary, license keys, CAPTCHA solvers, browser fingerprint C++ patches, or behavioral mouse/keyboard humanization. Those are out of scope for a keyless ~0.19 MiB CLI with a 5 s budget.
+`triweb` does **not** ship CloakBrowser, a Chromium binary, license keys, CAPTCHA solvers, browser fingerprint C++ patches, or behavioral mouse/keyboard humanization. Those are out of scope for a keyless ~0.25 MiB stripped CLI with a 5 s budget.
 
 ### Error codes
 
@@ -196,22 +207,34 @@ Exit code is `0` when `ok=true`, `2` on error. Error responses are typed JSON on
 | `--searxng-url URL` | `searxng_url` | base URL; overrides env/url file | discovered |
 | `--retries N` | `retries` | integer 0..3 | 1 |
 | `--max-time MS` | `max_time_ms` | integer 100..5000 (hard cap 5000; CLI rejects out-of-range, plugin clamps) | 5000 |
-| `--format json\|jsonl` / `--jsonl` | n/a (CLI only) | output format | `json` |
+| `--extract N` | `extract` | integer 0..25; fetch/extract readable text for top N results (env `TRIWEB_EXTRACT`) | 0 |
+| `--cache-ttl SECONDS` | `cache_ttl` | integer 0..86400; persistent JSON cache TTL, 0 disables (env `TRIWEB_CACHE_TTL`) | 300 |
+| `--no-cache` | `no_cache` | boolean; disable cache read/write for this call | false |
+| `--refresh-cache` | `refresh_cache` | boolean; bypass cache read and overwrite the entry with fresh results | false |
+| `--cache-dir DIR` | n/a (CLI/env only) | cache directory (env `TRIWEB_CACHE_DIR`; else `~/.cache/triweb`) | `~/.cache/triweb` |
+| `--format json\|jsonl` / `--jsonl` | n/a (CLI only) | output format (JSONL bypasses the cache) | `json` |
 
 SearXNG URL resolution order: `--searxng-url` -> `SEARXNG_URL` -> `TRIWEB_SEARXNG_URL` -> `~/.local/share/triweb/searxng.url` -> absent (skipped hop).
+
+Environment variables relevant to the new features: `TRIWEB_EXTRACT` (valid 0..25; invalid/out-of-range values are ignored and leave the default), `TRIWEB_CACHE_TTL` (valid 0..86400; invalid/out-of-range ignored), `TRIWEB_CACHE_DIR`. CLI flags take precedence over environment defaults. The cache is enabled by default for successful JSON responses; use `--cache-ttl 0` or `--no-cache` (or `TRIWEB_CACHE_TTL=0`) to disable it, and tests/benchmarks set an isolated `HOME`, `TRIWEB_CACHE_DIR` and `TRIWEB_CACHE_TTL=0` as appropriate.
 
 ### Output fields
 
 Top-level JSON: `schema: "triweb.result.v1"`, `ok`, `query`, `results`, `triangulation`, `hops`, `stats`; backend errors also include `error: {code, message, retryable}` (`USAGE` and plugin-local errors have the leaner shape noted above).
 
+`stats` includes `elapsed_ms`, `max_time_ms`, `returned`, `candidate_evidence`, plus v1.2 fields `cached` (boolean; true on a cache replay), `cache_ttl`, `extract_requested`, `pages_ok`, `pages_failed`. On a cache hit the cached response is replayed with its prior `stats.elapsed_ms` and no new backend/page hops; only the unique stats marker is replaced so `stats.cached` becomes true while `page.cached` fields remain unchanged.
+
 Each result includes at least:
 
 - `rank`, `title`, `url`, `snippet`
 - `engine`, `engines`, `backends`, `source_families`
-- `score`, `confidence`, `confidence_label`, `corroborated`
+- `score`, `confidence` (calibrated), `confidence_raw` (heuristic), `confidence_label`, `corroborated`
 - `coverage`, `grounding`, `missing_terms`, `published_year`
 - `provenance`: `canonical_url`, `host`, `publisher`, `backend_count`, `family_count`, `evidence[]` with backend/engine/family/rank
-- `components`: rank signal, coverage, title coverage, corroboration, freshness, source prior, anchor missing
+- `components`: rank signal, coverage, title coverage, corroboration, freshness, source prior, anchor missing, and `confidence_raw`
+- optional `page` (present when `--extract N` covers that result; failures also produce a page object with `ok:false`): `{ok, status, url, text, truncated, words, content_type, cached, elapsed_ms, error}`
+
+Hops normally use backend `searxng`, `ddg_html` or `ddg_lite`; extraction adds hops with backend `"page"` and stage `"extract"` (outside the usual backend enum). The cache does not emit a hop on hit; it short-circuits before backends run.
 
 `--format jsonl` emits a `{"type":"meta",...}` line followed by zero or more `{"type":"result",...}` lines; there is no final summary line. Error output in JSONL is a single `meta` line.
 
@@ -234,7 +257,7 @@ Each result includes at least:
 cd goose-triweb
 make check        # goose check triweb.goose
 make build        # goose build triweb.goose -> ./triweb
-make test         # builds and runs 27 deterministic tests against a local mock
+make test         # builds and runs 31 deterministic tests against a local mock
 ```
 
 Or directly:
@@ -325,6 +348,16 @@ triweb query "sqlite json1" --backends ddg_lite --format jsonl
 # explicit SearXNG URL and tighter budget
 triweb query "wikipedia ada lovelace" --searxng-url http://127.0.0.1:8888 --max-time 3500
 
+# v1.2: extract readable text from the top 2 result pages
+triweb query "sqlite json1" --top 2 --extract 2
+
+# v1.2: persistent cache controls (default TTL 300s; cache-dir defaults to
+# TRIWEB_CACHE_DIR or ~/.cache/triweb)
+triweb query "rust ownership borrow checker" --cache-ttl 600 --cache-dir .triweb-cache
+triweb query "rust ownership borrow checker" --cache-dir .triweb-cache --refresh-cache
+triweb query "rust ownership borrow checker" --no-cache
+TRIWEB_CACHE_TTL=0 TRIWEB_EXTRACT=1 triweb query "sqlite json1"
+
 triweb version
 triweb help
 ```
@@ -344,8 +377,8 @@ What it registers:
 - plugin id: **`triweb`**
 - namespace: **`triweb`**
 - tool: **`tools.triweb.search`** (`triweb_search`)
-- typed input schema (raw JSON Schema, not Zod): `query` (required, string 1..512 characters; CLI enforces 512 **bytes**), optional `top` 1..25, `domain`, `freshness`, `mode`, `backends` (unconstrained string), `searxng_url`, `retries` 0..3, `max_time_ms` 100..5000 (plugin clamps out-of-range values)
-- typed JSON result with schema `triweb.result.v1`; backend errors are returned intact so the model can inspect `error.code`, `hops`, and `retryable`. Plugin-local errors (`TRIWEB_UNAVAILABLE`, `TRIWEB_OUTPUT_INVALID`) omit `hops`/`retryable`, and a killed/timed-out child with empty stdout reports `TRIWEB_OUTPUT_INVALID` rather than `TIMEOUT`.
+- typed input schema (raw JSON Schema, not Zod): `query` (required, string 1..512 characters; CLI enforces 512 **bytes**), optional `top` 1..25, `domain`, `freshness`, `mode`, `backends` (unconstrained string), `searxng_url`, `retries` 0..3, `max_time_ms` 100..5000 (plugin clamps out-of-range values), `extract` 0..25, `cache_ttl` 0..86400, `no_cache` boolean, `refresh_cache` boolean. The plugin passes `extract`/`cache_ttl`/`no_cache`/`refresh_cache` to the CLI; `cache_dir` is CLI/env-only.
+- typed JSON result with schema `triweb.result.v1`; backend errors are returned intact so the model can inspect `error.code`, `hops`, and `retryable`. Results may include `confidence_raw` and an optional `page` object; `stats` includes cache/extraction counters. Plugin-local errors (`TRIWEB_UNAVAILABLE`, `TRIWEB_OUTPUT_INVALID`) omit `hops`/`retryable`, and a killed/timed-out child with empty stdout reports `TRIWEB_OUTPUT_INVALID` rather than `TIMEOUT`.
 
 The tool description states when to use it (“keyless, no API key, provenance-aware web search for public internet results”) and explicitly says **not** to use it for local repository/file/code search (use native grep/glob/read), and that it is **not** the built-in `websearch` tool and does not replace it.
 
@@ -367,8 +400,8 @@ scripts/searxng.sh stop
 # remove installed tool + plugin (user paths only)
 rm -f ~/.local/bin/triweb ~/.config/opencode/plugins/triweb.ts
 
-# optional: remove companion install/data
-rm -rf ~/.local/share/triweb
+# optional: remove persistent cache and companion install/data
+rm -rf ~/.cache/triweb ~/.local/share/triweb
 ```
 
 If you copied the plugin into a project's `.opencode/plugins/triweb.ts` instead, delete only that file. `make uninstall` removes the binary and plugin and leaves data in place (printing a note). No system-wide paths are touched.
@@ -381,10 +414,12 @@ The deterministic suite runs the compiled binary against a local mock server (`t
 
 ```sh
 make test
-# 27/27 tests passed (requires the `goose` compiler on PATH)
+# or, against the existing binary:
+TRIWEB=$PWD/triweb python3 tests/run_tests.py
+# 31/31 tests passed (make test builds first and requires `goose` on PATH)
 ```
 
-Coverage includes core paths (not every branch; see [docs/LIMITATIONS.md](docs/LIMITATIONS.md) §10 for the explicit gap list):
+Coverage includes core paths (not every branch; see [docs/LIMITATIONS.md](docs/LIMITATIONS.md) §11 for the explicit gap list):
 
 - 12 known-answer queries with asserted top title/URL, non-ASCII queries (`東京 天気`, `café résumé guide`), default cap
 - `NO_RESULTS`, malformed body, HTTP 202 human verification -> `CAPTCHA`, 403 -> `BLOCKED`, 429 -> `RATE_LIMITED`, 500 -> `BACKEND_UNAVAILABLE`, request timeout -> `TIMEOUT`
@@ -404,15 +439,19 @@ Coverage includes core paths (not every branch; see [docs/LIMITATIONS.md](docs/L
 - JSONL meta + result lines (no summary line) and `--format` alias
 - freshness/mode options and score reweighting
 - CLI validation leans `USAGE` JSON and exit 2
+- full-page extraction (`--extract`): extracted text, truncation, per-page failure, and `page`/`extract` hop ledger
+- persistent search cache: hit without backend request, `--extract` cache replay sets only `stats.cached` (`page.cached` stays false; no backend/page refetch), `--no-cache`, `--refresh-cache`, TTL expiry, and TTL 0 writes nothing
+- source-family independence aliases and syndication deduplication (`Startpage` -> Google family, `Yahoo` -> Bing family, Brave/Mojeek kept distinct)
+- calibrated confidence matches the embedded lookup table and label thresholds against `bench/calibration.json`
 - version/help without network
 
-The initial `vqd` baseline tests were made to pass before the novelty/fusion layer was added; the current suite exercises both baseline and novelty paths together against a mock whose fixtures mirror parser expectations (not captured live pages). The suite does not cover redirects/TLS/body overflow, many URL/Unicode/scoring edge cases, companion pin fallback, or every CLI/plugin branch; see [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+The initial `vqd` baseline tests were made to pass before the novelty/fusion layer was added; the current suite exercises baseline, fusion, v1.2 extraction/cache/family/calibration paths together against a mock whose fixtures mirror parser expectations (not captured live pages). The suite does not cover redirects/TLS/body overflow, many URL/Unicode/scoring edge cases, companion pin fallback, live extraction of arbitrary real pages, cache corruption/permission edge cases, or every CLI/plugin branch; see [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ---
 
 ## Benchmarks
 
-Raw captured results are committed in [`bench/results/bench.json`](bench/results/bench.json) and [`bench/results/live_reliability.json`](bench/results/live_reliability.json). Re-run with:
+Raw captured results are committed in [`bench/results/bench.json`](bench/results/bench.json), [`bench/results/live_reliability.json`](bench/results/live_reliability.json) and [`bench/results/advanced_bench.json`](bench/results/advanced_bench.json). Re-run the live captures with:
 
 ```sh
 scripts/searxng.sh ensure
@@ -420,9 +459,16 @@ python3 bench/run_bench.py
 python3 bench/live_reliability.py
 ```
 
-### Live 20-query reliability
+Offline v1.2 benchmarks and calibration reproduce with:
 
-Run on 2026-12-22 against the local SearXNG companion (`127.0.0.1:8888`); each query alternated execution order between `triweb auto` (top 10, max 5000 ms) and a direct `curl` request to the same SearXNG JSON endpoint (`-m 5`) as the closest trivial keyless path.
+```sh
+python3 bench/bench_suite.py --quick
+python3 bench/calibrate.py --dataset bench/calibration_dataset.json --json-out bench/calibration.json
+```
+
+### Live 20-query reliability (historical v1.1 capture)
+
+Run on 2026-12-22 against the local SearXNG companion (`127.0.0.1:8888`) with the v1.1 binary; each query alternated execution order between `triweb auto` (top 10, max 5000 ms) and a direct `curl` request to the same SearXNG JSON endpoint (`-m 5`) as the closest trivial keyless path. This live capture was **not re-run for v1.2** and is retained as a historical v1.1 measurement.
 
 | Path | Success | Rate-limit hops | Blocked hops | CAPTCHA hops | Timeout hops | Median wall | p95 wall |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -433,20 +479,37 @@ Run on 2026-12-22 against the local SearXNG companion (`127.0.0.1:8888`); each q
 - **Reliability:** 20/20 vs 19/20 in this snapshot. The one baseline miss was query 15 (`東京 天気`), where direct SearXNG returned empty; `triweb` cascaded to DDG HTML and succeeded at 3221.4 ms. No rate-limit, block, CAPTCHA or timeout hops were recorded in either path in this run.
 - The earlier v1.0 run of the same script was 18/20 vs 18/20 (ratio 1.060, +6.0%); its raw snapshot is in git history (commit `ee7ae69`), while the committed `bench/results/live_reliability.json` holds the v1.1 capture. Keyless upstream behavior varies between runs. This is one real 20-query snapshot, not a guarantee. See `docs/REPORT.md` for detail.
 
+### Advanced offline benchmarks and calibration (v1.2)
+
+[`bench/ADVANCED_BENCHMARKS.md`](bench/ADVANCED_BENCHMARKS.md) documents six offline loopback suites (longitudinal recorder, geo/proxy self-test, fault injection/recovery, source-family independence, concurrent subprocess latency, memory by `--top`). Captured quick run on 2026-12-23 against `triweb 1.2`:
+
+- **Fault injection/recovery**: 15/15 scenario expectations met, 12/12 recoverable scenarios recovered, fallback 6/15 faulted scenarios (40.0%), retry recovery 5/5.
+- **Independence**: **19/19** labelled cases pass (100% family-count, corroboration, exact-label and backend-count accuracy), including the former `ddg` ↔ DuckDuckGo gap.
+- **Concurrency**: 0 errors across levels 1–16 (16 requests each); p50 wall 168.09–606.46 ms (spawn- and loopback-dominated; shared-host jitter affects higher levels).
+- **Memory**: RSS median **8.684 MB** at `--top 1` and **8.715 MB** at `--top 25` (reported medians 8.594–8.715 MB across `--top` 1..25) using a minimal `python3 -S` launcher; all runs returned the requested counts.
+- All suite requests use isolated `HOME`, unique `TRIWEB_CACHE_DIR` and `TRIWEB_CACHE_TTL=0` so the persistent cache cannot alter results.
+
+[`bench/CALIBRATION.md`](bench/CALIBRATION.md) documents calibration on the synthetic deterministic dataset (`bench/calibration_dataset.json`: 59 queries, 218 fixture results, 633 labeled returned rows, 205 correct, base rate 0.3239; 15 strong-distractor queries; no internet):
+
+- Raw heuristic confidence: Brier **0.3237**, ECE **0.35239** (base-rate Brier baseline 0.21897; raw is overconfident).
+- Embedded lookup table in-sample: Brier **0.16473**, ECE **0.0089**; grouped 5-fold out-of-fold Brier **0.17031**, ECE **0.05652**.
+- Platt baseline out-of-fold: Brier **0.20053**, ECE **0.11986**.
+- Calibrated labels use high ≥0.75 / medium ≥0.50; the table plateaus at 0.754. **This is synthetic dataset calibration, not broad live-web validation**; recalibrate on live labeled data before trusting probabilities.
+
 ### Resource and latency budgets
 
 | Gate | Budget | Measured | Status |
 | --- | --- | --- | --- |
-| Goose core lines | <= 1500 | 1495 total (1481 non-comment) | pass |
-| C shim lines | <= 300 | 273 | pass |
-| Stripped binary | <= 5 MB | 199,088 bytes stripped copy (~0.19 MiB); installed unstripped 227,040 bytes | pass |
-| Peak RSS (live 10-result query) | <= 20 MB | 18.93 MB in v1.1 run (17.42–18.93 MB across runs, `ru_maxrss`) | pass, close |
-| Cold start, no network | <= 15 ms median | 14.27 ms historical best batch (not in current raw JSON); committed latest batch medians 16.59–16.97 ms (CPU median 5.3–5.4 ms; `/bin/true` 11.72 ms) | borderline on noisy shared host |
-| Live tool overhead vs `curl` | <= +10% median | -7.4% median (live v1.1, ratio 0.926); +6.0% in v1.0 run; local mock ratio 0.94 (spawn-dominated) | pass either run |
+| Goose core lines | <= 1500 | 487 total (351 non-comment; 363 non-blank) | pass |
+| C shim lines | <= 300 | 273 (226 non-comment) | pass |
+| Stripped binary | <= 5 MB | 264,624 bytes stripped copy (~0.25 MiB); installed unstripped 295,104 bytes (~0.28 MiB) | pass |
+| Peak RSS (offline `--top` memory benchmark) | <= 20 MB | 8.594–8.715 MB reported medians across `--top` 1..25 (8.684 MB at `--top 1`, 8.715 MB at `--top 25`; quick, minimal `python3 -S` launcher, v1.2); historical live v1.1 reading 18.93 MB came from the older parent-inflated `wait4` method | pass on the offline benchmark; historical live value shown for provenance |
+| Cold start, no network | <= 15 ms median | historical v1.1: 14.27 ms best batch (not in current raw JSON); committed latest v1.1 batch medians 16.59–16.97 ms (CPU median 5.3–5.4 ms; `/bin/true` 11.72 ms); not re-run for v1.2 | borderline on noisy shared host |
+| Live tool overhead vs `curl` | <= +10% median | historical v1.1: -7.4% median (ratio 0.926); v1.0: +6.0%; not re-run for v1.2 | pass in v1.1 run |
 | No API keys / no per-query billing | required | none used | pass |
 | Runtime dependencies | libc/libcurl only | `libm.so.6`, `libc.so.6`; libcurl `.so.4` loaded via `dlopen` | pass |
 
-Cold-start measurement uses `posix_spawn` + `wait4`, stdout to `/dev/null`, no network. The shared development sandbox has large process-start noise (`/bin/true` alone varied from ~10 to ~11 ms median, with p95 >20 ms), so the wall-clock cold-start is reported honestly as borderline rather than cherry-picked; CPU time median for `triweb version` is ~5.7 ms.
+Cold-start measurement uses `posix_spawn` + `wait4`, stdout to `/dev/null`, no network. The shared development sandbox has large process-start noise (`/bin/true` alone varied from ~10 to ~11 ms median, with p95 >20 ms), so the wall-clock cold-start is reported honestly as borderline rather than cherry-picked; CPU time median for `triweb version` is ~5.7 ms. The older 17.4–18.9 MB live RSS figures were measured with `wait4` from the heavy benchmark parent process, whose resident set inflated child `ru_maxrss`; the new minimal-launcher offline memory suite avoids that inflation, and its numbers do not measure live page extraction.
 
 Direct comparisons against OpenCode's built-in `websearch` and `mcp-searxng` are not included: the OpenCode `opencode` provider returned `ServiceUnavailableError: Web search request failed: opencode` when called through `/api/websearch`, and `mcp-searxng`/`npx` are not installed in this environment.
 
@@ -460,15 +523,18 @@ The full audit of known limitations, implementation caveats and test gaps is in 
 - **Budget and concurrency.** The wall deadline covers network requests and between-backend checks, not post-response parsing/scoring/serialization; `stats.elapsed_ms` is captured before output serialization. Low budgets can be exceeded by fixed overhead. Per-request caps are hardcoded (SearXNG 3400 ms; DDG vqd/HTML 2200 ms; Lite 1800 ms). `--backends all` executes **sequentially**, not concurrently. DNS can outlast nominal timeouts with libcurl's synchronous resolver.
 - **Backend parsing and evidence.** SearXNG considers only the first 80 result items; missing-engine/invalid-URL items are silently dropped; numeric `publishedDate` is ignored; same-family engines on one item deduplicate to one evidence record. DDG parsing is marker/attribute-substring-based, entity support is small/case-sensitive, and DDG result parsing has no count cap beyond the 2 MB body limit. Cookies are per-query and DDG HTML-only; DDG Lite is not query-seeded from the profile hash; SearXNG uses a static UA; retries have no backoff/`Retry-After`.
 - **Domain filter + publisher diversity cap.** Diversity limits selection to at most 2 results per exact host; subdomains/ports can bypass it, while a single-host `--domain github.com` filter caps output at 2 URLs and skipped candidates count in `triangulation.diversity_skipped`. `--domain` also appends `site:domain` to backend queries and post-filters; trailing-dot/IDN/IPv6 hosts are not handled well.
-- **URL, encoding and scoring limitations.** Canonicalization forces `https://` in `provenance.canonical_url`, ignores scheme/merges wrong-scheme ports, strips GitHub `/tree/main` suffix blindly, ignores charset/UTF-8 validation (byte truncation can split code points), and caps URLs at 2048 bytes. Queries are capped at 512 **bytes** and 32 unique terms; tokenization/case folding is ASCII/English-centric; punctuation-only queries can look high-confidence. Source prior is a spoofable hostname heuristic; confidence labels are hand-weighted, not calibrated; freshness is a hint with crude year extraction; no pagination; language/safesearch are hardcoded (`en`/`us-en`, safesearch 0).
-- **Security/transport.** SearXNG URLs are not scheme/host-validated and redirects (up to 5) are unrestricted (SSRF risk in untrusted setups); hidden `TRIWEB_DDG_*_URL` env hooks exist; proxy applies globally including local SearXNG and ambient proxy env is inherited when `TRIWEB_PROXY` is unset; TLS verification is fixed with no custom CA; body/header caps abort as generic `BACKEND_UNAVAILABLE`; `canonical_url` is not JSON-escaped; snippets are untrusted text; hop URLs expose query text/endpoint credentials.
-- **Cold-start wall clock is borderline** on the noisy shared test host (historical 14.27 ms best; latest raw medians 16.59–16.97 ms vs <=15 ms target); **peak RSS** was 17.4–18.9 MB, close to 20 MB.
-- **Output/plugin differences.** JSONL is `meta` + `result` lines with no summary; `USAGE` and plugin-local errors have lean envelopes; error `retryable` flags are inconsistent (`BLOCKED`/`TIMEOUT`); plugin uses raw JSON Schema, validates only non-empty query, clamps `max_time_ms`, can report `TRIWEB_OUTPUT_INVALID` on timeout, and schema character limit can exceed CLI byte limit.
-- **No content fetching/crawling.** `triweb` returns search snippets/metadata only and does not summarize pages.
+- **URL, encoding and scoring limitations.** Canonicalization forces `https://` in `provenance.canonical_url`, ignores scheme/merges wrong-scheme ports, strips GitHub `/tree/main` suffix blindly, ignores charset/UTF-8 validation (byte truncation can split code points), and caps URLs at 2048 bytes. Queries are capped at 512 **bytes** and 32 unique terms; tokenization/case folding is ASCII/English-centric; punctuation-only queries can look high-confidence. Source prior is a spoofable hostname heuristic; freshness is a hint with crude year extraction; no pagination; language/safesearch are hardcoded (`en`/`us-en`, safesearch 0).
+- **Confidence calibration is synthetic and bounded.** `confidence_raw` is still a heuristic; calibrated `confidence` comes from a lookup table fit on 59 synthetic deterministic fixtures (633 labeled returned rows) with 15 deliberately strong-distractor queries, not live-web labels. The table plateaus at 0.754, labels are thresholded (high ≥0.75, medium ≥0.50, low below), and out-of-fold label ordering is noisy. Recalibrate on live labeled data before treating probabilities as real-world correctness rates; see [bench/CALIBRATION.md](bench/CALIBRATION.md).
+- **No JavaScript/PDF extraction; page fetching has limits.** `--extract N` performs a basic HTML text strip (removes script/style/noscript/template/comments/tags, small entity set, whitespace collapse, 2000-byte text cap, 512 KiB page-body cap, 1800 ms per-page timeout within the wall budget) and rejects NUL-containing/binary pages. It does not execute JavaScript, parse PDFs, follow pagination, summarize, or respect robots.txt; page failures increment `pages_failed`, and extraction hops use backend `"page"`/stage `"extract"`, outside the normal backend enum. Extracted page text is untrusted third-party content (prompt-injection hygiene is the caller's responsibility).
+- **Cache caveats.** Only successful JSON responses are cached (JSONL bypasses; failures are not cached). TTL is wall-clock from write, so results can be stale within TTL. The cache key includes lowercased query text, domain, backends, SearXNG URL, options and `TRIWEB_DDG_*_URL`/`TRIWEB_PROXY` values, but not `max_time_ms`, TTL, cache directory or ambient proxy env; query-case variants share an entry and replay the cached response's original query text/options. Cache hits replay the prior `stats.elapsed_ms`, metadata and hops, replacing only the unique stats marker so `stats.cached` becomes true without changing `page.cached` fields. Cache files under `~/.cache/triweb` (or configured dir) are plain local files that may contain queries, results and extracted page text; treat them as private local data. Directory creation is single-level (with `~/.cache` fallback); corruption/expiry is handled by falling back to a fresh query; there is no locking between concurrent writers.
+- **Source-family mapping is a heuristic alias table.** Expanded aliases improve independence accuracy to 19/19 on the synthetic benchmark, but engine names are matched by lowercase substring (`google` also matches `google cse`, etc.; `ddg` is exact-only), unknown engines hash into a synthetic family (100..799, collisions possible), and new/renamed engines can be misclassified. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md) §10.4.
+- **Security/transport.** SearXNG URLs are not scheme/host-validated and redirects (up to 5) are unrestricted (SSRF risk in untrusted setups); `--extract` fetches result URLs through the same transport and proxy, so extraction of untrusted search results can reach loopback/private endpoints reachable by libcurl. Hidden `TRIWEB_DDG_*_URL` env hooks exist; proxy applies globally including local SearXNG; ambient proxy env is inherited when `TRIWEB_PROXY` is unset; TLS verification is fixed with no custom CA; body/header caps abort as generic `BACKEND_UNAVAILABLE`; `canonical_url` is not JSON-escaped; snippets and extracted page text are untrusted.
+- **Cold-start wall clock is borderline** on the noisy shared test host (historical v1.1 14.27 ms best; latest v1.1 raw medians 16.59–16.97 ms vs <=15 ms target; not re-run for v1.2). The current minimal-launcher offline memory benchmark reports 8.594–8.715 MB reported median RSS across `--top` 1..25 (historical live v1.1 17.4–18.9 MB used the older parent-inflated `ru_maxrss` method and is not directly comparable).
+- **Output/plugin differences.** JSONL is `meta` + `result` lines with no summary; `USAGE` and plugin-local errors have lean envelopes; error `retryable` flags are inconsistent (`BLOCKED`/`TIMEOUT`); plugin uses raw JSON Schema, validates only non-empty query, clamps `max_time_ms`, passes `extract`/`cache_ttl`/`no_cache`/`refresh_cache` without range validation beyond schema, does not expose `cache_dir`, can report `TRIWEB_OUTPUT_INVALID` on timeout, and schema character limit can exceed CLI byte limit.
 - **SearXNG companion is optional and AGPL.** The pin falls back to the default branch if fetch fails; pip installs without a hash lock; `settings.yml` is only written if absent; health checks only probe `/healthz`; fixed default port/PID/log assumptions; custom `TRIWEB_DATA_DIR` is not auto-discovered by the binary; `make install` does not install the script.
 - **Tested on Linux aarch64 only.** Building needs Goose on `PATH`; `make check`/`build`/`test` fail without it (a prebuilt binary can still run). Anti-bot measures are plain HTTP, not a stealth browser; CloakBrowser itself was not executed/benchmarked.
-- **OpenCode built-in websearch / `mcp-searxng` comparisons unavailable** in this environment; live `--backends all` multi-success triangulation was not captured; newly created repos may not be indexed upstream (searches report low confidence/`missing_terms` honestly).
-- **Versioning/benchmark provenance.** Binary reports `triweb 1.1`; documentation tags `v1.1.1`–`v1.1.3` do not change the compiled version; SearXNG still sends `triweb/1.0` UA; benchmark JSON lacks git/binary hash linkage and historical values come from git history.
+- **OpenCode built-in websearch / `mcp-searxng` comparisons unavailable** in this environment; live `--backends all` multi-success triangulation was not captured; newly created repos may not be indexed upstream (searches report low confidence/`missing_terms` honestly). Advanced benchmarks are offline loopback/self-tests (no multi-day or real geo/live run); calibration uses synthetic fixtures.
+- **Versioning/benchmark provenance.** Binary reports `triweb 1.2`; SearXNG still sends `triweb/1.0` UA; `bench/results/bench.json` and `live_reliability.json` are v1.1 captures while `bench/results/advanced_bench.json` and `bench/calibration.json` are v1.2/v1.2-binary captures; the old v1.0 raw snapshot is only in git history. Benchmark latencies vary on this noisy host.
 
 ---
 
@@ -480,9 +546,9 @@ A full Phase 0 survey is in [docs/REPORT.md](docs/REPORT.md). In short:
 - **mcp-searxng** wraps SearXNG over MCP; it is a different interface and does not implement this fusion/confidence contract in Goose.
 - **OpenCode websearch providers** are cloud/API-key-backed (Exa, Firecrawl, OpenCode Web Search, Parallel, Tavily, TinyFish); `triweb` is keyless and adds independent evidence fusion.
 - **`hec-ovi/websearch-skill`** is the closest conceptual fusion prior art found: it performs de-correlated weighted Reciprocal Rank Fusion over `ddgs` + SearXNG results with provenance. `triweb` does not claim to invent RRF, source-family de-correlation or provenance. Its narrower novelty claim is the specific combination of Goose-native implementation, canonical URL clustering + query-term grounding + corroboration-based confidence + missing-term reporting + per-hop typed error ledger + strict wall-budget retry/cascade + first-class typed OpenCode tool with `triweb.result.v1` contract.
-- **`ddgs` / DuckDuckGo scraping libraries** cover keyless engine access; **CloakBrowser** (`CloakHQ/cloakbrowser`) was consulted as the anti-bot reference for v1.1. Concepts adapted to plain HTTP: coherent browser fingerprint profiles, session-cookie continuity, consistent Origin/Referer, block-page detection and optional proxy support. CloakBrowser itself (source-patched Chromium, license key, ~200 MB binary, humanization, CAPTCHA avoidance) is **not** embedded or executed; `triweb` remains a ~0.19 MiB keyless binary with typed retries.
+- **`ddgs` / DuckDuckGo scraping libraries** cover keyless engine access; **CloakBrowser** (`CloakHQ/cloakbrowser`) was consulted as the anti-bot reference for v1.1. Concepts adapted to plain HTTP: coherent browser fingerprint profiles, session-cookie continuity, consistent Origin/Referer, block-page detection and optional proxy support. CloakBrowser itself (source-patched Chromium, license key, ~200 MB binary, humanization, CAPTCHA avoidance) is **not** embedded or executed; `triweb` remains a ~0.25 MiB stripped keyless binary with typed retries.
 
-No claim is made that the general ideas of RRF, evidence fusion or keyless search are new; the novelty gate is met by the non-pass-through fusion/confidence mechanism, the distinct typed output contract, and the typed OpenCode embedding together.
+No claim is made that the general ideas of RRF, evidence fusion, extraction, caching, calibration or keyless search are new; the novelty gate is met by the non-pass-through fusion/confidence mechanism, the distinct typed output contract, and the typed OpenCode embedding together.
 
 ---
 
@@ -499,7 +565,7 @@ No claim is made that the general ideas of RRF, evidence fusion or keyless searc
 ├── README.md
 ├── THIRD_PARTY_NOTICES.md
 ├── net.c                      # 273-line libcurl dlopen transport shim
-├── triweb.goose               # Goose core (CLI, parsing, ranking, output)
+├── triweb.goose               # Goose core (CLI, parsing, ranking, extraction, cache, calibration, output)
 ├── triweb.build               # Goose sidecar: c_sources/net.c, output triweb
 ├── opencode-plugin/
 │   └── index.ts               # OpenCode V2 typed plugin (triweb.search)
@@ -507,13 +573,27 @@ No claim is made that the general ideas of RRF, evidence fusion or keyless searc
 │   └── searxng.sh             # optional user-space SearXNG companion setup
 ├── tests/
 │   ├── mock_server.py         # deterministic SearXNG/DDG mock server
-│   └── run_tests.py           # 27-test correctness suite
+│   └── run_tests.py           # 31-test correctness suite
 ├── bench/
 │   ├── run_bench.py           # cold start, RSS, binary/source sizes
 │   ├── live_reliability.py    # 20 live queries vs direct curl SearXNG
+│   ├── bench_suite.py         # six offline advanced benchmark sections
+│   ├── bench_mock.py          # deterministic mock/fault/proxy fixtures
+│   ├── longitudinal_bench.py  # resumable longitudinal runner/self-test
+│   ├── geo_bench.py           # region/proxy runner/self-test
+│   ├── run_advanced.sh        # wrapper around bench_suite.py
+│   ├── queries_120.json       # 120 categorized benchmark queries
+│   ├── independence_labels.json # external source-family labels
+│   ├── regions.template.json  # placeholder region/proxy config
+│   ├── calibrate.py           # confidence calibration fit/evaluation
+│   ├── calibration_dataset.json # 59 synthetic known-answer fixtures
+│   ├── calibration.json       # generated calibration metrics/table
+│   ├── CALIBRATION.md         # calibration methodology and limitations
+│   ├── ADVANCED_BENCHMARKS.md # advanced suite methodology/results
 │   └── results/
 │       ├── bench.json
-│       └── live_reliability.json
+│       ├── live_reliability.json
+│       └── advanced_bench.json
 └── docs/
     ├── LICENSE_REVIEW.md      # license review and redistribution checklist
     ├── LIMITATIONS.md         # full limitations, caveats and test-gap audit

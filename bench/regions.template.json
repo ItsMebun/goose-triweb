@@ -1,0 +1,31 @@
+{
+  "schema": "triweb.regions.template.v1",
+  "notes": [
+    "Copy this file and replace the placeholder proxy URLs with real proxies you control.",
+    "Use 'direct' (or omit proxy_url) for a direct/no-proxy region.",
+    "TRIWEB_PROXY is set only for the duration of each region run; proxy URLs and credentials are never written to the JSONL results.",
+    "These labels are examples. Only regions actually executed are listed in regions_measured."
+  ],
+  "regions": [
+    {
+      "label": "direct",
+      "proxy_url": "direct",
+      "notes": "No proxy. Origin network location is whatever host runs the benchmark."
+    },
+    {
+      "label": "us-east",
+      "proxy_url": "socks5h://us-east-proxy.example.com:1080",
+      "notes": "Placeholder public example domain; replace with an authorized proxy endpoint."
+    },
+    {
+      "label": "eu-west",
+      "proxy_url": "http://eu-west-proxy.example.com:8080",
+      "notes": "Placeholder public example domain; replace with an authorized proxy endpoint."
+    },
+    {
+      "label": "ap-southeast",
+      "proxy_url": "socks5h://ap-southeast-proxy.example.com:1080",
+      "notes": "Placeholder public example domain; replace with an authorized proxy endpoint."
+    }
+  ]
+}

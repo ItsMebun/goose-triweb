@@ -1,0 +1,299 @@
+{
+  "schema": "triweb.independence_labels.v1",
+  "description": "Ground-truth labels for source-family independence. Each case describes what one or more mock backends return for the same canonical URL. Expected family counts are semantic: aliases and syndicated/white-label engines that surface the same underlying index are one independent family; distinct indices are separate families. Corroboration requires at least two independent families (multiple backends or multiple engine names from one family are not corroboration).",
+  "label_policy": {
+    "aliases_merged": "google + google cse + startpage + google news => google; bing + yahoo + ecosia + qwant => bing; duckduckgo + duckduckgo html + duckduckgo lite => duckduckgo; wikipedia + wikidata + wikimedia => wikimedia",
+    "independent_families": ["duckduckgo", "google", "bing", "brave", "mojeek", "wikimedia", "marginalia"],
+    "known_mapping_gaps_to_watch": [
+      "short aliases such as 'ddg' may still be treated as a separate family from duckduckgo"
+    ],
+    "extension": "Add a case object to the cases array; bench/bench_suite.py reads this file directly and recomputes accuracy/confusion details with no code changes."
+  },
+  "cases": [
+    {
+      "id": "single_searxng_google_bing",
+      "description": "One SearXNG result with two independent engines on the same canonical URL.",
+      "backends": "searxng",
+      "searxng_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Independence target example result.", "engines": ["google", "bing"]}
+      ],
+      "expected_canonical_url": "https://example.org/target",
+      "expected_family_count": 2,
+      "expected_family_labels": ["google", "bing"],
+      "expected_corroborated": true,
+      "expected_backend_count": 1,
+      "tags": ["single-backend", "multi-engine", "independent"]
+    },
+    {
+      "id": "single_searxng_google_startpage_alias",
+      "description": "Startpage is a Google-backed alias and must not add a second family.",
+      "backends": "searxng",
+      "searxng_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Alias target example result.", "engines": ["google", "startpage"]}
+      ],
+      "expected_canonical_url": "https://example.org/target",
+      "expected_family_count": 1,
+      "expected_family_labels": ["google"],
+      "expected_corroborated": false,
+      "expected_backend_count": 1,
+      "tags": ["single-backend", "multi-engine", "alias", "syndication"]
+    },
+    {
+      "id": "single_searxng_google_cse_startpage_alias",
+      "description": "Google CSE and Startpage both belong to the Google family.",
+      "backends": "searxng",
+      "searxng_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Alias target example result.", "engines": ["google cse", "startpage"]}
+      ],
+      "expected_canonical_url": "https://example.org/target",
+      "expected_family_count": 1,
+      "expected_family_labels": ["google"],
+      "expected_corroborated": false,
+      "expected_backend_count": 1,
+      "tags": ["single-backend", "multi-engine", "alias", "syndication"]
+    },
+    {
+      "id": "single_searxng_bing_yahoo_alias",
+      "description": "Yahoo results are Bing-powered and belong to the Bing family.",
+      "backends": "searxng",
+      "searxng_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Alias target example result.", "engines": ["bing", "yahoo"]}
+      ],
+      "expected_canonical_url": "https://example.org/target",
+      "expected_family_count": 1,
+      "expected_family_labels": ["bing"],
+      "expected_corroborated": false,
+      "expected_backend_count": 1,
+      "tags": ["single-backend", "multi-engine", "alias", "syndication"]
+    },
+    {
+      "id": "single_searxng_ddg_html_alias",
+      "description": "DuckDuckGo HTML is an alias label for the DuckDuckGo family.",
+      "backends": "searxng",
+      "searxng_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Alias target example result.", "engines": ["duckduckgo", "duckduckgo html"]}
+      ],
+      "expected_canonical_url": "https://example.org/target",
+      "expected_family_count": 1,
+      "expected_family_labels": ["duckduckgo"],
+      "expected_corroborated": false,
+      "expected_backend_count": 1,
+      "tags": ["single-backend", "multi-engine", "alias"]
+    },
+    {
+      "id": "single_searxng_wikipedia_wikidata_alias",
+      "description": "Wikipedia and Wikidata are grouped as one Wikimedia family in the current mapping.",
+      "backends": "searxng",
+      "searxng_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Alias target example result.", "engines": ["wikipedia", "wikidata"]}
+      ],
+      "expected_canonical_url": "https://example.org/target",
+      "expected_family_count": 1,
+      "expected_family_labels": ["wikimedia"],
+      "expected_corroborated": false,
+      "expected_backend_count": 1,
+      "tags": ["single-backend", "multi-engine", "alias"]
+    },
+    {
+      "id": "single_searxng_google_news_vertical",
+      "description": "Google News is a Google vertical and must not corroborate Google search as a separate family.",
+      "backends": "searxng",
+      "searxng_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Vertical target example result.", "engines": ["google", "google news"]}
+      ],
+      "expected_canonical_url": "https://example.org/target",
+      "expected_family_count": 1,
+      "expected_family_labels": ["google"],
+      "expected_corroborated": false,
+      "expected_backend_count": 1,
+      "tags": ["single-backend", "multi-engine", "alias", "regression-watch"]
+    },
+    {
+      "id": "single_searxng_brave_search_alias",
+      "description": "Brave Search is the same family as Brave.",
+      "backends": "searxng",
+      "searxng_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Alias target example result.", "engines": ["brave", "brave search"]}
+      ],
+      "expected_canonical_url": "https://example.org/target",
+      "expected_family_count": 1,
+      "expected_family_labels": ["brave"],
+      "expected_corroborated": false,
+      "expected_backend_count": 1,
+      "tags": ["single-backend", "multi-engine", "alias", "regression-watch"]
+    },
+    {
+      "id": "single_searxng_duckduckgo_lite_alias",
+      "description": "DuckDuckGo Lite is the same family as DuckDuckGo.",
+      "backends": "searxng",
+      "searxng_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Alias target example result.", "engines": ["duckduckgo", "duckduckgo lite"]}
+      ],
+      "expected_canonical_url": "https://example.org/target",
+      "expected_family_count": 1,
+      "expected_family_labels": ["duckduckgo"],
+      "expected_corroborated": false,
+      "expected_backend_count": 1,
+      "tags": ["single-backend", "multi-engine", "alias", "regression-watch"]
+    },
+    {
+      "id": "single_searxng_bing_syndication_aliases",
+      "description": "Yahoo, Ecosia and Qwant are treated as Bing-index syndication aliases and collapse to one family.",
+      "backends": "searxng",
+      "searxng_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Syndication target example result.", "engines": ["bing", "yahoo", "ecosia", "qwant"]}
+      ],
+      "expected_canonical_url": "https://example.org/target",
+      "expected_family_count": 1,
+      "expected_family_labels": ["bing"],
+      "expected_corroborated": false,
+      "expected_backend_count": 1,
+      "tags": ["single-backend", "multi-engine", "alias", "syndication"]
+    },
+    {
+      "id": "single_searxng_ddg_abbreviation_alias",
+      "description": "The common abbreviation ddg should be the same family as duckduckgo; this is a known mapping gap on current builds.",
+      "backends": "searxng",
+      "searxng_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Alias target example result.", "engines": ["duckduckgo", "ddg"]}
+      ],
+      "expected_canonical_url": "https://example.org/target",
+      "expected_family_count": 1,
+      "expected_family_labels": ["duckduckgo"],
+      "expected_corroborated": false,
+      "expected_backend_count": 1,
+      "tags": ["single-backend", "multi-engine", "alias"]
+    },
+    {
+      "id": "single_searxng_repeated_unknown_engine",
+      "description": "The same unknown engine label repeated is still one family.",
+      "backends": "searxng",
+      "searxng_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Repeated engine example result.", "engines": ["yandex", "yandex"]}
+      ],
+      "expected_canonical_url": "https://example.org/target",
+      "expected_family_count": 1,
+      "expected_family_labels": ["yandex"],
+      "expected_corroborated": false,
+      "expected_backend_count": 1,
+      "tags": ["single-backend", "multi-engine", "unknown-engine"]
+    },
+    {
+      "id": "single_searxng_unknown_distinct",
+      "description": "Two distinct unknown engine labels are two independent families.",
+      "backends": "searxng",
+      "searxng_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Distinct engine example result.", "engines": ["yandex", "baidu"]}
+      ],
+      "expected_canonical_url": "https://example.org/target",
+      "expected_family_count": 2,
+      "expected_family_labels": ["yandex", "baidu"],
+      "expected_corroborated": true,
+      "expected_backend_count": 1,
+      "tags": ["single-backend", "multi-engine", "unknown-engine"]
+    },
+    {
+      "id": "single_searxng_three_independent",
+      "description": "Three independent families in one SearXNG result.",
+      "backends": "searxng",
+      "searxng_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Independent families example result.", "engines": ["google", "bing", "brave"]}
+      ],
+      "expected_canonical_url": "https://example.org/target",
+      "expected_family_count": 3,
+      "expected_family_labels": ["google", "bing", "brave"],
+      "expected_corroborated": true,
+      "expected_backend_count": 1,
+      "tags": ["single-backend", "multi-engine", "independent"]
+    },
+    {
+      "id": "single_searxng_many_families",
+      "description": "Seven mapped independent families present in one backend response.",
+      "backends": "searxng",
+      "searxng_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Many families example result.", "engines": ["duckduckgo", "google", "bing", "brave", "mojeek", "wikipedia", "marginalia"]}
+      ],
+      "expected_canonical_url": "https://example.org/target",
+      "expected_family_count": 7,
+      "expected_family_labels": ["duckduckgo", "google", "bing", "brave", "mojeek", "wikimedia", "marginalia"],
+      "expected_corroborated": true,
+      "expected_backend_count": 1,
+      "tags": ["single-backend", "multi-engine", "independent"]
+    },
+    {
+      "id": "cross_backend_google_ddg_html",
+      "description": "SearXNG Google result plus DDG HTML result corroborate across two backends and two families.",
+      "backends": "searxng,ddg_html",
+      "searxng_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Cross backend example result.", "engines": ["google"]}
+      ],
+      "ddg_html_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Cross backend example result."}
+      ],
+      "expected_canonical_url": "https://example.org/target",
+      "expected_family_count": 2,
+      "expected_family_labels": ["google", "duckduckgo"],
+      "expected_corroborated": true,
+      "expected_backend_count": 2,
+      "tags": ["cross-backend", "independent"]
+    },
+    {
+      "id": "cross_backend_ddg_three_same_family",
+      "description": "SearXNG+DDG HTML+DDG Lite all surface DuckDuckGo; three backends are still one family and not corroborated.",
+      "backends": "all",
+      "searxng_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Same family example result.", "engines": ["duckduckgo"]}
+      ],
+      "ddg_html_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Same family example result."}
+      ],
+      "ddg_lite_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Same family example result."}
+      ],
+      "expected_canonical_url": "https://example.org/target",
+      "expected_family_count": 1,
+      "expected_family_labels": ["duckduckgo"],
+      "expected_corroborated": false,
+      "expected_backend_count": 3,
+      "tags": ["cross-backend", "same-family", "false-corroboration-guard"]
+    },
+    {
+      "id": "cross_backend_google_alias_plus_ddg",
+      "description": "Multiple Google alias labels in SearXNG plus DDG HTML and Lite collapse to exactly two families.",
+      "backends": "all",
+      "searxng_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Alias cross backend example result.", "engines": ["google", "startpage", "google cse"]}
+      ],
+      "ddg_html_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Alias cross backend example result."}
+      ],
+      "ddg_lite_results": [
+        {"title": "Example target result", "url": "https://example.org/target", "content": "Alias cross backend example result."}
+      ],
+      "expected_canonical_url": "https://example.org/target",
+      "expected_family_count": 2,
+      "expected_family_labels": ["google", "duckduckgo"],
+      "expected_corroborated": true,
+      "expected_backend_count": 3,
+      "tags": ["cross-backend", "multi-engine", "alias", "syndication"]
+    },
+    {
+      "id": "cross_backend_canonical_variants_merged",
+      "description": "Tracking parameters, www, http/https, trailing slash and fragment variants all canonicalize to one cluster with three families across two backends.",
+      "backends": "searxng,ddg_html",
+      "searxng_results": [
+        {"title": "Example target result A", "url": "https://example.org/target/", "content": "Canonical variant example result.", "engines": ["google"]},
+        {"title": "Example target result B", "url": "http://www.example.org/target?utm_source=one#section", "content": "Canonical variant example result.", "engines": ["bing"]}
+      ],
+      "ddg_html_results": [
+        {"title": "Example target result C", "url": "https://example.org/target/?ref=abc&utm_medium=bench", "content": "Canonical variant example result."}
+      ],
+      "expected_canonical_url": "https://example.org/target",
+      "expected_family_count": 3,
+      "expected_family_labels": ["google", "bing", "duckduckgo"],
+      "expected_corroborated": true,
+      "expected_backend_count": 2,
+      "tags": ["cross-backend", "canonicalisation", "independent"]
+    }
+  ]
+}

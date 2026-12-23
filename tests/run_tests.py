@@ -93,6 +93,9 @@ def assert_result_contract(doc, cap: int | None = None):
         assert isinstance(r["url"], str) and r["url"].startswith("http"), r["url"]
         assert 0.0 <= r["score"] <= 1.0, r["score"]
         assert 0.0 <= r["confidence"] <= 1.0, r["confidence"]
+        assert "confidence_raw" in r and 0.0 <= r["confidence_raw"] <= 1.0, r.get("confidence_raw")
+        assert r["confidence"] <= r["confidence_raw"] + 1e-4, (r["confidence"], r["confidence_raw"])
+        assert r["components"]["confidence_raw"] == r["confidence_raw"], (r["components"], r["confidence_raw"])
         assert isinstance(r["corroborated"], bool)
         assert r["confidence_label"] in ("high", "medium", "low")
         pv = r["provenance"]
@@ -387,7 +390,8 @@ def main() -> int:
         for args in ([], ["query"], ["query", "x", "--top", "0"], ["query", "x", "--top", "99"],
                      ["query", "x", "--freshness", "century"], ["query", "x", "--mode", "wild"],
                      ["query", "x", "--backends", "nope"], ["query", "x", "--max-time", "6000"],
-                     ["query", "x", "--retries", "9"], ["query", "x", "--unknown"], ["bogus", "x"]):
+                     ["query", "x", "--retries", "9"], ["query", "x", "--extract", "26"], ["query", "x", "--cache-ttl", "99999"],
+                     ["query", "x", "--unknown"], ["bogus", "x"]):
             rc, doc, wall, out, err = run(args)
             assert rc == 2 and doc["ok"] is False and doc["error"]["code"] == "USAGE", (args, rc, doc)
         rc, doc, wall, out, err = run(["query", "x", "--domain", "bad host!"])
@@ -401,6 +405,119 @@ def main() -> int:
         assert rc == 2 and doc["error"]["code"] == "BACKEND_UNAVAILABLE", doc
         assert wall < 2.0, f"proxy failure should be quick, took {wall:.2f}s"
         assert doc["hops"][0]["error"] == "BACKEND_UNAVAILABLE"
+
+    @test("full-page extraction (--extract): text, truncation, failure, hops")
+    def _():
+        doc, _ = ok_doc(["query", "page extraction test", "--backends", "searxng", "--searxng-url", sx,
+                         "--top", "3", "--retries", "0", "--extract", "2", "--cache-ttl", "0"])
+        by_url = {r["url"]: r for r in doc["results"]}
+        page = by_url[f"{sx}/page"]["page"]
+        assert page["ok"] is True and page["status"] == 200, page
+        assert "Goose page extraction works" in page["text"], page["text"]
+        assert "Real content & entities for readers." in page["text"], page["text"]
+        assert "script-side" not in page["text"] and "hidden" not in page["text"], page["text"]
+        assert page["words"] >= 6 and page["truncated"] is False and page["cached"] is False, page
+        missing_url = sx.replace("://127.0.0.1", "://localhost") + "/missing"
+        bad = by_url[missing_url]["page"]
+        assert bad["ok"] is False and bad["status"] == 404 and bad["error"].startswith("BACKEND_UNAVAILABLE"), bad
+        assert doc["stats"]["extract_requested"] == 2
+        assert doc["stats"]["pages_ok"] == 1 and doc["stats"]["pages_failed"] == 1, doc["stats"]
+        assert any(h["stage"] == "extract" and h["outcome"] == "ok" for h in doc["hops"]), doc["hops"]
+        assert any(h["stage"] == "extract" and h["outcome"] == "error" for h in doc["hops"]), doc["hops"]
+        d1, _ = ok_doc(["query", "page extraction test", "--backends", "searxng", "--searxng-url", sx,
+                        "--top", "3", "--retries", "0", "--extract", "1", "--cache-ttl", "0"])
+        pages = [r for r in d1["results"] if "page" in r]
+        assert len(pages) == 1 and pages[0]["page"]["ok"] is True, pages
+        assert d1["stats"]["extract_requested"] == 1 and d1["stats"]["pages_ok"] == 1
+        dl, _ = ok_doc(["query", "long page extraction test", "--backends", "searxng", "--searxng-url", sx,
+                        "--top", "1", "--retries", "0", "--extract", "1", "--cache-ttl", "0"])
+        lp = dl["results"][0]["page"]
+        assert lp["ok"] is True and lp["truncated"] is True, lp
+        assert "LongStart" in lp["text"] and "LongEnd" not in lp["text"], lp["text"][:80]
+        assert len(lp["text"].encode("utf-8")) <= 2000 and lp["words"] > 100, lp["words"]
+
+    @test("persistent search cache (hit, no-cache, refresh-cache, expiry)")
+    def _():
+        cdir = tempfile.mkdtemp(prefix="triweb-cache-test-", dir=TMP_HOME)
+        args = ["query", "cache probe goose", "--backends", "searxng", "--searxng-url", sx,
+                "--top", "2", "--retries", "0", "--cache-dir", cdir, "--cache-ttl", "300"]
+        before = len(srv.state.requests)
+        d1, _ = ok_doc(args)
+        after_first = len(srv.state.requests)
+        assert d1["stats"]["cached"] is False and after_first > before, (d1["stats"], before, after_first)
+        d2, _ = ok_doc(args)
+        assert d2["stats"]["cached"] is True, d2["stats"]
+        assert len(srv.state.requests) == after_first, "cache hit must not call the backend"
+        assert [r["url"] for r in d1["results"]] == [r["url"] for r in d2["results"]]
+        assert [r["confidence"] for r in d1["results"]] == [r["confidence"] for r in d2["results"]]
+        d3, _ = ok_doc(args + ["--no-cache"])
+        assert d3["stats"]["cached"] is False and len(srv.state.requests) > after_first
+        n3 = len(srv.state.requests)
+        d4, _ = ok_doc(args + ["--refresh-cache"])
+        assert d4["stats"]["cached"] is False and len(srv.state.requests) > n3
+        # TTL=0 disables both read and write.
+        cdir2 = tempfile.mkdtemp(prefix="triweb-cache-test-", dir=TMP_HOME)
+        args0 = ["query", "cache disabled probe", "--backends", "searxng", "--searxng-url", sx,
+                 "--top", "1", "--retries", "0", "--cache-dir", cdir2, "--cache-ttl", "0"]
+        ok_doc(args0)
+        ok_doc(args0)
+        assert os.listdir(cdir2) == [], os.listdir(cdir2)
+        # Cache replay with --extract must flip stats.cached, not result.page.cached.
+        cdir3 = tempfile.mkdtemp(prefix="triweb-cache-extract-test-", dir=TMP_HOME)
+        args_ext = ["query", "page extraction test", "--backends", "searxng", "--searxng-url", sx,
+                    "--top", "3", "--retries", "0", "--extract", "1", "--cache-dir", cdir3,
+                    "--cache-ttl", "300"]
+        e1, _ = ok_doc(args_ext)
+        after_ext = len(srv.state.requests)
+        e2, _ = ok_doc(args_ext)
+        assert e1["stats"]["cached"] is False and e2["stats"]["cached"] is True, (e1["stats"], e2["stats"])
+        pages1 = [r["page"] for r in e1["results"] if "page" in r]
+        pages2 = [r["page"] for r in e2["results"] if "page" in r]
+        assert len(pages1) == 1 and pages1[0]["cached"] is False, pages1
+        assert len(pages2) == 1 and pages2[0]["cached"] is False, pages2
+        assert pages2[0]["text"] == pages1[0]["text"]
+        assert len(srv.state.requests) == after_ext, "cached extraction replay must not fetch backend or page"
+
+    @test("source-family independence aliases and syndication deduplication")
+    def _():
+        doc, _ = ok_doc(["query", "independence alias test", "--backends", "searxng", "--searxng-url", sx,
+                         "--top", "3", "--retries", "0", "--cache-ttl", "0"])
+        by_url = {r["url"]: r for r in doc["results"]}
+        one = by_url["https://alias1.example.com/startpage"]
+        assert one["source_families"] == ["google"], one["source_families"]
+        assert one["provenance"]["family_count"] == 1 and one["corroborated"] is False, one
+        two = by_url["https://alias2.example.org/yahoo"]
+        assert two["source_families"] == ["bing"], two["source_families"]
+        assert two["provenance"]["family_count"] == 1 and two["corroborated"] is False, two
+        three = by_url["https://alias3.example.net/brave"]
+        assert set(three["source_families"]) == {"brave", "mojeek"}, three["source_families"]
+        assert three["provenance"]["family_count"] == 2 and three["corroborated"] is True, three
+
+    @test("calibrated confidence matches embedded lookup table and label thresholds")
+    def _():
+        cal_path = ROOT / "bench" / "calibration.json"
+        assert cal_path.exists(), "bench/calibration.json should be committed"
+        cal = json.loads(cal_path.read_text(encoding="utf-8"))
+        knots = cal["recommended"]["lookup_table"]["knots"]
+        xs = [k["raw"] for k in knots]
+        ys = [k["calibrated"] for k in knots]
+        def expected(raw: float) -> float:
+            raw = max(0.0, min(1.0, raw))
+            if raw <= xs[0]:
+                return ys[0]
+            for i in range(len(xs) - 1):
+                if raw <= xs[i + 1]:
+                    t = (raw - xs[i]) / (xs[i + 1] - xs[i]) if xs[i + 1] > xs[i] else 0.0
+                    return ys[i] + (ys[i + 1] - ys[i]) * t
+            return ys[-1]
+        doc, _ = ok_doc(["query", "goose programming language aardappel", "--backends", "searxng",
+                         "--searxng-url", sx, "--top", "4", "--retries", "0", "--cache-ttl", "0"])
+        for r in doc["results"]:
+            exp = expected(r["confidence_raw"])
+            assert abs(r["confidence"] - exp) <= 1e-3, (r["confidence"], exp, r["confidence_raw"])
+            label = "high" if exp >= 0.75 else ("medium" if exp >= 0.5 else "low")
+            assert r["confidence_label"] == label, (r["confidence_label"], label, exp)
+        assert any(r["corroborated"] and r["confidence_label"] == "high" for r in doc["results"]), doc["results"]
 
     @test("version and help do not require network")
     def _():

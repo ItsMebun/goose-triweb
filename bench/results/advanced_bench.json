@@ -1,0 +1,4928 @@
+{
+  "schema": "triweb.advanced_bench.v1",
+  "generated_at": "2026-12-23T00:39:22Z",
+  "mode": "quick",
+  "binary": "triweb",
+  "binary_version": "triweb 1.2 (Goose triangulated keyless websearch, Goose v2026.6)",
+  "sections_selected": [
+    "longitudinal",
+    "geo",
+    "reliability",
+    "independence",
+    "concurrency",
+    "memory"
+  ],
+  "offline_default": true,
+  "measurement_scope": "All bench_suite sections run offline against loopback mock servers/proxies with isolated temporary HOME/cache. No live internet, geographic-region, or multi-day measurements are performed by bench_suite.py.",
+  "sections": {
+    "longitudinal": {
+      "mode": "offline-mock-self-test",
+      "note": "Resumable JSONL recorder self-test in a temporary directory with deterministic mock faults; this is NOT a multi-day live run.",
+      "rows_written": 12,
+      "rows": [
+        {
+          "schema": "triweb.longitudinal.row.v1",
+          "timestamp": "2026-12-23T00:39:22Z",
+          "day": "2026-12-23",
+          "ts_unix": 1797986362.27,
+          "run_id": "run-20261223T003922Z",
+          "batch_index": 0,
+          "query_id": "q001",
+          "query": "python official documentation",
+          "category": "programming_docs",
+          "backends_requested": "auto",
+          "exit": 0,
+          "ok": true,
+          "status": "ok",
+          "error": null,
+          "results": 5,
+          "wall_ms": 177.88,
+          "elapsed_ms": 151.29,
+          "backends_used": [
+            "searxng"
+          ],
+          "backends_failed": [],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 9,
+              "elapsed_ms": 150.8
+            }
+          ],
+          "failed_hops": 0,
+          "retry_hops": 0,
+          "recovered": false,
+          "recovery_type": null,
+          "fallback_used": false
+        },
+        {
+          "schema": "triweb.longitudinal.row.v1",
+          "timestamp": "2026-12-23T00:39:22Z",
+          "day": "2026-12-23",
+          "ts_unix": 1797986362.457,
+          "run_id": "run-20261223T003922Z",
+          "batch_index": 0,
+          "query_id": "q002",
+          "query": "rust ownership borrow checker",
+          "category": "programming_docs",
+          "backends_requested": "auto",
+          "exit": 0,
+          "ok": true,
+          "status": "ok",
+          "error": null,
+          "results": 5,
+          "wall_ms": 218.53,
+          "elapsed_ms": 70.73,
+          "backends_used": [
+            "searxng"
+          ],
+          "backends_failed": [],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 9,
+              "elapsed_ms": 70.2
+            }
+          ],
+          "failed_hops": 0,
+          "retry_hops": 0,
+          "recovered": false,
+          "recovery_type": null,
+          "fallback_used": false
+        },
+        {
+          "schema": "triweb.longitudinal.row.v1",
+          "timestamp": "2026-12-23T00:39:22Z",
+          "day": "2026-12-23",
+          "ts_unix": 1797986362.681,
+          "run_id": "run-20261223T003922Z",
+          "batch_index": 0,
+          "query_id": "q003",
+          "query": "goose programming language aardappel",
+          "category": "programming_docs",
+          "backends_requested": "auto",
+          "exit": 0,
+          "ok": true,
+          "status": "ok",
+          "error": null,
+          "results": 5,
+          "wall_ms": 90.16,
+          "elapsed_ms": 69.4,
+          "backends_used": [
+            "searxng"
+          ],
+          "backends_failed": [],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 429,
+              "outcome": "error",
+              "error": "RATE_LIMITED",
+              "results": 0,
+              "elapsed_ms": 61.5
+            },
+            {
+              "backend": "searxng",
+              "attempt": 2,
+              "stage": "json",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 9,
+              "elapsed_ms": 7.4
+            }
+          ],
+          "failed_hops": 1,
+          "retry_hops": 1,
+          "recovered": true,
+          "recovery_type": "retry",
+          "fallback_used": false
+        },
+        {
+          "schema": "triweb.longitudinal.row.v1",
+          "timestamp": "2026-12-23T00:39:22Z",
+          "day": "2026-12-23",
+          "ts_unix": 1797986362.778,
+          "run_id": "run-20261223T003922Z",
+          "batch_index": 0,
+          "query_id": "q004",
+          "query": "sqlite json1 functions",
+          "category": "programming_docs",
+          "backends_requested": "auto",
+          "exit": 0,
+          "ok": true,
+          "status": "ok",
+          "error": null,
+          "results": 5,
+          "wall_ms": 75.98,
+          "elapsed_ms": 58.4,
+          "backends_used": [
+            "searxng"
+          ],
+          "backends_failed": [],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 9,
+              "elapsed_ms": 58.0
+            }
+          ],
+          "failed_hops": 0,
+          "retry_hops": 0,
+          "recovered": false,
+          "recovery_type": null,
+          "fallback_used": false
+        },
+        {
+          "schema": "triweb.longitudinal.row.v1",
+          "timestamp": "2026-12-23T00:39:22Z",
+          "day": "2026-12-23",
+          "ts_unix": 1797986362.857,
+          "run_id": "run-20261223T003922Z",
+          "batch_index": 0,
+          "query_id": "q005",
+          "query": "postgresql vacuum documentation",
+          "category": "programming_docs",
+          "backends_requested": "auto",
+          "exit": 0,
+          "ok": true,
+          "status": "ok",
+          "error": null,
+          "results": 5,
+          "wall_ms": 101.16,
+          "elapsed_ms": 81.39,
+          "backends_used": [
+            "ddg_html"
+          ],
+          "backends_failed": [
+            "searxng"
+          ],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 500,
+              "outcome": "error",
+              "error": "BACKEND_UNAVAILABLE",
+              "results": 0,
+              "elapsed_ms": 56.3
+            },
+            {
+              "backend": "searxng",
+              "attempt": 2,
+              "stage": "json",
+              "status": 500,
+              "outcome": "error",
+              "error": "BACKEND_UNAVAILABLE",
+              "results": 0,
+              "elapsed_ms": 9.7
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "vqd",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 0,
+              "elapsed_ms": 7.1
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "html",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 8,
+              "elapsed_ms": 7.3
+            }
+          ],
+          "failed_hops": 2,
+          "retry_hops": 1,
+          "recovered": true,
+          "recovery_type": "fallback",
+          "fallback_used": true
+        },
+        {
+          "schema": "triweb.longitudinal.row.v1",
+          "timestamp": "2026-12-23T00:39:22Z",
+          "day": "2026-12-23",
+          "ts_unix": 1797986362.964,
+          "run_id": "run-20261223T003922Z",
+          "batch_index": 0,
+          "query_id": "q006",
+          "query": "python asyncio task group documentation",
+          "category": "programming_docs",
+          "backends_requested": "auto",
+          "exit": 2,
+          "ok": false,
+          "status": "error",
+          "error": "CAPTCHA",
+          "results": 0,
+          "wall_ms": 104.28,
+          "elapsed_ms": 84.7,
+          "backends_used": [],
+          "backends_failed": [
+            "searxng",
+            "ddg_html",
+            "ddg_lite"
+          ],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 202,
+              "outcome": "error",
+              "error": "CAPTCHA",
+              "results": 0,
+              "elapsed_ms": 45.7
+            },
+            {
+              "backend": "searxng",
+              "attempt": 2,
+              "stage": "json",
+              "status": 202,
+              "outcome": "error",
+              "error": "CAPTCHA",
+              "results": 0,
+              "elapsed_ms": 4.8
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "vqd",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 0,
+              "elapsed_ms": 4.6
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "html",
+              "status": 202,
+              "outcome": "error",
+              "error": "CAPTCHA",
+              "results": 0,
+              "elapsed_ms": 5.1
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 2,
+              "stage": "vqd",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 0,
+              "elapsed_ms": 6.6
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 2,
+              "stage": "html",
+              "status": 202,
+              "outcome": "error",
+              "error": "CAPTCHA",
+              "results": 0,
+              "elapsed_ms": 5.8
+            },
+            {
+              "backend": "ddg_lite",
+              "attempt": 1,
+              "stage": "lite",
+              "status": 202,
+              "outcome": "error",
+              "error": "CAPTCHA",
+              "results": 0,
+              "elapsed_ms": 4.8
+            },
+            {
+              "backend": "ddg_lite",
+              "attempt": 2,
+              "stage": "lite",
+              "status": 202,
+              "outcome": "error",
+              "error": "CAPTCHA",
+              "results": 0,
+              "elapsed_ms": 6.9
+            }
+          ],
+          "failed_hops": 6,
+          "retry_hops": 4,
+          "recovered": false,
+          "recovery_type": null,
+          "fallback_used": false
+        },
+        {
+          "schema": "triweb.longitudinal.row.v1",
+          "timestamp": "2026-12-23T00:39:23Z",
+          "day": "2026-12-23",
+          "ts_unix": 1797986363.073,
+          "run_id": "run-20261223T003922Z",
+          "batch_index": 1,
+          "query_id": "q007",
+          "query": "javascript fetch api abort controller",
+          "category": "programming_docs",
+          "backends_requested": "auto",
+          "exit": 0,
+          "ok": true,
+          "status": "ok",
+          "error": null,
+          "results": 5,
+          "wall_ms": 108.16,
+          "elapsed_ms": 88.65,
+          "backends_used": [
+            "searxng"
+          ],
+          "backends_failed": [],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 9,
+              "elapsed_ms": 88.2
+            }
+          ],
+          "failed_hops": 0,
+          "retry_hops": 0,
+          "recovered": false,
+          "recovery_type": null,
+          "fallback_used": false
+        },
+        {
+          "schema": "triweb.longitudinal.row.v1",
+          "timestamp": "2026-12-23T00:39:23Z",
+          "day": "2026-12-23",
+          "ts_unix": 1797986363.184,
+          "run_id": "run-20261223T003922Z",
+          "batch_index": 1,
+          "query_id": "q008",
+          "query": "go context cancellation timeout example",
+          "category": "programming_docs",
+          "backends_requested": "auto",
+          "exit": 0,
+          "ok": true,
+          "status": "ok",
+          "error": null,
+          "results": 5,
+          "wall_ms": 117.22,
+          "elapsed_ms": 89.39,
+          "backends_used": [
+            "searxng"
+          ],
+          "backends_failed": [],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 429,
+              "outcome": "error",
+              "error": "RATE_LIMITED",
+              "results": 0,
+              "elapsed_ms": 78.9
+            },
+            {
+              "backend": "searxng",
+              "attempt": 2,
+              "stage": "json",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 9,
+              "elapsed_ms": 9.9
+            }
+          ],
+          "failed_hops": 1,
+          "retry_hops": 1,
+          "recovered": true,
+          "recovery_type": "retry",
+          "fallback_used": false
+        },
+        {
+          "schema": "triweb.longitudinal.row.v1",
+          "timestamp": "2026-12-23T00:39:23Z",
+          "day": "2026-12-23",
+          "ts_unix": 1797986363.304,
+          "run_id": "run-20261223T003922Z",
+          "batch_index": 1,
+          "query_id": "q009",
+          "query": "c11 atomic compare exchange reference",
+          "category": "programming_docs",
+          "backends_requested": "auto",
+          "exit": 0,
+          "ok": true,
+          "status": "ok",
+          "error": null,
+          "results": 5,
+          "wall_ms": 92.51,
+          "elapsed_ms": 71.46,
+          "backends_used": [
+            "searxng"
+          ],
+          "backends_failed": [],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 9,
+              "elapsed_ms": 71.0
+            }
+          ],
+          "failed_hops": 0,
+          "retry_hops": 0,
+          "recovered": false,
+          "recovery_type": null,
+          "fallback_used": false
+        },
+        {
+          "schema": "triweb.longitudinal.row.v1",
+          "timestamp": "2026-12-23T00:39:23Z",
+          "day": "2026-12-23",
+          "ts_unix": 1797986363.403,
+          "run_id": "run-20261223T003922Z",
+          "batch_index": 1,
+          "query_id": "q010",
+          "query": "git rebase interactive documentation",
+          "category": "programming_docs",
+          "backends_requested": "auto",
+          "exit": 0,
+          "ok": true,
+          "status": "ok",
+          "error": null,
+          "results": 5,
+          "wall_ms": 79.43,
+          "elapsed_ms": 56.57,
+          "backends_used": [
+            "searxng"
+          ],
+          "backends_failed": [],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 9,
+              "elapsed_ms": 56.1
+            }
+          ],
+          "failed_hops": 0,
+          "retry_hops": 0,
+          "recovered": false,
+          "recovery_type": null,
+          "fallback_used": false
+        },
+        {
+          "schema": "triweb.longitudinal.row.v1",
+          "timestamp": "2026-12-23T00:39:23Z",
+          "day": "2026-12-23",
+          "ts_unix": 1797986363.488,
+          "run_id": "run-20261223T003922Z",
+          "batch_index": 1,
+          "query_id": "q011",
+          "query": "linux kernel official website",
+          "category": "systems_networking",
+          "backends_requested": "auto",
+          "exit": 0,
+          "ok": true,
+          "status": "ok",
+          "error": null,
+          "results": 5,
+          "wall_ms": 70.09,
+          "elapsed_ms": 50.26,
+          "backends_used": [
+            "searxng"
+          ],
+          "backends_failed": [],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 9,
+              "elapsed_ms": 49.8
+            }
+          ],
+          "failed_hops": 0,
+          "retry_hops": 0,
+          "recovered": false,
+          "recovery_type": null,
+          "fallback_used": false
+        },
+        {
+          "schema": "triweb.longitudinal.row.v1",
+          "timestamp": "2026-12-23T00:39:23Z",
+          "day": "2026-12-23",
+          "ts_unix": 1797986363.564,
+          "run_id": "run-20261223T003922Z",
+          "batch_index": 1,
+          "query_id": "q012",
+          "query": "systemd journalctl vacuum",
+          "category": "systems_networking",
+          "backends_requested": "auto",
+          "exit": 0,
+          "ok": true,
+          "status": "ok",
+          "error": null,
+          "results": 5,
+          "wall_ms": 84.92,
+          "elapsed_ms": 67.09,
+          "backends_used": [
+            "ddg_html"
+          ],
+          "backends_failed": [
+            "searxng"
+          ],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 500,
+              "outcome": "error",
+              "error": "BACKEND_UNAVAILABLE",
+              "results": 0,
+              "elapsed_ms": 49.6
+            },
+            {
+              "backend": "searxng",
+              "attempt": 2,
+              "stage": "json",
+              "status": 500,
+              "outcome": "error",
+              "error": "BACKEND_UNAVAILABLE",
+              "results": 0,
+              "elapsed_ms": 6.8
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "vqd",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 0,
+              "elapsed_ms": 4.9
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "html",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 8,
+              "elapsed_ms": 5.0
+            }
+          ],
+          "failed_hops": 2,
+          "retry_hops": 1,
+          "recovered": true,
+          "recovery_type": "fallback",
+          "fallback_used": true
+        }
+      ],
+      "summary": {
+        "schema": "triweb.longitudinal.summary.v1",
+        "total_rows": 12,
+        "malformed_lines": 0,
+        "days_observed": [
+          "2026-12-23"
+        ],
+        "days_count": 1,
+        "multi_day_observed": false,
+        "measurement_note": "Summary covers only rows present in the JSONL input; no claim is made about calendar days or regions without rows.",
+        "overall": {
+          "rows": 12,
+          "ok": 11,
+          "errors": 1,
+          "success_rate_pct": 91.7,
+          "error_rate_pct": 8.3,
+          "error_codes": {
+            "CAPTCHA": 1
+          },
+          "wall_ms": {
+            "count": 12,
+            "min_ms": 70.09,
+            "p50_ms": 96.84,
+            "p95_ms": 196.17,
+            "p99_ms": 214.06,
+            "max_ms": 218.53,
+            "mean_ms": 110.03
+          },
+          "triweb_elapsed_ms": {
+            "count": 12,
+            "min_ms": 50.26,
+            "p50_ms": 71.09,
+            "p95_ms": 117.24,
+            "p99_ms": 144.48,
+            "max_ms": 151.29,
+            "mean_ms": 78.28
+          },
+          "backends_used_counts": {
+            "ddg_html": 2,
+            "searxng": 9
+          },
+          "backends_failed_counts": {
+            "ddg_html": 1,
+            "ddg_lite": 1,
+            "searxng": 3
+          },
+          "failed_hops": 12,
+          "retry_hops": 8,
+          "recovered_rows": 4
+        },
+        "latency_method": "linear-interpolation percentile; wall_ms includes subprocess spawn",
+        "by_day": {
+          "2026-12-23": {
+            "rows": 12,
+            "ok": 11,
+            "errors": 1,
+            "success_rate_pct": 91.7,
+            "error_rate_pct": 8.3,
+            "error_codes": {
+              "CAPTCHA": 1
+            },
+            "wall_ms": {
+              "count": 12,
+              "min_ms": 70.09,
+              "p50_ms": 96.84,
+              "p95_ms": 196.17,
+              "p99_ms": 214.06,
+              "max_ms": 218.53,
+              "mean_ms": 110.03
+            },
+            "triweb_elapsed_ms": {
+              "count": 12,
+              "min_ms": 50.26,
+              "p50_ms": 71.09,
+              "p95_ms": 117.24,
+              "p99_ms": 144.48,
+              "max_ms": 151.29,
+              "mean_ms": 78.28
+            },
+            "backends_used_counts": {
+              "ddg_html": 2,
+              "searxng": 9
+            },
+            "backends_failed_counts": {
+              "ddg_html": 1,
+              "ddg_lite": 1,
+              "searxng": 3
+            },
+            "failed_hops": 12,
+            "retry_hops": 8,
+            "recovered_rows": 4
+          }
+        },
+        "by_query": {
+          "q001": {
+            "rows": 1,
+            "ok": 1,
+            "errors": 0,
+            "success_rate_pct": 100.0,
+            "error_rate_pct": 0.0,
+            "error_codes": {},
+            "wall_ms": {
+              "count": 1,
+              "min_ms": 177.88,
+              "p50_ms": 177.88,
+              "p95_ms": 177.88,
+              "p99_ms": 177.88,
+              "max_ms": 177.88,
+              "mean_ms": 177.88
+            },
+            "triweb_elapsed_ms": {
+              "count": 1,
+              "min_ms": 151.29,
+              "p50_ms": 151.29,
+              "p95_ms": 151.29,
+              "p99_ms": 151.29,
+              "max_ms": 151.29,
+              "mean_ms": 151.29
+            },
+            "backends_used_counts": {
+              "searxng": 1
+            },
+            "backends_failed_counts": {},
+            "failed_hops": 0,
+            "retry_hops": 0,
+            "recovered_rows": 0,
+            "query": "python official documentation",
+            "category": "programming_docs"
+          },
+          "q002": {
+            "rows": 1,
+            "ok": 1,
+            "errors": 0,
+            "success_rate_pct": 100.0,
+            "error_rate_pct": 0.0,
+            "error_codes": {},
+            "wall_ms": {
+              "count": 1,
+              "min_ms": 218.53,
+              "p50_ms": 218.53,
+              "p95_ms": 218.53,
+              "p99_ms": 218.53,
+              "max_ms": 218.53,
+              "mean_ms": 218.53
+            },
+            "triweb_elapsed_ms": {
+              "count": 1,
+              "min_ms": 70.73,
+              "p50_ms": 70.73,
+              "p95_ms": 70.73,
+              "p99_ms": 70.73,
+              "max_ms": 70.73,
+              "mean_ms": 70.73
+            },
+            "backends_used_counts": {
+              "searxng": 1
+            },
+            "backends_failed_counts": {},
+            "failed_hops": 0,
+            "retry_hops": 0,
+            "recovered_rows": 0,
+            "query": "rust ownership borrow checker",
+            "category": "programming_docs"
+          },
+          "q003": {
+            "rows": 1,
+            "ok": 1,
+            "errors": 0,
+            "success_rate_pct": 100.0,
+            "error_rate_pct": 0.0,
+            "error_codes": {},
+            "wall_ms": {
+              "count": 1,
+              "min_ms": 90.16,
+              "p50_ms": 90.16,
+              "p95_ms": 90.16,
+              "p99_ms": 90.16,
+              "max_ms": 90.16,
+              "mean_ms": 90.16
+            },
+            "triweb_elapsed_ms": {
+              "count": 1,
+              "min_ms": 69.4,
+              "p50_ms": 69.4,
+              "p95_ms": 69.4,
+              "p99_ms": 69.4,
+              "max_ms": 69.4,
+              "mean_ms": 69.4
+            },
+            "backends_used_counts": {
+              "searxng": 1
+            },
+            "backends_failed_counts": {},
+            "failed_hops": 1,
+            "retry_hops": 1,
+            "recovered_rows": 1,
+            "query": "goose programming language aardappel",
+            "category": "programming_docs"
+          },
+          "q004": {
+            "rows": 1,
+            "ok": 1,
+            "errors": 0,
+            "success_rate_pct": 100.0,
+            "error_rate_pct": 0.0,
+            "error_codes": {},
+            "wall_ms": {
+              "count": 1,
+              "min_ms": 75.98,
+              "p50_ms": 75.98,
+              "p95_ms": 75.98,
+              "p99_ms": 75.98,
+              "max_ms": 75.98,
+              "mean_ms": 75.98
+            },
+            "triweb_elapsed_ms": {
+              "count": 1,
+              "min_ms": 58.4,
+              "p50_ms": 58.4,
+              "p95_ms": 58.4,
+              "p99_ms": 58.4,
+              "max_ms": 58.4,
+              "mean_ms": 58.4
+            },
+            "backends_used_counts": {
+              "searxng": 1
+            },
+            "backends_failed_counts": {},
+            "failed_hops": 0,
+            "retry_hops": 0,
+            "recovered_rows": 0,
+            "query": "sqlite json1 functions",
+            "category": "programming_docs"
+          },
+          "q005": {
+            "rows": 1,
+            "ok": 1,
+            "errors": 0,
+            "success_rate_pct": 100.0,
+            "error_rate_pct": 0.0,
+            "error_codes": {},
+            "wall_ms": {
+              "count": 1,
+              "min_ms": 101.16,
+              "p50_ms": 101.16,
+              "p95_ms": 101.16,
+              "p99_ms": 101.16,
+              "max_ms": 101.16,
+              "mean_ms": 101.16
+            },
+            "triweb_elapsed_ms": {
+              "count": 1,
+              "min_ms": 81.39,
+              "p50_ms": 81.39,
+              "p95_ms": 81.39,
+              "p99_ms": 81.39,
+              "max_ms": 81.39,
+              "mean_ms": 81.39
+            },
+            "backends_used_counts": {
+              "ddg_html": 1
+            },
+            "backends_failed_counts": {
+              "searxng": 1
+            },
+            "failed_hops": 2,
+            "retry_hops": 1,
+            "recovered_rows": 1,
+            "query": "postgresql vacuum documentation",
+            "category": "programming_docs"
+          },
+          "q006": {
+            "rows": 1,
+            "ok": 0,
+            "errors": 1,
+            "success_rate_pct": 0.0,
+            "error_rate_pct": 100.0,
+            "error_codes": {
+              "CAPTCHA": 1
+            },
+            "wall_ms": {
+              "count": 1,
+              "min_ms": 104.28,
+              "p50_ms": 104.28,
+              "p95_ms": 104.28,
+              "p99_ms": 104.28,
+              "max_ms": 104.28,
+              "mean_ms": 104.28
+            },
+            "triweb_elapsed_ms": {
+              "count": 1,
+              "min_ms": 84.7,
+              "p50_ms": 84.7,
+              "p95_ms": 84.7,
+              "p99_ms": 84.7,
+              "max_ms": 84.7,
+              "mean_ms": 84.7
+            },
+            "backends_used_counts": {},
+            "backends_failed_counts": {
+              "ddg_html": 1,
+              "ddg_lite": 1,
+              "searxng": 1
+            },
+            "failed_hops": 6,
+            "retry_hops": 4,
+            "recovered_rows": 0,
+            "query": "python asyncio task group documentation",
+            "category": "programming_docs"
+          },
+          "q007": {
+            "rows": 1,
+            "ok": 1,
+            "errors": 0,
+            "success_rate_pct": 100.0,
+            "error_rate_pct": 0.0,
+            "error_codes": {},
+            "wall_ms": {
+              "count": 1,
+              "min_ms": 108.16,
+              "p50_ms": 108.16,
+              "p95_ms": 108.16,
+              "p99_ms": 108.16,
+              "max_ms": 108.16,
+              "mean_ms": 108.16
+            },
+            "triweb_elapsed_ms": {
+              "count": 1,
+              "min_ms": 88.65,
+              "p50_ms": 88.65,
+              "p95_ms": 88.65,
+              "p99_ms": 88.65,
+              "max_ms": 88.65,
+              "mean_ms": 88.65
+            },
+            "backends_used_counts": {
+              "searxng": 1
+            },
+            "backends_failed_counts": {},
+            "failed_hops": 0,
+            "retry_hops": 0,
+            "recovered_rows": 0,
+            "query": "javascript fetch api abort controller",
+            "category": "programming_docs"
+          },
+          "q008": {
+            "rows": 1,
+            "ok": 1,
+            "errors": 0,
+            "success_rate_pct": 100.0,
+            "error_rate_pct": 0.0,
+            "error_codes": {},
+            "wall_ms": {
+              "count": 1,
+              "min_ms": 117.22,
+              "p50_ms": 117.22,
+              "p95_ms": 117.22,
+              "p99_ms": 117.22,
+              "max_ms": 117.22,
+              "mean_ms": 117.22
+            },
+            "triweb_elapsed_ms": {
+              "count": 1,
+              "min_ms": 89.39,
+              "p50_ms": 89.39,
+              "p95_ms": 89.39,
+              "p99_ms": 89.39,
+              "max_ms": 89.39,
+              "mean_ms": 89.39
+            },
+            "backends_used_counts": {
+              "searxng": 1
+            },
+            "backends_failed_counts": {},
+            "failed_hops": 1,
+            "retry_hops": 1,
+            "recovered_rows": 1,
+            "query": "go context cancellation timeout example",
+            "category": "programming_docs"
+          },
+          "q009": {
+            "rows": 1,
+            "ok": 1,
+            "errors": 0,
+            "success_rate_pct": 100.0,
+            "error_rate_pct": 0.0,
+            "error_codes": {},
+            "wall_ms": {
+              "count": 1,
+              "min_ms": 92.51,
+              "p50_ms": 92.51,
+              "p95_ms": 92.51,
+              "p99_ms": 92.51,
+              "max_ms": 92.51,
+              "mean_ms": 92.51
+            },
+            "triweb_elapsed_ms": {
+              "count": 1,
+              "min_ms": 71.46,
+              "p50_ms": 71.46,
+              "p95_ms": 71.46,
+              "p99_ms": 71.46,
+              "max_ms": 71.46,
+              "mean_ms": 71.46
+            },
+            "backends_used_counts": {
+              "searxng": 1
+            },
+            "backends_failed_counts": {},
+            "failed_hops": 0,
+            "retry_hops": 0,
+            "recovered_rows": 0,
+            "query": "c11 atomic compare exchange reference",
+            "category": "programming_docs"
+          },
+          "q010": {
+            "rows": 1,
+            "ok": 1,
+            "errors": 0,
+            "success_rate_pct": 100.0,
+            "error_rate_pct": 0.0,
+            "error_codes": {},
+            "wall_ms": {
+              "count": 1,
+              "min_ms": 79.43,
+              "p50_ms": 79.43,
+              "p95_ms": 79.43,
+              "p99_ms": 79.43,
+              "max_ms": 79.43,
+              "mean_ms": 79.43
+            },
+            "triweb_elapsed_ms": {
+              "count": 1,
+              "min_ms": 56.57,
+              "p50_ms": 56.57,
+              "p95_ms": 56.57,
+              "p99_ms": 56.57,
+              "max_ms": 56.57,
+              "mean_ms": 56.57
+            },
+            "backends_used_counts": {
+              "searxng": 1
+            },
+            "backends_failed_counts": {},
+            "failed_hops": 0,
+            "retry_hops": 0,
+            "recovered_rows": 0,
+            "query": "git rebase interactive documentation",
+            "category": "programming_docs"
+          },
+          "q011": {
+            "rows": 1,
+            "ok": 1,
+            "errors": 0,
+            "success_rate_pct": 100.0,
+            "error_rate_pct": 0.0,
+            "error_codes": {},
+            "wall_ms": {
+              "count": 1,
+              "min_ms": 70.09,
+              "p50_ms": 70.09,
+              "p95_ms": 70.09,
+              "p99_ms": 70.09,
+              "max_ms": 70.09,
+              "mean_ms": 70.09
+            },
+            "triweb_elapsed_ms": {
+              "count": 1,
+              "min_ms": 50.26,
+              "p50_ms": 50.26,
+              "p95_ms": 50.26,
+              "p99_ms": 50.26,
+              "max_ms": 50.26,
+              "mean_ms": 50.26
+            },
+            "backends_used_counts": {
+              "searxng": 1
+            },
+            "backends_failed_counts": {},
+            "failed_hops": 0,
+            "retry_hops": 0,
+            "recovered_rows": 0,
+            "query": "linux kernel official website",
+            "category": "systems_networking"
+          },
+          "q012": {
+            "rows": 1,
+            "ok": 1,
+            "errors": 0,
+            "success_rate_pct": 100.0,
+            "error_rate_pct": 0.0,
+            "error_codes": {},
+            "wall_ms": {
+              "count": 1,
+              "min_ms": 84.92,
+              "p50_ms": 84.92,
+              "p95_ms": 84.92,
+              "p99_ms": 84.92,
+              "max_ms": 84.92,
+              "mean_ms": 84.92
+            },
+            "triweb_elapsed_ms": {
+              "count": 1,
+              "min_ms": 67.09,
+              "p50_ms": 67.09,
+              "p95_ms": 67.09,
+              "p99_ms": 67.09,
+              "max_ms": 67.09,
+              "mean_ms": 67.09
+            },
+            "backends_used_counts": {
+              "ddg_html": 1
+            },
+            "backends_failed_counts": {
+              "searxng": 1
+            },
+            "failed_hops": 2,
+            "retry_hops": 1,
+            "recovered_rows": 1,
+            "query": "systemd journalctl vacuum",
+            "category": "systems_networking"
+          }
+        },
+        "provider_failures": {
+          "failed_hops_by_backend_error": {
+            "ddg_html": {
+              "CAPTCHA": 2
+            },
+            "ddg_lite": {
+              "CAPTCHA": 2
+            },
+            "searxng": {
+              "BACKEND_UNAVAILABLE": 4,
+              "CAPTCHA": 2,
+              "RATE_LIMITED": 2
+            }
+          },
+          "failed_hops_by_backend": {
+            "ddg_html": 2,
+            "ddg_lite": 2,
+            "searxng": 8
+          },
+          "attempts_by_backend": {
+            "ddg_html": 8,
+            "ddg_lite": 2,
+            "searxng": 17
+          },
+          "failure_rate_pct_by_backend": {
+            "ddg_html": 25.0,
+            "ddg_lite": 100.0,
+            "searxng": 47.1
+          },
+          "total_failed_hops": 12,
+          "total_attempt_hops": 27,
+          "hop_failure_rate_pct": 44.4,
+          "rows_with_provider_failures": 5,
+          "retry_hops": 8
+        },
+        "recovery": {
+          "intra_query": {
+            "rows_with_failed_hops": 5,
+            "recovered_rows": 4,
+            "unrecovered_rows": 1,
+            "recovery_success_rate_pct": 80.0,
+            "recovery_types": {
+              "fallback": 2,
+              "retry": 2
+            }
+          },
+          "cross_query_provider": {
+            "ddg_html": {
+              "failure_episodes": 2,
+              "recovered_episodes": 2,
+              "unrecovered_episodes": 0,
+              "recovery_rate_pct": 100.0,
+              "median_time_to_recovery_ms": 394.6,
+              "max_time_to_recovery_ms": 684.92
+            },
+            "ddg_lite": {
+              "failure_episodes": 1,
+              "recovered_episodes": 0,
+              "unrecovered_episodes": 1,
+              "recovery_rate_pct": 0.0,
+              "median_time_to_recovery_ms": null,
+              "max_time_to_recovery_ms": null
+            },
+            "searxng": {
+              "failure_episodes": 4,
+              "recovered_episodes": 3,
+              "unrecovered_episodes": 1,
+              "recovery_rate_pct": 75.0,
+              "median_time_to_recovery_ms": 117.22,
+              "max_time_to_recovery_ms": 324.16
+            }
+          },
+          "note": "Cross-query elapsed time is wall-clock from the start of the first failing row to completion of the first later ok hop for that backend."
+        }
+      }
+    },
+    "geo": {
+      "mode": "offline-loopback-self-test",
+      "note": "Loopback infrastructure test only: local_direct (no proxy) and local_proxy (local forwarding proxy) are not geographic regions.",
+      "regions_configured": [
+        "local_direct",
+        "local_proxy"
+      ],
+      "queries_selected": 4,
+      "rows_written": 8,
+      "rows": [
+        {
+          "schema": "triweb.geo.row.v1",
+          "timestamp": "2026-12-23T00:39:24Z",
+          "day": "2026-12-23",
+          "ts_unix": 1797986364.225,
+          "run_id": "geo-20261223T003924Z",
+          "batch_index": 0,
+          "query_id": "q001",
+          "query": "python official documentation",
+          "category": "programming_docs",
+          "backends_requested": "auto",
+          "exit": 0,
+          "ok": true,
+          "status": "ok",
+          "error": null,
+          "results": 5,
+          "wall_ms": 99.89,
+          "elapsed_ms": 78.58,
+          "backends_used": [
+            "searxng"
+          ],
+          "backends_failed": [],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 9,
+              "elapsed_ms": 77.9
+            }
+          ],
+          "failed_hops": 0,
+          "retry_hops": 0,
+          "recovered": false,
+          "recovery_type": null,
+          "fallback_used": false,
+          "region": "local_direct",
+          "proxy_configured": false,
+          "proxy_scheme": null
+        },
+        {
+          "schema": "triweb.geo.row.v1",
+          "timestamp": "2026-12-23T00:39:24Z",
+          "day": "2026-12-23",
+          "ts_unix": 1797986364.338,
+          "run_id": "geo-20261223T003924Z",
+          "batch_index": 0,
+          "query_id": "q002",
+          "query": "rust ownership borrow checker",
+          "category": "programming_docs",
+          "backends_requested": "auto",
+          "exit": 0,
+          "ok": true,
+          "status": "ok",
+          "error": null,
+          "results": 5,
+          "wall_ms": 159.49,
+          "elapsed_ms": 127.09,
+          "backends_used": [
+            "searxng"
+          ],
+          "backends_failed": [],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 9,
+              "elapsed_ms": 126.2
+            }
+          ],
+          "failed_hops": 0,
+          "retry_hops": 0,
+          "recovered": false,
+          "recovery_type": null,
+          "fallback_used": false,
+          "region": "local_direct",
+          "proxy_configured": false,
+          "proxy_scheme": null
+        },
+        {
+          "schema": "triweb.geo.row.v1",
+          "timestamp": "2026-12-23T00:39:24Z",
+          "day": "2026-12-23",
+          "ts_unix": 1797986364.504,
+          "run_id": "geo-20261223T003924Z",
+          "batch_index": 0,
+          "query_id": "q003",
+          "query": "goose programming language aardappel",
+          "category": "programming_docs",
+          "backends_requested": "auto",
+          "exit": 0,
+          "ok": true,
+          "status": "ok",
+          "error": null,
+          "results": 5,
+          "wall_ms": 137.66,
+          "elapsed_ms": 106.6,
+          "backends_used": [
+            "searxng"
+          ],
+          "backends_failed": [],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 9,
+              "elapsed_ms": 105.7
+            }
+          ],
+          "failed_hops": 0,
+          "retry_hops": 0,
+          "recovered": false,
+          "recovery_type": null,
+          "fallback_used": false,
+          "region": "local_direct",
+          "proxy_configured": false,
+          "proxy_scheme": null
+        },
+        {
+          "schema": "triweb.geo.row.v1",
+          "timestamp": "2026-12-23T00:39:24Z",
+          "day": "2026-12-23",
+          "ts_unix": 1797986364.647,
+          "run_id": "geo-20261223T003924Z",
+          "batch_index": 0,
+          "query_id": "q004",
+          "query": "sqlite json1 functions",
+          "category": "programming_docs",
+          "backends_requested": "auto",
+          "exit": 0,
+          "ok": true,
+          "status": "ok",
+          "error": null,
+          "results": 5,
+          "wall_ms": 141.93,
+          "elapsed_ms": 108.33,
+          "backends_used": [
+            "searxng"
+          ],
+          "backends_failed": [],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 9,
+              "elapsed_ms": 107.6
+            }
+          ],
+          "failed_hops": 0,
+          "retry_hops": 0,
+          "recovered": false,
+          "recovery_type": null,
+          "fallback_used": false,
+          "region": "local_direct",
+          "proxy_configured": false,
+          "proxy_scheme": null
+        },
+        {
+          "schema": "triweb.geo.row.v1",
+          "timestamp": "2026-12-23T00:39:24Z",
+          "day": "2026-12-23",
+          "ts_unix": 1797986364.794,
+          "run_id": "geo-20261223T003924Z",
+          "batch_index": 0,
+          "query_id": "q001",
+          "query": "python official documentation",
+          "category": "programming_docs",
+          "backends_requested": "auto",
+          "exit": 0,
+          "ok": true,
+          "status": "ok",
+          "error": null,
+          "results": 5,
+          "wall_ms": 153.92,
+          "elapsed_ms": 125.29,
+          "backends_used": [
+            "searxng"
+          ],
+          "backends_failed": [],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 9,
+              "elapsed_ms": 124.6
+            }
+          ],
+          "failed_hops": 0,
+          "retry_hops": 0,
+          "recovered": false,
+          "recovery_type": null,
+          "fallback_used": false,
+          "region": "local_proxy",
+          "proxy_configured": true,
+          "proxy_scheme": "http"
+        },
+        {
+          "schema": "triweb.geo.row.v1",
+          "timestamp": "2026-12-23T00:39:24Z",
+          "day": "2026-12-23",
+          "ts_unix": 1797986364.952,
+          "run_id": "geo-20261223T003924Z",
+          "batch_index": 0,
+          "query_id": "q002",
+          "query": "rust ownership borrow checker",
+          "category": "programming_docs",
+          "backends_requested": "auto",
+          "exit": 0,
+          "ok": true,
+          "status": "ok",
+          "error": null,
+          "results": 5,
+          "wall_ms": 81.3,
+          "elapsed_ms": 62.25,
+          "backends_used": [
+            "searxng"
+          ],
+          "backends_failed": [],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 9,
+              "elapsed_ms": 61.7
+            }
+          ],
+          "failed_hops": 0,
+          "retry_hops": 0,
+          "recovered": false,
+          "recovery_type": null,
+          "fallback_used": false,
+          "region": "local_proxy",
+          "proxy_configured": true,
+          "proxy_scheme": "http"
+        },
+        {
+          "schema": "triweb.geo.row.v1",
+          "timestamp": "2026-12-23T00:39:25Z",
+          "day": "2026-12-23",
+          "ts_unix": 1797986365.037,
+          "run_id": "geo-20261223T003924Z",
+          "batch_index": 0,
+          "query_id": "q003",
+          "query": "goose programming language aardappel",
+          "category": "programming_docs",
+          "backends_requested": "auto",
+          "exit": 0,
+          "ok": true,
+          "status": "ok",
+          "error": null,
+          "results": 5,
+          "wall_ms": 87.7,
+          "elapsed_ms": 66.11,
+          "backends_used": [
+            "searxng"
+          ],
+          "backends_failed": [],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 9,
+              "elapsed_ms": 65.6
+            }
+          ],
+          "failed_hops": 0,
+          "retry_hops": 0,
+          "recovered": false,
+          "recovery_type": null,
+          "fallback_used": false,
+          "region": "local_proxy",
+          "proxy_configured": true,
+          "proxy_scheme": "http"
+        },
+        {
+          "schema": "triweb.geo.row.v1",
+          "timestamp": "2026-12-23T00:39:25Z",
+          "day": "2026-12-23",
+          "ts_unix": 1797986365.129,
+          "run_id": "geo-20261223T003924Z",
+          "batch_index": 0,
+          "query_id": "q004",
+          "query": "sqlite json1 functions",
+          "category": "programming_docs",
+          "backends_requested": "auto",
+          "exit": 0,
+          "ok": true,
+          "status": "ok",
+          "error": null,
+          "results": 5,
+          "wall_ms": 80.32,
+          "elapsed_ms": 59.39,
+          "backends_used": [
+            "searxng"
+          ],
+          "backends_failed": [],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 9,
+              "elapsed_ms": 58.5
+            }
+          ],
+          "failed_hops": 0,
+          "retry_hops": 0,
+          "recovered": false,
+          "recovery_type": null,
+          "fallback_used": false,
+          "region": "local_proxy",
+          "proxy_configured": true,
+          "proxy_scheme": "http"
+        }
+      ],
+      "summary": {
+        "schema": "triweb.geo.summary.v1",
+        "total_rows": 8,
+        "malformed_lines": 0,
+        "regions_measured": [
+          "local_direct",
+          "local_proxy"
+        ],
+        "measurement_scope": "Only regions listed in regions_measured were executed in this run; no claims are made about unmeasured regions.",
+        "self_test": true,
+        "latency_method": "linear-interpolation percentile; wall_ms includes subprocess spawn",
+        "regions": {
+          "local_direct": {
+            "rows": 4,
+            "ok": 4,
+            "errors": 0,
+            "success_rate_pct": 100.0,
+            "error_rate_pct": 0.0,
+            "error_codes": {},
+            "wall_ms": {
+              "count": 4,
+              "min_ms": 99.89,
+              "p50_ms": 139.8,
+              "p95_ms": 156.86,
+              "p99_ms": 158.96,
+              "max_ms": 159.49,
+              "mean_ms": 134.74
+            },
+            "triweb_elapsed_ms": {
+              "count": 4,
+              "min_ms": 78.58,
+              "p50_ms": 107.47,
+              "p95_ms": 124.28,
+              "p99_ms": 126.53,
+              "max_ms": 127.09,
+              "mean_ms": 105.15
+            },
+            "backends_used_counts": {
+              "searxng": 4
+            },
+            "backends_failed_counts": {},
+            "proxy_mode_counts": {
+              "direct": 4,
+              "proxy": 0
+            },
+            "failed_hops": 0,
+            "retry_hops": 0
+          },
+          "local_proxy": {
+            "rows": 4,
+            "ok": 4,
+            "errors": 0,
+            "success_rate_pct": 100.0,
+            "error_rate_pct": 0.0,
+            "error_codes": {},
+            "wall_ms": {
+              "count": 4,
+              "min_ms": 80.32,
+              "p50_ms": 84.5,
+              "p95_ms": 143.99,
+              "p99_ms": 151.93,
+              "max_ms": 153.92,
+              "mean_ms": 100.81
+            },
+            "triweb_elapsed_ms": {
+              "count": 4,
+              "min_ms": 59.39,
+              "p50_ms": 64.18,
+              "p95_ms": 116.41,
+              "p99_ms": 123.51,
+              "max_ms": 125.29,
+              "mean_ms": 78.26
+            },
+            "backends_used_counts": {
+              "searxng": 4
+            },
+            "backends_failed_counts": {},
+            "proxy_mode_counts": {
+              "direct": 0,
+              "proxy": 4
+            },
+            "failed_hops": 0,
+            "retry_hops": 0
+          }
+        },
+        "self_test_note": "Loopback self-test only: local_direct uses no proxy and local_proxy uses a local forwarding proxy. These labels are infrastructure tests, not geographic locations.",
+        "self_test_infrastructure": {
+          "local_proxy_forwarded_requests": 4,
+          "local_proxy_errors": 0
+        }
+      }
+    },
+    "reliability": {
+      "mode": "offline-fault-injection",
+      "measurement_note": "Deterministic local mock fault sequences against the real triweb binary; no public internet calls.",
+      "aggregate": {
+        "scenarios_total": 15,
+        "scenarios_expectations_met": 15,
+        "scenario_expectation_accuracy_pct": 100.0,
+        "recoverable_scenarios": 12,
+        "recovered_scenarios": 12,
+        "recovery_success_rate_pct": 100.0,
+        "failure_rate": {
+          "hop_failure_rate_pct": 48.8,
+          "failed_hops": 20,
+          "total_attempt_hops": 41,
+          "query_failure_rate_pct": 25.0,
+          "failed_queries": 4,
+          "total_queries": 16,
+          "note": "Fault-injection rates characterize these deliberately injected scenarios, not real-world provider failure rates."
+        },
+        "fallback_rate": {
+          "fallback_used_scenarios": 6,
+          "scenarios_with_injected_failure": 15,
+          "fallback_rate_pct": 40.0,
+          "successful_fallback_scenarios": 6,
+          "note": "Share of fault-injected scenarios whose successful final query came from a fallback backend."
+        },
+        "retry_recovery": {
+          "recovery_scenarios_with_retries": 5,
+          "recovered_with_retries": 5,
+          "retry_recovery_success_rate_pct": 100.0,
+          "retry_hops_total": 8
+        },
+        "time_to_recovery": {
+          "elapsed_ms": {
+            "count": 12,
+            "mean": 195.92,
+            "median": 123.58,
+            "min": 72.3,
+            "max": 728.11
+          },
+          "attempts_to_recovery": {
+            "count": 12,
+            "mean": 1.42,
+            "median": 1.0,
+            "min": 1,
+            "max": 2
+          },
+          "hops_to_recovery": {
+            "count": 12,
+            "mean": 2.75,
+            "median": 3.0,
+            "min": 2,
+            "max": 4
+          },
+          "definition": "elapsed_ms is wall-clock from start of first failing invocation to completion of first recovering invocation; hops_to_recovery counts 1-based hops up to the first result-producing ok hop; attempts_to_recovery is the recovering backend attempt number."
+        },
+        "provider_failures_by_backend_error": {
+          "ddg_html": {
+            "CAPTCHA": 3
+          },
+          "ddg_lite": {
+            "CAPTCHA": 1
+          },
+          "searxng": {
+            "BACKEND_UNAVAILABLE": 2,
+            "BLOCKED": 2,
+            "CAPTCHA": 3,
+            "RATE_LIMITED": 7,
+            "TIMEOUT": 2
+          }
+        }
+      },
+      "scenarios": [
+        {
+          "id": "retry_429_then_ok",
+          "description": "SearXNG HTTP 429 once, then 200 on retry attempt 2.",
+          "category": "retry_recovery",
+          "expected": {
+            "final_ok": true,
+            "recovery": true,
+            "fallback": false,
+            "attempts_to_recovery": 2,
+            "final_error": null
+          },
+          "expectations_met": true,
+          "failed_expectations": [],
+          "final_ok": true,
+          "final_error": null,
+          "recovered": true,
+          "fallback_used": false,
+          "recovering_backend": "searxng",
+          "attempts_to_recovery": 2,
+          "extra_attempts": 1,
+          "hops_to_recovery": 2,
+          "failed_hops_before_recovery": 1,
+          "time_to_recovery_ms": 114.09,
+          "total_hops": 2,
+          "failed_hops": 1,
+          "ok_hops": 1,
+          "retry_hops": 1,
+          "error_codes": {
+            "RATE_LIMITED": 1
+          },
+          "backends_used_final": [
+            "searxng"
+          ],
+          "backends_failed_final": [],
+          "rows": [
+            {
+              "exit": 0,
+              "wall_ms": 114.09,
+              "ok": true,
+              "error": null,
+              "results": 2,
+              "elapsed_ms": 81.93,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": [],
+              "hops": [
+                {
+                  "backend": "searxng",
+                  "attempt": 1,
+                  "stage": "json",
+                  "status": 429,
+                  "outcome": "error",
+                  "error": "RATE_LIMITED",
+                  "results": 0,
+                  "elapsed_ms": 74.6
+                },
+                {
+                  "backend": "searxng",
+                  "attempt": 2,
+                  "stage": "json",
+                  "status": 200,
+                  "outcome": "ok",
+                  "error": null,
+                  "results": 9,
+                  "elapsed_ms": 6.7
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "retry_500_then_ok",
+          "description": "SearXNG HTTP 500 once, then 200 on retry attempt 2.",
+          "category": "retry_recovery",
+          "expected": {
+            "final_ok": true,
+            "recovery": true,
+            "fallback": false,
+            "attempts_to_recovery": 2
+          },
+          "expectations_met": true,
+          "failed_expectations": [],
+          "final_ok": true,
+          "final_error": null,
+          "recovered": true,
+          "fallback_used": false,
+          "recovering_backend": "searxng",
+          "attempts_to_recovery": 2,
+          "extra_attempts": 1,
+          "hops_to_recovery": 2,
+          "failed_hops_before_recovery": 1,
+          "time_to_recovery_ms": 89.71,
+          "total_hops": 2,
+          "failed_hops": 1,
+          "ok_hops": 1,
+          "retry_hops": 1,
+          "error_codes": {
+            "BACKEND_UNAVAILABLE": 1
+          },
+          "backends_used_final": [
+            "searxng"
+          ],
+          "backends_failed_final": [],
+          "rows": [
+            {
+              "exit": 0,
+              "wall_ms": 89.71,
+              "ok": true,
+              "error": null,
+              "results": 2,
+              "elapsed_ms": 68.49,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": [],
+              "hops": [
+                {
+                  "backend": "searxng",
+                  "attempt": 1,
+                  "stage": "json",
+                  "status": 500,
+                  "outcome": "error",
+                  "error": "BACKEND_UNAVAILABLE",
+                  "results": 0,
+                  "elapsed_ms": 59.7
+                },
+                {
+                  "backend": "searxng",
+                  "attempt": 2,
+                  "stage": "json",
+                  "status": 200,
+                  "outcome": "ok",
+                  "error": null,
+                  "results": 9,
+                  "elapsed_ms": 8.3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "retry_403_blocked_then_ok",
+          "description": "SearXNG HTTP 403 blocked once, then 200 on retry attempt 2.",
+          "category": "retry_recovery",
+          "expected": {
+            "final_ok": true,
+            "recovery": true,
+            "fallback": false,
+            "attempts_to_recovery": 2
+          },
+          "expectations_met": true,
+          "failed_expectations": [],
+          "final_ok": true,
+          "final_error": null,
+          "recovered": true,
+          "fallback_used": false,
+          "recovering_backend": "searxng",
+          "attempts_to_recovery": 2,
+          "extra_attempts": 1,
+          "hops_to_recovery": 2,
+          "failed_hops_before_recovery": 1,
+          "time_to_recovery_ms": 109.77,
+          "total_hops": 2,
+          "failed_hops": 1,
+          "ok_hops": 1,
+          "retry_hops": 1,
+          "error_codes": {
+            "BLOCKED": 1
+          },
+          "backends_used_final": [
+            "searxng"
+          ],
+          "backends_failed_final": [],
+          "rows": [
+            {
+              "exit": 0,
+              "wall_ms": 109.77,
+              "ok": true,
+              "error": null,
+              "results": 2,
+              "elapsed_ms": 86.9,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": [],
+              "hops": [
+                {
+                  "backend": "searxng",
+                  "attempt": 1,
+                  "stage": "json",
+                  "status": 403,
+                  "outcome": "error",
+                  "error": "BLOCKED",
+                  "results": 0,
+                  "elapsed_ms": 61.1
+                },
+                {
+                  "backend": "searxng",
+                  "attempt": 2,
+                  "stage": "json",
+                  "status": 200,
+                  "outcome": "ok",
+                  "error": null,
+                  "results": 9,
+                  "elapsed_ms": 25.3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "retry_captcha_202_then_ok",
+          "description": "SearXNG HTTP 202 human-verification page once, then 200 on retry attempt 2.",
+          "category": "retry_recovery",
+          "expected": {
+            "final_ok": true,
+            "recovery": true,
+            "fallback": false,
+            "attempts_to_recovery": 2
+          },
+          "expectations_met": true,
+          "failed_expectations": [],
+          "final_ok": true,
+          "final_error": null,
+          "recovered": true,
+          "fallback_used": false,
+          "recovering_backend": "searxng",
+          "attempts_to_recovery": 2,
+          "extra_attempts": 1,
+          "hops_to_recovery": 2,
+          "failed_hops_before_recovery": 1,
+          "time_to_recovery_ms": 72.3,
+          "total_hops": 2,
+          "failed_hops": 1,
+          "ok_hops": 1,
+          "retry_hops": 1,
+          "error_codes": {
+            "CAPTCHA": 1
+          },
+          "backends_used_final": [
+            "searxng"
+          ],
+          "backends_failed_final": [],
+          "rows": [
+            {
+              "exit": 0,
+              "wall_ms": 72.3,
+              "ok": true,
+              "error": null,
+              "results": 2,
+              "elapsed_ms": 54.13,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": [],
+              "hops": [
+                {
+                  "backend": "searxng",
+                  "attempt": 1,
+                  "stage": "json",
+                  "status": 202,
+                  "outcome": "error",
+                  "error": "CAPTCHA",
+                  "results": 0,
+                  "elapsed_ms": 49.0
+                },
+                {
+                  "backend": "searxng",
+                  "attempt": 2,
+                  "stage": "json",
+                  "status": 200,
+                  "outcome": "ok",
+                  "error": null,
+                  "results": 9,
+                  "elapsed_ms": 4.7
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "retry_ddg_html_captcha_then_ok",
+          "description": "DDG HTML returns 202 CAPTCHA once, then succeeds on retry attempt 2.",
+          "category": "retry_recovery",
+          "expected": {
+            "final_ok": true,
+            "recovery": true,
+            "fallback": false,
+            "attempts_to_recovery": 2
+          },
+          "expectations_met": true,
+          "failed_expectations": [],
+          "final_ok": true,
+          "final_error": null,
+          "recovered": true,
+          "fallback_used": false,
+          "recovering_backend": "ddg_html",
+          "attempts_to_recovery": 2,
+          "extra_attempts": 1,
+          "hops_to_recovery": 4,
+          "failed_hops_before_recovery": 1,
+          "time_to_recovery_ms": 292.76,
+          "total_hops": 4,
+          "failed_hops": 1,
+          "ok_hops": 3,
+          "retry_hops": 2,
+          "error_codes": {
+            "CAPTCHA": 1
+          },
+          "backends_used_final": [
+            "ddg_html"
+          ],
+          "backends_failed_final": [],
+          "rows": [
+            {
+              "exit": 0,
+              "wall_ms": 292.76,
+              "ok": true,
+              "error": null,
+              "results": 2,
+              "elapsed_ms": 262.19,
+              "backends_used": [
+                "ddg_html"
+              ],
+              "backends_failed": [],
+              "hops": [
+                {
+                  "backend": "ddg_html",
+                  "attempt": 1,
+                  "stage": "vqd",
+                  "status": 200,
+                  "outcome": "ok",
+                  "error": null,
+                  "results": 0,
+                  "elapsed_ms": 234.9
+                },
+                {
+                  "backend": "ddg_html",
+                  "attempt": 1,
+                  "stage": "html",
+                  "status": 202,
+                  "outcome": "error",
+                  "error": "CAPTCHA",
+                  "results": 0,
+                  "elapsed_ms": 10.4
+                },
+                {
+                  "backend": "ddg_html",
+                  "attempt": 2,
+                  "stage": "vqd",
+                  "status": 200,
+                  "outcome": "ok",
+                  "error": null,
+                  "results": 0,
+                  "elapsed_ms": 6.6
+                },
+                {
+                  "backend": "ddg_html",
+                  "attempt": 2,
+                  "stage": "html",
+                  "status": 200,
+                  "outcome": "ok",
+                  "error": null,
+                  "results": 8,
+                  "elapsed_ms": 9.4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fallback_searxng_429_to_ddg_html",
+          "description": "SearXNG stays 429; auto cascade falls back to DDG HTML and succeeds.",
+          "category": "fallback_recovery",
+          "expected": {
+            "final_ok": true,
+            "recovery": true,
+            "fallback": true,
+            "attempts_to_recovery": 1
+          },
+          "expectations_met": true,
+          "failed_expectations": [],
+          "final_ok": true,
+          "final_error": null,
+          "recovered": true,
+          "fallback_used": true,
+          "recovering_backend": "ddg_html",
+          "attempts_to_recovery": 1,
+          "extra_attempts": 0,
+          "hops_to_recovery": 3,
+          "failed_hops_before_recovery": 1,
+          "time_to_recovery_ms": 99.78,
+          "total_hops": 3,
+          "failed_hops": 1,
+          "ok_hops": 2,
+          "retry_hops": 0,
+          "error_codes": {
+            "RATE_LIMITED": 1
+          },
+          "backends_used_final": [
+            "ddg_html"
+          ],
+          "backends_failed_final": [
+            "searxng"
+          ],
+          "rows": [
+            {
+              "exit": 0,
+              "wall_ms": 99.78,
+              "ok": true,
+              "error": null,
+              "results": 2,
+              "elapsed_ms": 77.26,
+              "backends_used": [
+                "ddg_html"
+              ],
+              "backends_failed": [
+                "searxng"
+              ],
+              "hops": [
+                {
+                  "backend": "searxng",
+                  "attempt": 1,
+                  "stage": "json",
+                  "status": 429,
+                  "outcome": "error",
+                  "error": "RATE_LIMITED",
+                  "results": 0,
+                  "elapsed_ms": 62.7
+                },
+                {
+                  "backend": "ddg_html",
+                  "attempt": 1,
+                  "stage": "vqd",
+                  "status": 200,
+                  "outcome": "ok",
+                  "error": null,
+                  "results": 0,
+                  "elapsed_ms": 5.4
+                },
+                {
+                  "backend": "ddg_html",
+                  "attempt": 1,
+                  "stage": "html",
+                  "status": 200,
+                  "outcome": "ok",
+                  "error": null,
+                  "results": 8,
+                  "elapsed_ms": 8.4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fallback_searxng_500_to_ddg_html",
+          "description": "SearXNG stays 500; auto cascade falls back to DDG HTML and succeeds.",
+          "category": "fallback_recovery",
+          "expected": {
+            "final_ok": true,
+            "recovery": true,
+            "fallback": true,
+            "attempts_to_recovery": 1
+          },
+          "expectations_met": true,
+          "failed_expectations": [],
+          "final_ok": true,
+          "final_error": null,
+          "recovered": true,
+          "fallback_used": true,
+          "recovering_backend": "ddg_html",
+          "attempts_to_recovery": 1,
+          "extra_attempts": 0,
+          "hops_to_recovery": 3,
+          "failed_hops_before_recovery": 1,
+          "time_to_recovery_ms": 110.96,
+          "total_hops": 3,
+          "failed_hops": 1,
+          "ok_hops": 2,
+          "retry_hops": 0,
+          "error_codes": {
+            "BACKEND_UNAVAILABLE": 1
+          },
+          "backends_used_final": [
+            "ddg_html"
+          ],
+          "backends_failed_final": [
+            "searxng"
+          ],
+          "rows": [
+            {
+              "exit": 0,
+              "wall_ms": 110.96,
+              "ok": true,
+              "error": null,
+              "results": 2,
+              "elapsed_ms": 81.19,
+              "backends_used": [
+                "ddg_html"
+              ],
+              "backends_failed": [
+                "searxng"
+              ],
+              "hops": [
+                {
+                  "backend": "searxng",
+                  "attempt": 1,
+                  "stage": "json",
+                  "status": 500,
+                  "outcome": "error",
+                  "error": "BACKEND_UNAVAILABLE",
+                  "results": 0,
+                  "elapsed_ms": 63.1
+                },
+                {
+                  "backend": "ddg_html",
+                  "attempt": 1,
+                  "stage": "vqd",
+                  "status": 200,
+                  "outcome": "ok",
+                  "error": null,
+                  "results": 0,
+                  "elapsed_ms": 11.3
+                },
+                {
+                  "backend": "ddg_html",
+                  "attempt": 1,
+                  "stage": "html",
+                  "status": 200,
+                  "outcome": "ok",
+                  "error": null,
+                  "results": 8,
+                  "elapsed_ms": 6.0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fallback_searxng_403_to_ddg_html",
+          "description": "SearXNG stays 403 blocked; auto cascade falls back to DDG HTML and succeeds.",
+          "category": "fallback_recovery",
+          "expected": {
+            "final_ok": true,
+            "recovery": true,
+            "fallback": true,
+            "attempts_to_recovery": 1
+          },
+          "expectations_met": true,
+          "failed_expectations": [],
+          "final_ok": true,
+          "final_error": null,
+          "recovered": true,
+          "fallback_used": true,
+          "recovering_backend": "ddg_html",
+          "attempts_to_recovery": 1,
+          "extra_attempts": 0,
+          "hops_to_recovery": 3,
+          "failed_hops_before_recovery": 1,
+          "time_to_recovery_ms": 133.06,
+          "total_hops": 3,
+          "failed_hops": 1,
+          "ok_hops": 2,
+          "retry_hops": 0,
+          "error_codes": {
+            "BLOCKED": 1
+          },
+          "backends_used_final": [
+            "ddg_html"
+          ],
+          "backends_failed_final": [
+            "searxng"
+          ],
+          "rows": [
+            {
+              "exit": 0,
+              "wall_ms": 133.06,
+              "ok": true,
+              "error": null,
+              "results": 2,
+              "elapsed_ms": 102.06,
+              "backends_used": [
+                "ddg_html"
+              ],
+              "backends_failed": [
+                "searxng"
+              ],
+              "hops": [
+                {
+                  "backend": "searxng",
+                  "attempt": 1,
+                  "stage": "json",
+                  "status": 403,
+                  "outcome": "error",
+                  "error": "BLOCKED",
+                  "results": 0,
+                  "elapsed_ms": 86.5
+                },
+                {
+                  "backend": "ddg_html",
+                  "attempt": 1,
+                  "stage": "vqd",
+                  "status": 200,
+                  "outcome": "ok",
+                  "error": null,
+                  "results": 0,
+                  "elapsed_ms": 6.4
+                },
+                {
+                  "backend": "ddg_html",
+                  "attempt": 1,
+                  "stage": "html",
+                  "status": 200,
+                  "outcome": "ok",
+                  "error": null,
+                  "results": 8,
+                  "elapsed_ms": 8.4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fallback_searxng_captcha_to_ddg_html",
+          "description": "SearXNG stays CAPTCHA 202; auto cascade falls back to DDG HTML and succeeds.",
+          "category": "fallback_recovery",
+          "expected": {
+            "final_ok": true,
+            "recovery": true,
+            "fallback": true,
+            "attempts_to_recovery": 1
+          },
+          "expectations_met": true,
+          "failed_expectations": [],
+          "final_ok": true,
+          "final_error": null,
+          "recovered": true,
+          "fallback_used": true,
+          "recovering_backend": "ddg_html",
+          "attempts_to_recovery": 1,
+          "extra_attempts": 0,
+          "hops_to_recovery": 3,
+          "failed_hops_before_recovery": 1,
+          "time_to_recovery_ms": 240.83,
+          "total_hops": 3,
+          "failed_hops": 1,
+          "ok_hops": 2,
+          "retry_hops": 0,
+          "error_codes": {
+            "CAPTCHA": 1
+          },
+          "backends_used_final": [
+            "ddg_html"
+          ],
+          "backends_failed_final": [
+            "searxng"
+          ],
+          "rows": [
+            {
+              "exit": 0,
+              "wall_ms": 240.83,
+              "ok": true,
+              "error": null,
+              "results": 2,
+              "elapsed_ms": 170.3,
+              "backends_used": [
+                "ddg_html"
+              ],
+              "backends_failed": [
+                "searxng"
+              ],
+              "hops": [
+                {
+                  "backend": "searxng",
+                  "attempt": 1,
+                  "stage": "json",
+                  "status": 202,
+                  "outcome": "error",
+                  "error": "CAPTCHA",
+                  "results": 0,
+                  "elapsed_ms": 118.9
+                },
+                {
+                  "backend": "ddg_html",
+                  "attempt": 1,
+                  "stage": "vqd",
+                  "status": 200,
+                  "outcome": "ok",
+                  "error": null,
+                  "results": 0,
+                  "elapsed_ms": 25.5
+                },
+                {
+                  "backend": "ddg_html",
+                  "attempt": 1,
+                  "stage": "html",
+                  "status": 200,
+                  "outcome": "ok",
+                  "error": null,
+                  "results": 8,
+                  "elapsed_ms": 25.1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fallback_searxng_http408_timeout_to_ddg_html",
+          "description": "SearXNG HTTP 408 maps to TIMEOUT quickly; auto cascade falls back to DDG HTML.",
+          "category": "fallback_recovery",
+          "expected": {
+            "final_ok": true,
+            "recovery": true,
+            "fallback": true,
+            "attempts_to_recovery": 1
+          },
+          "expectations_met": true,
+          "failed_expectations": [],
+          "final_ok": true,
+          "final_error": null,
+          "recovered": true,
+          "fallback_used": true,
+          "recovering_backend": "ddg_html",
+          "attempts_to_recovery": 1,
+          "extra_attempts": 0,
+          "hops_to_recovery": 3,
+          "failed_hops_before_recovery": 1,
+          "time_to_recovery_ms": 213.96,
+          "total_hops": 3,
+          "failed_hops": 1,
+          "ok_hops": 2,
+          "retry_hops": 0,
+          "error_codes": {
+            "TIMEOUT": 1
+          },
+          "backends_used_final": [
+            "ddg_html"
+          ],
+          "backends_failed_final": [
+            "searxng"
+          ],
+          "rows": [
+            {
+              "exit": 0,
+              "wall_ms": 213.96,
+              "ok": true,
+              "error": null,
+              "results": 2,
+              "elapsed_ms": 172.19,
+              "backends_used": [
+                "ddg_html"
+              ],
+              "backends_failed": [
+                "searxng"
+              ],
+              "hops": [
+                {
+                  "backend": "searxng",
+                  "attempt": 1,
+                  "stage": "json",
+                  "status": 408,
+                  "outcome": "error",
+                  "error": "TIMEOUT",
+                  "results": 0,
+                  "elapsed_ms": 130.3
+                },
+                {
+                  "backend": "ddg_html",
+                  "attempt": 1,
+                  "stage": "vqd",
+                  "status": 200,
+                  "outcome": "ok",
+                  "error": null,
+                  "results": 0,
+                  "elapsed_ms": 18.1
+                },
+                {
+                  "backend": "ddg_html",
+                  "attempt": 1,
+                  "stage": "html",
+                  "status": 200,
+                  "outcome": "ok",
+                  "error": null,
+                  "results": 8,
+                  "elapsed_ms": 23.0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "timeout_cross_query_recovery",
+          "description": "Real transport timeout via slow SearXNG on query 1; identical query 2 succeeds.",
+          "category": "cross_query_recovery",
+          "expected": {
+            "final_ok": true,
+            "recovery": true,
+            "fallback": false,
+            "first_error": "TIMEOUT",
+            "attempts_to_recovery": 1
+          },
+          "expectations_met": true,
+          "failed_expectations": [],
+          "final_ok": true,
+          "final_error": null,
+          "recovered": true,
+          "fallback_used": false,
+          "recovering_backend": "searxng",
+          "attempts_to_recovery": 1,
+          "extra_attempts": 0,
+          "hops_to_recovery": 2,
+          "failed_hops_before_recovery": 1,
+          "time_to_recovery_ms": 728.11,
+          "total_hops": 2,
+          "failed_hops": 1,
+          "ok_hops": 1,
+          "retry_hops": 0,
+          "error_codes": {
+            "TIMEOUT": 1
+          },
+          "backends_used_final": [
+            "searxng"
+          ],
+          "backends_failed_final": [],
+          "rows": [
+            {
+              "exit": 2,
+              "wall_ms": 593.86,
+              "ok": false,
+              "error": "TIMEOUT",
+              "results": 0,
+              "elapsed_ms": 531.3,
+              "backends_used": [],
+              "backends_failed": [
+                "searxng"
+              ],
+              "hops": [
+                {
+                  "backend": "searxng",
+                  "attempt": 1,
+                  "stage": "json",
+                  "status": 0,
+                  "outcome": "error",
+                  "error": "TIMEOUT",
+                  "results": 0,
+                  "elapsed_ms": 531.1
+                }
+              ]
+            },
+            {
+              "exit": 0,
+              "wall_ms": 133.97,
+              "ok": true,
+              "error": null,
+              "results": 2,
+              "elapsed_ms": 101.61,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": [],
+              "hops": [
+                {
+                  "backend": "searxng",
+                  "attempt": 1,
+                  "stage": "json",
+                  "status": 200,
+                  "outcome": "ok",
+                  "error": null,
+                  "results": 9,
+                  "elapsed_ms": 101.2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fallback_two_failures_to_ddg_lite",
+          "description": "SearXNG 429 and DDG HTML 202, then DDG Lite succeeds (multi-step fallback).",
+          "category": "fallback_recovery",
+          "expected": {
+            "final_ok": true,
+            "recovery": true,
+            "fallback": true,
+            "attempts_to_recovery": 1
+          },
+          "expectations_met": true,
+          "failed_expectations": [],
+          "final_ok": true,
+          "final_error": null,
+          "recovered": true,
+          "fallback_used": true,
+          "recovering_backend": "ddg_lite",
+          "attempts_to_recovery": 1,
+          "extra_attempts": 0,
+          "hops_to_recovery": 4,
+          "failed_hops_before_recovery": 2,
+          "time_to_recovery_ms": 145.72,
+          "total_hops": 4,
+          "failed_hops": 2,
+          "ok_hops": 2,
+          "retry_hops": 0,
+          "error_codes": {
+            "CAPTCHA": 1,
+            "RATE_LIMITED": 1
+          },
+          "backends_used_final": [
+            "ddg_lite"
+          ],
+          "backends_failed_final": [
+            "searxng",
+            "ddg_html"
+          ],
+          "rows": [
+            {
+              "exit": 0,
+              "wall_ms": 145.72,
+              "ok": true,
+              "error": null,
+              "results": 2,
+              "elapsed_ms": 113.9,
+              "backends_used": [
+                "ddg_lite"
+              ],
+              "backends_failed": [
+                "searxng",
+                "ddg_html"
+              ],
+              "hops": [
+                {
+                  "backend": "searxng",
+                  "attempt": 1,
+                  "stage": "json",
+                  "status": 429,
+                  "outcome": "error",
+                  "error": "RATE_LIMITED",
+                  "results": 0,
+                  "elapsed_ms": 84.9
+                },
+                {
+                  "backend": "ddg_html",
+                  "attempt": 1,
+                  "stage": "vqd",
+                  "status": 200,
+                  "outcome": "ok",
+                  "error": null,
+                  "results": 0,
+                  "elapsed_ms": 11.2
+                },
+                {
+                  "backend": "ddg_html",
+                  "attempt": 1,
+                  "stage": "html",
+                  "status": 202,
+                  "outcome": "error",
+                  "error": "CAPTCHA",
+                  "results": 0,
+                  "elapsed_ms": 8.1
+                },
+                {
+                  "backend": "ddg_lite",
+                  "attempt": 1,
+                  "stage": "lite",
+                  "status": 200,
+                  "outcome": "ok",
+                  "error": null,
+                  "results": 8,
+                  "elapsed_ms": 8.8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "permanent_429_no_retry",
+          "description": "SearXNG stays 429 with retries=0; no recovery expected.",
+          "category": "permanent_failure",
+          "expected": {
+            "final_ok": false,
+            "recovery": false,
+            "fallback": false,
+            "final_error": "RATE_LIMITED",
+            "failed_hops": 1
+          },
+          "expectations_met": true,
+          "failed_expectations": [],
+          "final_ok": false,
+          "final_error": "RATE_LIMITED",
+          "recovered": false,
+          "fallback_used": false,
+          "recovering_backend": null,
+          "attempts_to_recovery": null,
+          "extra_attempts": null,
+          "hops_to_recovery": null,
+          "failed_hops_before_recovery": null,
+          "time_to_recovery_ms": null,
+          "total_hops": 1,
+          "failed_hops": 1,
+          "ok_hops": 0,
+          "retry_hops": 0,
+          "error_codes": {
+            "RATE_LIMITED": 1
+          },
+          "backends_used_final": [],
+          "backends_failed_final": [
+            "searxng"
+          ],
+          "rows": [
+            {
+              "exit": 2,
+              "wall_ms": 85.78,
+              "ok": false,
+              "error": "RATE_LIMITED",
+              "results": 0,
+              "elapsed_ms": 62.66,
+              "backends_used": [],
+              "backends_failed": [
+                "searxng"
+              ],
+              "hops": [
+                {
+                  "backend": "searxng",
+                  "attempt": 1,
+                  "stage": "json",
+                  "status": 429,
+                  "outcome": "error",
+                  "error": "RATE_LIMITED",
+                  "results": 0,
+                  "elapsed_ms": 62.5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "permanent_429_exhaust_retries",
+          "description": "SearXNG stays 429 with retries=2; all 3 attempts fail, no recovery.",
+          "category": "permanent_failure",
+          "expected": {
+            "final_ok": false,
+            "recovery": false,
+            "fallback": false,
+            "final_error": "RATE_LIMITED",
+            "failed_hops": 3
+          },
+          "expectations_met": true,
+          "failed_expectations": [],
+          "final_ok": false,
+          "final_error": "RATE_LIMITED",
+          "recovered": false,
+          "fallback_used": false,
+          "recovering_backend": null,
+          "attempts_to_recovery": null,
+          "extra_attempts": null,
+          "hops_to_recovery": null,
+          "failed_hops_before_recovery": null,
+          "time_to_recovery_ms": null,
+          "total_hops": 3,
+          "failed_hops": 3,
+          "ok_hops": 0,
+          "retry_hops": 2,
+          "error_codes": {
+            "RATE_LIMITED": 3
+          },
+          "backends_used_final": [],
+          "backends_failed_final": [
+            "searxng"
+          ],
+          "rows": [
+            {
+              "exit": 2,
+              "wall_ms": 175.28,
+              "ok": false,
+              "error": "RATE_LIMITED",
+              "results": 0,
+              "elapsed_ms": 137.26,
+              "backends_used": [],
+              "backends_failed": [
+                "searxng"
+              ],
+              "hops": [
+                {
+                  "backend": "searxng",
+                  "attempt": 1,
+                  "stage": "json",
+                  "status": 429,
+                  "outcome": "error",
+                  "error": "RATE_LIMITED",
+                  "results": 0,
+                  "elapsed_ms": 81.3
+                },
+                {
+                  "backend": "searxng",
+                  "attempt": 2,
+                  "stage": "json",
+                  "status": 429,
+                  "outcome": "error",
+                  "error": "RATE_LIMITED",
+                  "results": 0,
+                  "elapsed_ms": 20.6
+                },
+                {
+                  "backend": "searxng",
+                  "attempt": 3,
+                  "stage": "json",
+                  "status": 429,
+                  "outcome": "error",
+                  "error": "RATE_LIMITED",
+                  "results": 0,
+                  "elapsed_ms": 35.1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "permanent_all_captcha",
+          "description": "All three backends stay CAPTCHA 202; typed CAPTCHA error, no recovery.",
+          "category": "permanent_failure",
+          "expected": {
+            "final_ok": false,
+            "recovery": false,
+            "fallback": false,
+            "final_error": "CAPTCHA"
+          },
+          "expectations_met": true,
+          "failed_expectations": [],
+          "final_ok": false,
+          "final_error": "CAPTCHA",
+          "recovered": false,
+          "fallback_used": false,
+          "recovering_backend": null,
+          "attempts_to_recovery": null,
+          "extra_attempts": null,
+          "hops_to_recovery": null,
+          "failed_hops_before_recovery": null,
+          "time_to_recovery_ms": null,
+          "total_hops": 4,
+          "failed_hops": 3,
+          "ok_hops": 1,
+          "retry_hops": 0,
+          "error_codes": {
+            "CAPTCHA": 3
+          },
+          "backends_used_final": [],
+          "backends_failed_final": [
+            "searxng",
+            "ddg_html",
+            "ddg_lite"
+          ],
+          "rows": [
+            {
+              "exit": 2,
+              "wall_ms": 169.33,
+              "ok": false,
+              "error": "CAPTCHA",
+              "results": 0,
+              "elapsed_ms": 149.49,
+              "backends_used": [],
+              "backends_failed": [
+                "searxng",
+                "ddg_html",
+                "ddg_lite"
+              ],
+              "hops": [
+                {
+                  "backend": "searxng",
+                  "attempt": 1,
+                  "stage": "json",
+                  "status": 202,
+                  "outcome": "error",
+                  "error": "CAPTCHA",
+                  "results": 0,
+                  "elapsed_ms": 108.6
+                },
+                {
+                  "backend": "ddg_html",
+                  "attempt": 1,
+                  "stage": "vqd",
+                  "status": 200,
+                  "outcome": "ok",
+                  "error": null,
+                  "results": 0,
+                  "elapsed_ms": 13.9
+                },
+                {
+                  "backend": "ddg_html",
+                  "attempt": 1,
+                  "stage": "html",
+                  "status": 202,
+                  "outcome": "error",
+                  "error": "CAPTCHA",
+                  "results": 0,
+                  "elapsed_ms": 14.3
+                },
+                {
+                  "backend": "ddg_lite",
+                  "attempt": 1,
+                  "stage": "lite",
+                  "status": 202,
+                  "outcome": "error",
+                  "error": "CAPTCHA",
+                  "results": 0,
+                  "elapsed_ms": 12.4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "independence": {
+      "mode": "offline-mock",
+      "measurement_note": "Mock fixtures exercise real triweb parsing/clustering/family mapping without public internet calls.",
+      "summary": {
+        "schema": "triweb.independence.summary.v1",
+        "dataset": "bench/independence_labels.json",
+        "cases_total": 19,
+        "cases_passed": 19,
+        "case_accuracy_pct": 100.0,
+        "family_count_accuracy_pct": 100.0,
+        "corroborated_accuracy_pct": 100.0,
+        "family_labels_exact_accuracy_pct": 100.0,
+        "backend_count_accuracy_pct": 100.0,
+        "confusion": {
+          "family_count": {
+            "2": {
+              "2": 4
+            },
+            "1": {
+              "1": 12
+            },
+            "3": {
+              "3": 2
+            },
+            "7": {
+              "7": 1
+            }
+          },
+          "corroborated": {
+            "expected_true": {
+              "actual_true": 7
+            },
+            "expected_false": {
+              "actual_false": 12
+            }
+          },
+          "extra_actual_family_labels": {},
+          "missing_expected_family_labels": {}
+        },
+        "failed_cases": [],
+        "failed_known_mapping_gap_cases": [],
+        "failed_other_cases": [],
+        "honesty_note": "Accuracy is computed against the external ground-truth labels for the triweb binary at run time; failed cases are reported, not excluded or faked. Extend bench/independence_labels.json to add cases as the family mapping improves."
+      },
+      "cases": [
+        {
+          "id": "single_searxng_google_bing",
+          "description": "One SearXNG result with two independent engines on the same canonical URL.",
+          "tags": [
+            "single-backend",
+            "multi-engine",
+            "independent"
+          ],
+          "backends_requested": "searxng",
+          "query": "independence single searxng google bing",
+          "expected_canonical_url": "https://example.org/target",
+          "expected_family_count": 2,
+          "expected_corroborated": true,
+          "expected_family_labels": [
+            "bing",
+            "google"
+          ],
+          "expected_backend_count": 1,
+          "actual_family_count": 2,
+          "actual_corroborated": true,
+          "actual_family_labels": [
+            "bing",
+            "google"
+          ],
+          "actual_backend_count": 1,
+          "actual_backends": [
+            "searxng"
+          ],
+          "actual_evidence": [
+            {
+              "backend": "searxng",
+              "engine": "google",
+              "family": "google"
+            },
+            {
+              "backend": "searxng",
+              "engine": "bing",
+              "family": "bing"
+            }
+          ],
+          "returned_results": 1,
+          "wall_ms": 102.54,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "id": "single_searxng_google_startpage_alias",
+          "description": "Startpage is a Google-backed alias and must not add a second family.",
+          "tags": [
+            "single-backend",
+            "multi-engine",
+            "alias",
+            "syndication"
+          ],
+          "backends_requested": "searxng",
+          "query": "independence single searxng google startpage alias",
+          "expected_canonical_url": "https://example.org/target",
+          "expected_family_count": 1,
+          "expected_corroborated": false,
+          "expected_family_labels": [
+            "google"
+          ],
+          "expected_backend_count": 1,
+          "actual_family_count": 1,
+          "actual_corroborated": false,
+          "actual_family_labels": [
+            "google"
+          ],
+          "actual_backend_count": 1,
+          "actual_backends": [
+            "searxng"
+          ],
+          "actual_evidence": [
+            {
+              "backend": "searxng",
+              "engine": "google",
+              "family": "google"
+            }
+          ],
+          "returned_results": 1,
+          "wall_ms": 109.91,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "id": "single_searxng_google_cse_startpage_alias",
+          "description": "Google CSE and Startpage both belong to the Google family.",
+          "tags": [
+            "single-backend",
+            "multi-engine",
+            "alias",
+            "syndication"
+          ],
+          "backends_requested": "searxng",
+          "query": "independence single searxng google cse startpage alias",
+          "expected_canonical_url": "https://example.org/target",
+          "expected_family_count": 1,
+          "expected_corroborated": false,
+          "expected_family_labels": [
+            "google"
+          ],
+          "expected_backend_count": 1,
+          "actual_family_count": 1,
+          "actual_corroborated": false,
+          "actual_family_labels": [
+            "google"
+          ],
+          "actual_backend_count": 1,
+          "actual_backends": [
+            "searxng"
+          ],
+          "actual_evidence": [
+            {
+              "backend": "searxng",
+              "engine": "google cse",
+              "family": "google"
+            }
+          ],
+          "returned_results": 1,
+          "wall_ms": 151.65,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "id": "single_searxng_bing_yahoo_alias",
+          "description": "Yahoo results are Bing-powered and belong to the Bing family.",
+          "tags": [
+            "single-backend",
+            "multi-engine",
+            "alias",
+            "syndication"
+          ],
+          "backends_requested": "searxng",
+          "query": "independence single searxng bing yahoo alias",
+          "expected_canonical_url": "https://example.org/target",
+          "expected_family_count": 1,
+          "expected_corroborated": false,
+          "expected_family_labels": [
+            "bing"
+          ],
+          "expected_backend_count": 1,
+          "actual_family_count": 1,
+          "actual_corroborated": false,
+          "actual_family_labels": [
+            "bing"
+          ],
+          "actual_backend_count": 1,
+          "actual_backends": [
+            "searxng"
+          ],
+          "actual_evidence": [
+            {
+              "backend": "searxng",
+              "engine": "bing",
+              "family": "bing"
+            }
+          ],
+          "returned_results": 1,
+          "wall_ms": 88.2,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "id": "single_searxng_ddg_html_alias",
+          "description": "DuckDuckGo HTML is an alias label for the DuckDuckGo family.",
+          "tags": [
+            "single-backend",
+            "multi-engine",
+            "alias"
+          ],
+          "backends_requested": "searxng",
+          "query": "independence single searxng ddg html alias",
+          "expected_canonical_url": "https://example.org/target",
+          "expected_family_count": 1,
+          "expected_corroborated": false,
+          "expected_family_labels": [
+            "duckduckgo"
+          ],
+          "expected_backend_count": 1,
+          "actual_family_count": 1,
+          "actual_corroborated": false,
+          "actual_family_labels": [
+            "duckduckgo"
+          ],
+          "actual_backend_count": 1,
+          "actual_backends": [
+            "searxng"
+          ],
+          "actual_evidence": [
+            {
+              "backend": "searxng",
+              "engine": "duckduckgo",
+              "family": "duckduckgo"
+            }
+          ],
+          "returned_results": 1,
+          "wall_ms": 80.12,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "id": "single_searxng_wikipedia_wikidata_alias",
+          "description": "Wikipedia and Wikidata are grouped as one Wikimedia family in the current mapping.",
+          "tags": [
+            "single-backend",
+            "multi-engine",
+            "alias"
+          ],
+          "backends_requested": "searxng",
+          "query": "independence single searxng wikipedia wikidata alias",
+          "expected_canonical_url": "https://example.org/target",
+          "expected_family_count": 1,
+          "expected_corroborated": false,
+          "expected_family_labels": [
+            "wikimedia"
+          ],
+          "expected_backend_count": 1,
+          "actual_family_count": 1,
+          "actual_corroborated": false,
+          "actual_family_labels": [
+            "wikimedia"
+          ],
+          "actual_backend_count": 1,
+          "actual_backends": [
+            "searxng"
+          ],
+          "actual_evidence": [
+            {
+              "backend": "searxng",
+              "engine": "wikipedia",
+              "family": "wikimedia"
+            }
+          ],
+          "returned_results": 1,
+          "wall_ms": 86.95,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "id": "single_searxng_google_news_vertical",
+          "description": "Google News is a Google vertical and must not corroborate Google search as a separate family.",
+          "tags": [
+            "single-backend",
+            "multi-engine",
+            "alias",
+            "regression-watch"
+          ],
+          "backends_requested": "searxng",
+          "query": "independence single searxng google news vertical",
+          "expected_canonical_url": "https://example.org/target",
+          "expected_family_count": 1,
+          "expected_corroborated": false,
+          "expected_family_labels": [
+            "google"
+          ],
+          "expected_backend_count": 1,
+          "actual_family_count": 1,
+          "actual_corroborated": false,
+          "actual_family_labels": [
+            "google"
+          ],
+          "actual_backend_count": 1,
+          "actual_backends": [
+            "searxng"
+          ],
+          "actual_evidence": [
+            {
+              "backend": "searxng",
+              "engine": "google",
+              "family": "google"
+            }
+          ],
+          "returned_results": 1,
+          "wall_ms": 100.85,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "id": "single_searxng_brave_search_alias",
+          "description": "Brave Search is the same family as Brave.",
+          "tags": [
+            "single-backend",
+            "multi-engine",
+            "alias",
+            "regression-watch"
+          ],
+          "backends_requested": "searxng",
+          "query": "independence single searxng brave search alias",
+          "expected_canonical_url": "https://example.org/target",
+          "expected_family_count": 1,
+          "expected_corroborated": false,
+          "expected_family_labels": [
+            "brave"
+          ],
+          "expected_backend_count": 1,
+          "actual_family_count": 1,
+          "actual_corroborated": false,
+          "actual_family_labels": [
+            "brave"
+          ],
+          "actual_backend_count": 1,
+          "actual_backends": [
+            "searxng"
+          ],
+          "actual_evidence": [
+            {
+              "backend": "searxng",
+              "engine": "brave",
+              "family": "brave"
+            }
+          ],
+          "returned_results": 1,
+          "wall_ms": 88.72,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "id": "single_searxng_duckduckgo_lite_alias",
+          "description": "DuckDuckGo Lite is the same family as DuckDuckGo.",
+          "tags": [
+            "single-backend",
+            "multi-engine",
+            "alias",
+            "regression-watch"
+          ],
+          "backends_requested": "searxng",
+          "query": "independence single searxng duckduckgo lite alias",
+          "expected_canonical_url": "https://example.org/target",
+          "expected_family_count": 1,
+          "expected_corroborated": false,
+          "expected_family_labels": [
+            "duckduckgo"
+          ],
+          "expected_backend_count": 1,
+          "actual_family_count": 1,
+          "actual_corroborated": false,
+          "actual_family_labels": [
+            "duckduckgo"
+          ],
+          "actual_backend_count": 1,
+          "actual_backends": [
+            "searxng"
+          ],
+          "actual_evidence": [
+            {
+              "backend": "searxng",
+              "engine": "duckduckgo",
+              "family": "duckduckgo"
+            }
+          ],
+          "returned_results": 1,
+          "wall_ms": 102.98,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "id": "single_searxng_bing_syndication_aliases",
+          "description": "Yahoo, Ecosia and Qwant are treated as Bing-index syndication aliases and collapse to one family.",
+          "tags": [
+            "single-backend",
+            "multi-engine",
+            "alias",
+            "syndication"
+          ],
+          "backends_requested": "searxng",
+          "query": "independence single searxng bing syndication aliases",
+          "expected_canonical_url": "https://example.org/target",
+          "expected_family_count": 1,
+          "expected_corroborated": false,
+          "expected_family_labels": [
+            "bing"
+          ],
+          "expected_backend_count": 1,
+          "actual_family_count": 1,
+          "actual_corroborated": false,
+          "actual_family_labels": [
+            "bing"
+          ],
+          "actual_backend_count": 1,
+          "actual_backends": [
+            "searxng"
+          ],
+          "actual_evidence": [
+            {
+              "backend": "searxng",
+              "engine": "bing",
+              "family": "bing"
+            }
+          ],
+          "returned_results": 1,
+          "wall_ms": 108.09,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "id": "single_searxng_ddg_abbreviation_alias",
+          "description": "The common abbreviation ddg should be the same family as duckduckgo; this is a known mapping gap on current builds.",
+          "tags": [
+            "single-backend",
+            "multi-engine",
+            "alias"
+          ],
+          "backends_requested": "searxng",
+          "query": "independence single searxng ddg abbreviation alias",
+          "expected_canonical_url": "https://example.org/target",
+          "expected_family_count": 1,
+          "expected_corroborated": false,
+          "expected_family_labels": [
+            "duckduckgo"
+          ],
+          "expected_backend_count": 1,
+          "actual_family_count": 1,
+          "actual_corroborated": false,
+          "actual_family_labels": [
+            "duckduckgo"
+          ],
+          "actual_backend_count": 1,
+          "actual_backends": [
+            "searxng"
+          ],
+          "actual_evidence": [
+            {
+              "backend": "searxng",
+              "engine": "duckduckgo",
+              "family": "duckduckgo"
+            }
+          ],
+          "returned_results": 1,
+          "wall_ms": 102.58,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "id": "single_searxng_repeated_unknown_engine",
+          "description": "The same unknown engine label repeated is still one family.",
+          "tags": [
+            "single-backend",
+            "multi-engine",
+            "unknown-engine"
+          ],
+          "backends_requested": "searxng",
+          "query": "independence single searxng repeated unknown engine",
+          "expected_canonical_url": "https://example.org/target",
+          "expected_family_count": 1,
+          "expected_corroborated": false,
+          "expected_family_labels": [
+            "yandex"
+          ],
+          "expected_backend_count": 1,
+          "actual_family_count": 1,
+          "actual_corroborated": false,
+          "actual_family_labels": [
+            "yandex"
+          ],
+          "actual_backend_count": 1,
+          "actual_backends": [
+            "searxng"
+          ],
+          "actual_evidence": [
+            {
+              "backend": "searxng",
+              "engine": "yandex",
+              "family": "yandex"
+            }
+          ],
+          "returned_results": 1,
+          "wall_ms": 103.53,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "id": "single_searxng_unknown_distinct",
+          "description": "Two distinct unknown engine labels are two independent families.",
+          "tags": [
+            "single-backend",
+            "multi-engine",
+            "unknown-engine"
+          ],
+          "backends_requested": "searxng",
+          "query": "independence single searxng unknown distinct",
+          "expected_canonical_url": "https://example.org/target",
+          "expected_family_count": 2,
+          "expected_corroborated": true,
+          "expected_family_labels": [
+            "baidu",
+            "yandex"
+          ],
+          "expected_backend_count": 1,
+          "actual_family_count": 2,
+          "actual_corroborated": true,
+          "actual_family_labels": [
+            "baidu",
+            "yandex"
+          ],
+          "actual_backend_count": 1,
+          "actual_backends": [
+            "searxng"
+          ],
+          "actual_evidence": [
+            {
+              "backend": "searxng",
+              "engine": "yandex",
+              "family": "yandex"
+            },
+            {
+              "backend": "searxng",
+              "engine": "baidu",
+              "family": "baidu"
+            }
+          ],
+          "returned_results": 1,
+          "wall_ms": 109.62,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "id": "single_searxng_three_independent",
+          "description": "Three independent families in one SearXNG result.",
+          "tags": [
+            "single-backend",
+            "multi-engine",
+            "independent"
+          ],
+          "backends_requested": "searxng",
+          "query": "independence single searxng three independent",
+          "expected_canonical_url": "https://example.org/target",
+          "expected_family_count": 3,
+          "expected_corroborated": true,
+          "expected_family_labels": [
+            "bing",
+            "brave",
+            "google"
+          ],
+          "expected_backend_count": 1,
+          "actual_family_count": 3,
+          "actual_corroborated": true,
+          "actual_family_labels": [
+            "bing",
+            "brave",
+            "google"
+          ],
+          "actual_backend_count": 1,
+          "actual_backends": [
+            "searxng"
+          ],
+          "actual_evidence": [
+            {
+              "backend": "searxng",
+              "engine": "google",
+              "family": "google"
+            },
+            {
+              "backend": "searxng",
+              "engine": "bing",
+              "family": "bing"
+            },
+            {
+              "backend": "searxng",
+              "engine": "brave",
+              "family": "brave"
+            }
+          ],
+          "returned_results": 1,
+          "wall_ms": 155.62,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "id": "single_searxng_many_families",
+          "description": "Seven mapped independent families present in one backend response.",
+          "tags": [
+            "single-backend",
+            "multi-engine",
+            "independent"
+          ],
+          "backends_requested": "searxng",
+          "query": "independence single searxng many families",
+          "expected_canonical_url": "https://example.org/target",
+          "expected_family_count": 7,
+          "expected_corroborated": true,
+          "expected_family_labels": [
+            "bing",
+            "brave",
+            "duckduckgo",
+            "google",
+            "marginalia",
+            "mojeek",
+            "wikimedia"
+          ],
+          "expected_backend_count": 1,
+          "actual_family_count": 7,
+          "actual_corroborated": true,
+          "actual_family_labels": [
+            "bing",
+            "brave",
+            "duckduckgo",
+            "google",
+            "marginalia",
+            "mojeek",
+            "wikimedia"
+          ],
+          "actual_backend_count": 1,
+          "actual_backends": [
+            "searxng"
+          ],
+          "actual_evidence": [
+            {
+              "backend": "searxng",
+              "engine": "duckduckgo",
+              "family": "duckduckgo"
+            },
+            {
+              "backend": "searxng",
+              "engine": "google",
+              "family": "google"
+            },
+            {
+              "backend": "searxng",
+              "engine": "bing",
+              "family": "bing"
+            },
+            {
+              "backend": "searxng",
+              "engine": "brave",
+              "family": "brave"
+            },
+            {
+              "backend": "searxng",
+              "engine": "mojeek",
+              "family": "mojeek"
+            },
+            {
+              "backend": "searxng",
+              "engine": "wikipedia",
+              "family": "wikimedia"
+            },
+            {
+              "backend": "searxng",
+              "engine": "marginalia",
+              "family": "marginalia"
+            }
+          ],
+          "returned_results": 1,
+          "wall_ms": 249.52,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "id": "cross_backend_google_ddg_html",
+          "description": "SearXNG Google result plus DDG HTML result corroborate across two backends and two families.",
+          "tags": [
+            "cross-backend",
+            "independent"
+          ],
+          "backends_requested": "searxng,ddg_html",
+          "query": "independence cross backend google ddg html",
+          "expected_canonical_url": "https://example.org/target",
+          "expected_family_count": 2,
+          "expected_corroborated": true,
+          "expected_family_labels": [
+            "duckduckgo",
+            "google"
+          ],
+          "expected_backend_count": 2,
+          "actual_family_count": 2,
+          "actual_corroborated": true,
+          "actual_family_labels": [
+            "duckduckgo",
+            "google"
+          ],
+          "actual_backend_count": 2,
+          "actual_backends": [
+            "ddg_html",
+            "searxng"
+          ],
+          "actual_evidence": [
+            {
+              "backend": "searxng",
+              "engine": "google",
+              "family": "google"
+            },
+            {
+              "backend": "ddg_html",
+              "engine": "duckduckgo",
+              "family": "duckduckgo"
+            }
+          ],
+          "returned_results": 1,
+          "wall_ms": 114.11,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "id": "cross_backend_ddg_three_same_family",
+          "description": "SearXNG+DDG HTML+DDG Lite all surface DuckDuckGo; three backends are still one family and not corroborated.",
+          "tags": [
+            "cross-backend",
+            "same-family",
+            "false-corroboration-guard"
+          ],
+          "backends_requested": "all",
+          "query": "independence cross backend ddg three same family",
+          "expected_canonical_url": "https://example.org/target",
+          "expected_family_count": 1,
+          "expected_corroborated": false,
+          "expected_family_labels": [
+            "duckduckgo"
+          ],
+          "expected_backend_count": 3,
+          "actual_family_count": 1,
+          "actual_corroborated": false,
+          "actual_family_labels": [
+            "duckduckgo"
+          ],
+          "actual_backend_count": 3,
+          "actual_backends": [
+            "ddg_html",
+            "ddg_lite",
+            "searxng"
+          ],
+          "actual_evidence": [
+            {
+              "backend": "searxng",
+              "engine": "duckduckgo",
+              "family": "duckduckgo"
+            },
+            {
+              "backend": "ddg_html",
+              "engine": "duckduckgo",
+              "family": "duckduckgo"
+            },
+            {
+              "backend": "ddg_lite",
+              "engine": "duckduckgo",
+              "family": "duckduckgo"
+            }
+          ],
+          "returned_results": 1,
+          "wall_ms": 110.87,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "id": "cross_backend_google_alias_plus_ddg",
+          "description": "Multiple Google alias labels in SearXNG plus DDG HTML and Lite collapse to exactly two families.",
+          "tags": [
+            "cross-backend",
+            "multi-engine",
+            "alias",
+            "syndication"
+          ],
+          "backends_requested": "all",
+          "query": "independence cross backend google alias plus ddg",
+          "expected_canonical_url": "https://example.org/target",
+          "expected_family_count": 2,
+          "expected_corroborated": true,
+          "expected_family_labels": [
+            "duckduckgo",
+            "google"
+          ],
+          "expected_backend_count": 3,
+          "actual_family_count": 2,
+          "actual_corroborated": true,
+          "actual_family_labels": [
+            "duckduckgo",
+            "google"
+          ],
+          "actual_backend_count": 3,
+          "actual_backends": [
+            "ddg_html",
+            "ddg_lite",
+            "searxng"
+          ],
+          "actual_evidence": [
+            {
+              "backend": "searxng",
+              "engine": "google",
+              "family": "google"
+            },
+            {
+              "backend": "ddg_html",
+              "engine": "duckduckgo",
+              "family": "duckduckgo"
+            },
+            {
+              "backend": "ddg_lite",
+              "engine": "duckduckgo",
+              "family": "duckduckgo"
+            }
+          ],
+          "returned_results": 1,
+          "wall_ms": 108.49,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "id": "cross_backend_canonical_variants_merged",
+          "description": "Tracking parameters, www, http/https, trailing slash and fragment variants all canonicalize to one cluster with three families across two backends.",
+          "tags": [
+            "cross-backend",
+            "canonicalisation",
+            "independent"
+          ],
+          "backends_requested": "searxng,ddg_html",
+          "query": "independence cross backend canonical variants merged",
+          "expected_canonical_url": "https://example.org/target",
+          "expected_family_count": 3,
+          "expected_corroborated": true,
+          "expected_family_labels": [
+            "bing",
+            "duckduckgo",
+            "google"
+          ],
+          "expected_backend_count": 2,
+          "actual_family_count": 3,
+          "actual_corroborated": true,
+          "actual_family_labels": [
+            "bing",
+            "duckduckgo",
+            "google"
+          ],
+          "actual_backend_count": 2,
+          "actual_backends": [
+            "ddg_html",
+            "searxng"
+          ],
+          "actual_evidence": [
+            {
+              "backend": "searxng",
+              "engine": "google",
+              "family": "google"
+            },
+            {
+              "backend": "searxng",
+              "engine": "bing",
+              "family": "bing"
+            },
+            {
+              "backend": "ddg_html",
+              "engine": "duckduckgo",
+              "family": "duckduckgo"
+            }
+          ],
+          "returned_results": 1,
+          "wall_ms": 136.44,
+          "passed": true,
+          "failed_checks": []
+        }
+      ]
+    },
+    "concurrency": {
+      "mode": "offline-mock",
+      "measurement_note": "Concurrent independent triweb subprocess invocations against a fresh local ThreadingHTTPServer mock per concurrency level.",
+      "latency_method": "linear-interpolation percentile; wall_ms includes subprocess spawn and loopback HTTP",
+      "cache_isolation": "Each request gets a unique TRIWEB_CACHE_DIR path plus TRIWEB_CACHE_TTL=0; HOME is a temporary directory.",
+      "query": "concurrency benchmark query",
+      "top": 5,
+      "levels": [
+        {
+          "concurrency": 1,
+          "requests": 16,
+          "warmup_requests": 1,
+          "errors": 0,
+          "error_codes": {},
+          "batch_wall_ms": 3396.01,
+          "throughput_requests_per_s": 4.71,
+          "latency_wall_ms": {
+            "count": 16,
+            "min_ms": 97.41,
+            "p50_ms": 168.09,
+            "p95_ms": 505.1,
+            "p99_ms": 507.29,
+            "max_ms": 507.84,
+            "mean_ms": 210.85
+          },
+          "latency_success_wall_ms": {
+            "count": 16,
+            "min_ms": 97.41,
+            "p50_ms": 168.09,
+            "p95_ms": 505.1,
+            "p99_ms": 507.29,
+            "max_ms": 507.84,
+            "mean_ms": 210.85
+          },
+          "triweb_elapsed_ms": {
+            "count": 16,
+            "min_ms": 68.63,
+            "p50_ms": 114.6,
+            "p95_ms": 422.69,
+            "p99_ms": 426.92,
+            "max_ms": 427.98,
+            "mean_ms": 155.96
+          },
+          "requests_raw": [
+            {
+              "slot": 0,
+              "wall_ms": 97.41,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 68.63
+            },
+            {
+              "slot": 1,
+              "wall_ms": 106.17,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 80.58
+            },
+            {
+              "slot": 2,
+              "wall_ms": 117.62,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 81.43
+            },
+            {
+              "slot": 3,
+              "wall_ms": 137.64,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 108.81
+            },
+            {
+              "slot": 4,
+              "wall_ms": 168.45,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 118.18
+            },
+            {
+              "slot": 5,
+              "wall_ms": 164.89,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 117.14
+            },
+            {
+              "slot": 6,
+              "wall_ms": 159.2,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 112.07
+            },
+            {
+              "slot": 7,
+              "wall_ms": 167.73,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 102.04
+            },
+            {
+              "slot": 8,
+              "wall_ms": 220.45,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 154.55
+            },
+            {
+              "slot": 9,
+              "wall_ms": 149.04,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 84.28
+            },
+            {
+              "slot": 10,
+              "wall_ms": 194.11,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 142.68
+            },
+            {
+              "slot": 11,
+              "wall_ms": 258.82,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 188.99
+            },
+            {
+              "slot": 12,
+              "wall_ms": 504.18,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 420.93
+            },
+            {
+              "slot": 13,
+              "wall_ms": 507.84,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 427.98
+            },
+            {
+              "slot": 14,
+              "wall_ms": 185.43,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 109.26
+            },
+            {
+              "slot": 15,
+              "wall_ms": 234.62,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 177.79
+            }
+          ]
+        },
+        {
+          "concurrency": 2,
+          "requests": 16,
+          "warmup_requests": 1,
+          "errors": 0,
+          "error_codes": {},
+          "batch_wall_ms": 3045.85,
+          "throughput_requests_per_s": 5.25,
+          "latency_wall_ms": {
+            "count": 16,
+            "min_ms": 159.27,
+            "p50_ms": 342.79,
+            "p95_ms": 586.14,
+            "p99_ms": 648.6,
+            "max_ms": 664.22,
+            "mean_ms": 371.71
+          },
+          "latency_success_wall_ms": {
+            "count": 16,
+            "min_ms": 159.27,
+            "p50_ms": 342.79,
+            "p95_ms": 586.14,
+            "p99_ms": 648.6,
+            "max_ms": 664.22,
+            "mean_ms": 371.71
+          },
+          "triweb_elapsed_ms": {
+            "count": 16,
+            "min_ms": 105.14,
+            "p50_ms": 225.68,
+            "p95_ms": 378.04,
+            "p99_ms": 411.38,
+            "max_ms": 419.72,
+            "mean_ms": 240.16
+          },
+          "requests_raw": [
+            {
+              "slot": 0,
+              "wall_ms": 479.94,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 229.87
+            },
+            {
+              "slot": 1,
+              "wall_ms": 207.09,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 162.94
+            },
+            {
+              "slot": 2,
+              "wall_ms": 462.66,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 328.44
+            },
+            {
+              "slot": 3,
+              "wall_ms": 342.52,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 186.22
+            },
+            {
+              "slot": 4,
+              "wall_ms": 664.22,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 364.15
+            },
+            {
+              "slot": 5,
+              "wall_ms": 471.35,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 267.87
+            },
+            {
+              "slot": 6,
+              "wall_ms": 421.78,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 321.31
+            },
+            {
+              "slot": 7,
+              "wall_ms": 301.55,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 221.48
+            },
+            {
+              "slot": 8,
+              "wall_ms": 428.42,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 313.42
+            },
+            {
+              "slot": 9,
+              "wall_ms": 343.06,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 232.84
+            },
+            {
+              "slot": 10,
+              "wall_ms": 235.66,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 171.51
+            },
+            {
+              "slot": 11,
+              "wall_ms": 250.42,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 141.01
+            },
+            {
+              "slot": 12,
+              "wall_ms": 327.59,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 179.75
+            },
+            {
+              "slot": 13,
+              "wall_ms": 560.11,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 419.72
+            },
+            {
+              "slot": 14,
+              "wall_ms": 291.67,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 196.87
+            },
+            {
+              "slot": 15,
+              "wall_ms": 159.27,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 105.14
+            }
+          ]
+        },
+        {
+          "concurrency": 4,
+          "requests": 16,
+          "warmup_requests": 1,
+          "errors": 0,
+          "error_codes": {},
+          "batch_wall_ms": 1721.09,
+          "throughput_requests_per_s": 9.3,
+          "latency_wall_ms": {
+            "count": 16,
+            "min_ms": 196.83,
+            "p50_ms": 340.94,
+            "p95_ms": 745.84,
+            "p99_ms": 819.93,
+            "max_ms": 838.45,
+            "mean_ms": 399.29
+          },
+          "latency_success_wall_ms": {
+            "count": 16,
+            "min_ms": 196.83,
+            "p50_ms": 340.94,
+            "p95_ms": 745.84,
+            "p99_ms": 819.93,
+            "max_ms": 838.45,
+            "mean_ms": 399.29
+          },
+          "triweb_elapsed_ms": {
+            "count": 16,
+            "min_ms": 143.32,
+            "p50_ms": 240.99,
+            "p95_ms": 496.67,
+            "p99_ms": 519.21,
+            "max_ms": 524.84,
+            "mean_ms": 269.88
+          },
+          "requests_raw": [
+            {
+              "slot": 0,
+              "wall_ms": 714.97,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 524.84
+            },
+            {
+              "slot": 1,
+              "wall_ms": 640.99,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 388.52
+            },
+            {
+              "slot": 2,
+              "wall_ms": 838.45,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 487.28
+            },
+            {
+              "slot": 3,
+              "wall_ms": 493.1,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 391.76
+            },
+            {
+              "slot": 4,
+              "wall_ms": 538.66,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 289.38
+            },
+            {
+              "slot": 5,
+              "wall_ms": 225.52,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 153.29
+            },
+            {
+              "slot": 6,
+              "wall_ms": 357.88,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 240.25
+            },
+            {
+              "slot": 7,
+              "wall_ms": 337.22,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 209.04
+            },
+            {
+              "slot": 8,
+              "wall_ms": 344.66,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 264.86
+            },
+            {
+              "slot": 9,
+              "wall_ms": 440.05,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 338.41
+            },
+            {
+              "slot": 10,
+              "wall_ms": 279.34,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 163.25
+            },
+            {
+              "slot": 11,
+              "wall_ms": 211.55,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 157.41
+            },
+            {
+              "slot": 12,
+              "wall_ms": 288.18,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 169.81
+            },
+            {
+              "slot": 13,
+              "wall_ms": 280.77,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 241.72
+            },
+            {
+              "slot": 14,
+              "wall_ms": 200.48,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 154.87
+            },
+            {
+              "slot": 15,
+              "wall_ms": 196.83,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 143.32
+            }
+          ]
+        },
+        {
+          "concurrency": 8,
+          "requests": 16,
+          "warmup_requests": 1,
+          "errors": 0,
+          "error_codes": {},
+          "batch_wall_ms": 583.34,
+          "throughput_requests_per_s": 27.43,
+          "latency_wall_ms": {
+            "count": 16,
+            "min_ms": 128.86,
+            "p50_ms": 241.84,
+            "p95_ms": 363.48,
+            "p99_ms": 427.03,
+            "max_ms": 442.92,
+            "mean_ms": 257.01
+          },
+          "latency_success_wall_ms": {
+            "count": 16,
+            "min_ms": 128.86,
+            "p50_ms": 241.84,
+            "p95_ms": 363.48,
+            "p99_ms": 427.03,
+            "max_ms": 442.92,
+            "mean_ms": 257.01
+          },
+          "triweb_elapsed_ms": {
+            "count": 16,
+            "min_ms": 68.19,
+            "p50_ms": 143.0,
+            "p95_ms": 228.29,
+            "p99_ms": 232.74,
+            "max_ms": 233.85,
+            "mean_ms": 157.4
+          },
+          "requests_raw": [
+            {
+              "slot": 0,
+              "wall_ms": 316.08,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 226.44
+            },
+            {
+              "slot": 1,
+              "wall_ms": 442.92,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 216.71
+            },
+            {
+              "slot": 2,
+              "wall_ms": 308.02,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 233.85
+            },
+            {
+              "slot": 3,
+              "wall_ms": 300.82,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 225.42
+            },
+            {
+              "slot": 4,
+              "wall_ms": 337.0,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 129.13
+            },
+            {
+              "slot": 5,
+              "wall_ms": 228.33,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 127.24
+            },
+            {
+              "slot": 6,
+              "wall_ms": 224.91,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 138.1
+            },
+            {
+              "slot": 7,
+              "wall_ms": 238.25,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 172.41
+            },
+            {
+              "slot": 8,
+              "wall_ms": 269.44,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 202.93
+            },
+            {
+              "slot": 9,
+              "wall_ms": 245.43,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 177.56
+            },
+            {
+              "slot": 10,
+              "wall_ms": 212.08,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 147.89
+            },
+            {
+              "slot": 11,
+              "wall_ms": 202.74,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 132.41
+            },
+            {
+              "slot": 12,
+              "wall_ms": 224.97,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 114.07
+            },
+            {
+              "slot": 13,
+              "wall_ms": 246.84,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 87.63
+            },
+            {
+              "slot": 14,
+              "wall_ms": 185.5,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 118.36
+            },
+            {
+              "slot": 15,
+              "wall_ms": 128.86,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 68.19
+            }
+          ]
+        },
+        {
+          "concurrency": 16,
+          "requests": 16,
+          "warmup_requests": 1,
+          "errors": 0,
+          "error_codes": {},
+          "batch_wall_ms": 1680.87,
+          "throughput_requests_per_s": 9.52,
+          "latency_wall_ms": {
+            "count": 16,
+            "min_ms": 310.25,
+            "p50_ms": 606.46,
+            "p95_ms": 1424.31,
+            "p99_ms": 1481.05,
+            "max_ms": 1495.24,
+            "mean_ms": 639.03
+          },
+          "latency_success_wall_ms": {
+            "count": 16,
+            "min_ms": 310.25,
+            "p50_ms": 606.46,
+            "p95_ms": 1424.31,
+            "p99_ms": 1481.05,
+            "max_ms": 1495.24,
+            "mean_ms": 639.03
+          },
+          "triweb_elapsed_ms": {
+            "count": 16,
+            "min_ms": 208.34,
+            "p50_ms": 342.0,
+            "p95_ms": 1246.28,
+            "p99_ms": 1275.3,
+            "max_ms": 1282.56,
+            "mean_ms": 485.59
+          },
+          "requests_raw": [
+            {
+              "slot": 0,
+              "wall_ms": 702.27,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 647.6
+            },
+            {
+              "slot": 1,
+              "wall_ms": 612.38,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 537.26
+            },
+            {
+              "slot": 2,
+              "wall_ms": 647.66,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 587.52
+            },
+            {
+              "slot": 3,
+              "wall_ms": 630.99,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 528.93
+            },
+            {
+              "slot": 4,
+              "wall_ms": 555.08,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 293.74
+            },
+            {
+              "slot": 5,
+              "wall_ms": 607.76,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 517.47
+            },
+            {
+              "slot": 6,
+              "wall_ms": 487.75,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 208.34
+            },
+            {
+              "slot": 7,
+              "wall_ms": 489.34,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 221.26
+            },
+            {
+              "slot": 8,
+              "wall_ms": 605.16,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 355.68
+            },
+            {
+              "slot": 9,
+              "wall_ms": 612.76,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 328.33
+            },
+            {
+              "slot": 10,
+              "wall_ms": 1495.24,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1234.18
+            },
+            {
+              "slot": 11,
+              "wall_ms": 1400.66,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1282.56
+            },
+            {
+              "slot": 12,
+              "wall_ms": 377.0,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 251.87
+            },
+            {
+              "slot": 13,
+              "wall_ms": 360.31,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 279.81
+            },
+            {
+              "slot": 14,
+              "wall_ms": 310.25,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 234.71
+            },
+            {
+              "slot": 15,
+              "wall_ms": 329.91,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 260.13
+            }
+          ]
+        }
+      ]
+    },
+    "memory": {
+      "mode": "offline-mock",
+      "measurement_note": "Mock-backed query with 30 distinct-host results; --top slices returned results. Fresh process per run.",
+      "rss_method": "minimal python3 -S launcher -> os.posix_spawn + os.wait4 ru_maxrss (Linux KiB converted to MiB); launcher baseline ~7 MiB.",
+      "rss_measurement_note": "A minimal launcher avoids inflating child ru_maxrss with the heavy benchmark process's resident set; values above the ~7 MiB launcher baseline reflect the triweb process itself.",
+      "limits": [
+        1,
+        2,
+        5,
+        8,
+        15,
+        25
+      ],
+      "by_top": [
+        {
+          "top": 1,
+          "repeats": 2,
+          "results_returned": 1,
+          "all_ok": true,
+          "rss_mb_median": 8.684,
+          "rss_mb_min": 8.684,
+          "rss_mb_max": 8.684,
+          "runs": [
+            {
+              "run": 1,
+              "exit": 0,
+              "ok": true,
+              "results_returned": 1,
+              "ru_maxrss_kb": 8892,
+              "rss_mb": 8.684,
+              "wall_ms": 110.02,
+              "triweb_elapsed_ms": 76.64
+            },
+            {
+              "run": 2,
+              "exit": 0,
+              "ok": true,
+              "results_returned": 1,
+              "ru_maxrss_kb": 8892,
+              "rss_mb": 8.684,
+              "wall_ms": 229.69,
+              "triweb_elapsed_ms": 196.36
+            }
+          ]
+        },
+        {
+          "top": 2,
+          "repeats": 2,
+          "results_returned": 2,
+          "all_ok": true,
+          "rss_mb_median": 8.594,
+          "rss_mb_min": 8.5,
+          "rss_mb_max": 8.688,
+          "runs": [
+            {
+              "run": 1,
+              "exit": 0,
+              "ok": true,
+              "results_returned": 2,
+              "ru_maxrss_kb": 8896,
+              "rss_mb": 8.688,
+              "wall_ms": 86.49,
+              "triweb_elapsed_ms": 64.72
+            },
+            {
+              "run": 2,
+              "exit": 0,
+              "ok": true,
+              "results_returned": 2,
+              "ru_maxrss_kb": 8704,
+              "rss_mb": 8.5,
+              "wall_ms": 198.68,
+              "triweb_elapsed_ms": 162.83
+            }
+          ]
+        },
+        {
+          "top": 5,
+          "repeats": 2,
+          "results_returned": 5,
+          "all_ok": true,
+          "rss_mb_median": 8.695,
+          "rss_mb_min": 8.695,
+          "rss_mb_max": 8.695,
+          "runs": [
+            {
+              "run": 1,
+              "exit": 0,
+              "ok": true,
+              "results_returned": 5,
+              "ru_maxrss_kb": 8904,
+              "rss_mb": 8.695,
+              "wall_ms": 81.64,
+              "triweb_elapsed_ms": 57.74
+            },
+            {
+              "run": 2,
+              "exit": 0,
+              "ok": true,
+              "results_returned": 5,
+              "ru_maxrss_kb": 8904,
+              "rss_mb": 8.695,
+              "wall_ms": 92.38,
+              "triweb_elapsed_ms": 65.75
+            }
+          ]
+        },
+        {
+          "top": 8,
+          "repeats": 2,
+          "results_returned": 8,
+          "all_ok": true,
+          "rss_mb_median": 8.699,
+          "rss_mb_min": 8.699,
+          "rss_mb_max": 8.699,
+          "runs": [
+            {
+              "run": 1,
+              "exit": 0,
+              "ok": true,
+              "results_returned": 8,
+              "ru_maxrss_kb": 8908,
+              "rss_mb": 8.699,
+              "wall_ms": 86.54,
+              "triweb_elapsed_ms": 63.92
+            },
+            {
+              "run": 2,
+              "exit": 0,
+              "ok": true,
+              "results_returned": 8,
+              "ru_maxrss_kb": 8908,
+              "rss_mb": 8.699,
+              "wall_ms": 89.74,
+              "triweb_elapsed_ms": 60.9
+            }
+          ]
+        },
+        {
+          "top": 15,
+          "repeats": 2,
+          "results_returned": 15,
+          "all_ok": true,
+          "rss_mb_median": 8.703,
+          "rss_mb_min": 8.703,
+          "rss_mb_max": 8.703,
+          "runs": [
+            {
+              "run": 1,
+              "exit": 0,
+              "ok": true,
+              "results_returned": 15,
+              "ru_maxrss_kb": 8912,
+              "rss_mb": 8.703,
+              "wall_ms": 85.49,
+              "triweb_elapsed_ms": 61.65
+            },
+            {
+              "run": 2,
+              "exit": 0,
+              "ok": true,
+              "results_returned": 15,
+              "ru_maxrss_kb": 8912,
+              "rss_mb": 8.703,
+              "wall_ms": 92.58,
+              "triweb_elapsed_ms": 67.71
+            }
+          ]
+        },
+        {
+          "top": 25,
+          "repeats": 2,
+          "results_returned": 25,
+          "all_ok": true,
+          "rss_mb_median": 8.715,
+          "rss_mb_min": 8.715,
+          "rss_mb_max": 8.715,
+          "runs": [
+            {
+              "run": 1,
+              "exit": 0,
+              "ok": true,
+              "results_returned": 25,
+              "ru_maxrss_kb": 8924,
+              "rss_mb": 8.715,
+              "wall_ms": 88.27,
+              "triweb_elapsed_ms": 64.62
+            },
+            {
+              "run": 2,
+              "exit": 0,
+              "ok": true,
+              "results_returned": 25,
+              "ru_maxrss_kb": 8924,
+              "rss_mb": 8.715,
+              "wall_ms": 126.82,
+              "triweb_elapsed_ms": 96.68
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
