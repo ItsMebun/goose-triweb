@@ -1,0 +1,4410 @@
+{
+  "schema": "triweb.longitudinal.summary.v1",
+  "total_rows": 240,
+  "malformed_lines": 0,
+  "days_observed": [
+    "2026-12-23"
+  ],
+  "days_count": 1,
+  "multi_day_observed": false,
+  "measurement_note": "Summary covers only rows present in the JSONL input; no claim is made about calendar days or regions without rows.",
+  "overall": {
+    "rows": 240,
+    "ok": 232,
+    "errors": 8,
+    "success_rate_pct": 96.7,
+    "error_rate_pct": 3.3,
+    "error_codes": {
+      "CAPTCHA": 7,
+      "TIMEOUT": 1
+    },
+    "wall_ms": {
+      "count": 240,
+      "min_ms": 965.22,
+      "p50_ms": 1600.37,
+      "p95_ms": 3203.52,
+      "p99_ms": 5028.0,
+      "max_ms": 5619.52,
+      "mean_ms": 1869.35
+    },
+    "triweb_elapsed_ms": {
+      "count": 240,
+      "min_ms": 931.16,
+      "p50_ms": 1554.68,
+      "p95_ms": 3151.09,
+      "p99_ms": 4935.99,
+      "max_ms": 5063.21,
+      "mean_ms": 1821.52
+    },
+    "backends_used_counts": {
+      "ddg_html": 1,
+      "searxng": 231
+    },
+    "backends_failed_counts": {
+      "ddg_html": 8,
+      "ddg_lite": 8,
+      "searxng": 1
+    },
+    "failed_hops": 24,
+    "retry_hops": 13,
+    "recovered_rows": 0
+  },
+  "latency_method": "linear-interpolation percentile; wall_ms includes subprocess spawn",
+  "by_day": {
+    "2026-12-23": {
+      "rows": 240,
+      "ok": 232,
+      "errors": 8,
+      "success_rate_pct": 96.7,
+      "error_rate_pct": 3.3,
+      "error_codes": {
+        "CAPTCHA": 7,
+        "TIMEOUT": 1
+      },
+      "wall_ms": {
+        "count": 240,
+        "min_ms": 965.22,
+        "p50_ms": 1600.37,
+        "p95_ms": 3203.52,
+        "p99_ms": 5028.0,
+        "max_ms": 5619.52,
+        "mean_ms": 1869.35
+      },
+      "triweb_elapsed_ms": {
+        "count": 240,
+        "min_ms": 931.16,
+        "p50_ms": 1554.68,
+        "p95_ms": 3151.09,
+        "p99_ms": 4935.99,
+        "max_ms": 5063.21,
+        "mean_ms": 1821.52
+      },
+      "backends_used_counts": {
+        "ddg_html": 1,
+        "searxng": 231
+      },
+      "backends_failed_counts": {
+        "ddg_html": 8,
+        "ddg_lite": 8,
+        "searxng": 1
+      },
+      "failed_hops": 24,
+      "retry_hops": 13,
+      "recovered_rows": 0
+    }
+  },
+  "by_query": {
+    "q001": {
+      "rows": 2,
+      "ok": 1,
+      "errors": 1,
+      "success_rate_pct": 50.0,
+      "error_rate_pct": 50.0,
+      "error_codes": {
+        "TIMEOUT": 1
+      },
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1215.84,
+        "p50_ms": 3417.68,
+        "p95_ms": 5399.34,
+        "p99_ms": 5575.48,
+        "max_ms": 5619.52,
+        "mean_ms": 3417.68
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1192.37,
+        "p50_ms": 3127.79,
+        "p95_ms": 4869.67,
+        "p99_ms": 5024.5,
+        "max_ms": 5063.21,
+        "mean_ms": 3127.79
+      },
+      "backends_used_counts": {
+        "searxng": 1
+      },
+      "backends_failed_counts": {
+        "ddg_html": 1,
+        "ddg_lite": 1,
+        "searxng": 1
+      },
+      "failed_hops": 3,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "python official documentation",
+      "category": "programming_docs"
+    },
+    "q002": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1840.41,
+        "p50_ms": 1849.37,
+        "p95_ms": 1857.42,
+        "p99_ms": 1858.14,
+        "max_ms": 1858.32,
+        "mean_ms": 1849.37
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1292.05,
+        "p50_ms": 1561.09,
+        "p95_ms": 1803.22,
+        "p99_ms": 1824.74,
+        "max_ms": 1830.12,
+        "mean_ms": 1561.09
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "rust ownership borrow checker",
+      "category": "programming_docs"
+    },
+    "q003": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1709.45,
+        "p50_ms": 1735.94,
+        "p95_ms": 1759.78,
+        "p99_ms": 1761.9,
+        "max_ms": 1762.43,
+        "mean_ms": 1735.94
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1550.4,
+        "p50_ms": 1640.07,
+        "p95_ms": 1720.76,
+        "p99_ms": 1727.94,
+        "max_ms": 1729.73,
+        "mean_ms": 1640.07
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "goose programming language aardappel",
+      "category": "programming_docs"
+    },
+    "q004": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1144.39,
+        "p50_ms": 1710.06,
+        "p95_ms": 2219.16,
+        "p99_ms": 2264.42,
+        "max_ms": 2275.73,
+        "mean_ms": 1710.06
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1084.46,
+        "p50_ms": 1663.12,
+        "p95_ms": 2183.9,
+        "p99_ms": 2230.2,
+        "max_ms": 2241.77,
+        "mean_ms": 1663.12
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "sqlite json1 functions",
+      "category": "programming_docs"
+    },
+    "q005": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1198.59,
+        "p50_ms": 1379.28,
+        "p95_ms": 1541.9,
+        "p99_ms": 1556.36,
+        "max_ms": 1559.97,
+        "mean_ms": 1379.28
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1165.25,
+        "p50_ms": 1348.2,
+        "p95_ms": 1512.86,
+        "p99_ms": 1527.5,
+        "max_ms": 1531.16,
+        "mean_ms": 1348.2
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "postgresql vacuum documentation",
+      "category": "programming_docs"
+    },
+    "q006": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1442.21,
+        "p50_ms": 1801.53,
+        "p95_ms": 2124.91,
+        "p99_ms": 2153.65,
+        "max_ms": 2160.84,
+        "mean_ms": 1801.53
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1424.05,
+        "p50_ms": 1774.01,
+        "p95_ms": 2088.96,
+        "p99_ms": 2116.96,
+        "max_ms": 2123.96,
+        "mean_ms": 1774.01
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "python asyncio task group documentation",
+      "category": "programming_docs"
+    },
+    "q007": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1330.18,
+        "p50_ms": 1375.49,
+        "p95_ms": 1416.28,
+        "p99_ms": 1419.9,
+        "max_ms": 1420.81,
+        "mean_ms": 1375.49
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1294.9,
+        "p50_ms": 1346.74,
+        "p95_ms": 1393.39,
+        "p99_ms": 1397.53,
+        "max_ms": 1398.57,
+        "mean_ms": 1346.74
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "javascript fetch api abort controller",
+      "category": "programming_docs"
+    },
+    "q008": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1422.97,
+        "p50_ms": 2285.8,
+        "p95_ms": 3062.35,
+        "p99_ms": 3131.37,
+        "max_ms": 3148.63,
+        "mean_ms": 2285.8
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1390.98,
+        "p50_ms": 2252.1,
+        "p95_ms": 3027.1,
+        "p99_ms": 3095.99,
+        "max_ms": 3113.21,
+        "mean_ms": 2252.1
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "go context cancellation timeout example",
+      "category": "programming_docs"
+    },
+    "q009": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1593.68,
+        "p50_ms": 2361.55,
+        "p95_ms": 3052.64,
+        "p99_ms": 3114.07,
+        "max_ms": 3129.43,
+        "mean_ms": 2361.55
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1556.7,
+        "p50_ms": 2327.41,
+        "p95_ms": 3021.06,
+        "p99_ms": 3082.72,
+        "max_ms": 3098.13,
+        "mean_ms": 2327.41
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "c11 atomic compare exchange reference",
+      "category": "programming_docs"
+    },
+    "q010": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1024.5,
+        "p50_ms": 1167.89,
+        "p95_ms": 1296.95,
+        "p99_ms": 1308.42,
+        "max_ms": 1311.29,
+        "mean_ms": 1167.89
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1002.8,
+        "p50_ms": 1137.07,
+        "p95_ms": 1257.91,
+        "p99_ms": 1268.65,
+        "max_ms": 1271.34,
+        "mean_ms": 1137.07
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "git rebase interactive documentation",
+      "category": "programming_docs"
+    },
+    "q011": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1440.29,
+        "p50_ms": 1489.67,
+        "p95_ms": 1534.11,
+        "p99_ms": 1538.06,
+        "max_ms": 1539.05,
+        "mean_ms": 1489.67
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1402.62,
+        "p50_ms": 1457.76,
+        "p95_ms": 1507.39,
+        "p99_ms": 1511.8,
+        "max_ms": 1512.9,
+        "mean_ms": 1457.76
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "linux kernel official website",
+      "category": "systems_networking"
+    },
+    "q012": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1484.46,
+        "p50_ms": 1487.3,
+        "p95_ms": 1489.86,
+        "p99_ms": 1490.08,
+        "max_ms": 1490.14,
+        "mean_ms": 1487.3
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1448.66,
+        "p50_ms": 1458.57,
+        "p95_ms": 1467.49,
+        "p99_ms": 1468.28,
+        "max_ms": 1468.48,
+        "mean_ms": 1458.57
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "systemd journalctl vacuum",
+      "category": "systems_networking"
+    },
+    "q013": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1636.47,
+        "p50_ms": 2377.22,
+        "p95_ms": 3043.9,
+        "p99_ms": 3103.16,
+        "max_ms": 3117.98,
+        "mean_ms": 2377.22
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1597.78,
+        "p50_ms": 2346.2,
+        "p95_ms": 3019.78,
+        "p99_ms": 3079.65,
+        "max_ms": 3094.62,
+        "mean_ms": 2346.2
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "nginx reverse proxy websocket configuration",
+      "category": "systems_networking"
+    },
+    "q014": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1068.73,
+        "p50_ms": 1986.32,
+        "p95_ms": 2812.14,
+        "p99_ms": 2885.55,
+        "max_ms": 2903.9,
+        "mean_ms": 1986.32
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1033.81,
+        "p50_ms": 1933.18,
+        "p95_ms": 2742.61,
+        "p99_ms": 2814.56,
+        "max_ms": 2832.55,
+        "mean_ms": 1933.18
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "curl error 28 timeout",
+      "category": "systems_networking"
+    },
+    "q015": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 984.41,
+        "p50_ms": 2090.95,
+        "p95_ms": 3086.85,
+        "p99_ms": 3175.37,
+        "max_ms": 3197.5,
+        "mean_ms": 2090.95
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 958.34,
+        "p50_ms": 2058.62,
+        "p95_ms": 3048.88,
+        "p99_ms": 3136.9,
+        "max_ms": 3158.91,
+        "mean_ms": 2058.62
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "ssh config proxyjump example",
+      "category": "systems_networking"
+    },
+    "q016": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1246.63,
+        "p50_ms": 1283.39,
+        "p95_ms": 1316.47,
+        "p99_ms": 1319.41,
+        "max_ms": 1320.15,
+        "mean_ms": 1283.39
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1213.35,
+        "p50_ms": 1237.68,
+        "p95_ms": 1259.59,
+        "p99_ms": 1261.53,
+        "max_ms": 1262.02,
+        "mean_ms": 1237.68
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "tcp congestion control cubic vs bbr",
+      "category": "systems_networking"
+    },
+    "q017": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1057.65,
+        "p50_ms": 1201.04,
+        "p95_ms": 1330.09,
+        "p99_ms": 1341.56,
+        "max_ms": 1344.43,
+        "mean_ms": 1201.04
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1026.1,
+        "p50_ms": 1153.28,
+        "p95_ms": 1267.74,
+        "p99_ms": 1277.92,
+        "max_ms": 1280.46,
+        "mean_ms": 1153.28
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "dns over https rfc 8484",
+      "category": "systems_networking"
+    },
+    "q018": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1221.95,
+        "p50_ms": 1335.9,
+        "p95_ms": 1438.45,
+        "p99_ms": 1447.57,
+        "max_ms": 1449.85,
+        "mean_ms": 1335.9
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1191.81,
+        "p50_ms": 1300.45,
+        "p95_ms": 1398.23,
+        "p99_ms": 1406.92,
+        "max_ms": 1409.09,
+        "mean_ms": 1300.45
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "http 429 retry after header",
+      "category": "systems_networking"
+    },
+    "q019": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1544.35,
+        "p50_ms": 1715.15,
+        "p95_ms": 1868.88,
+        "p99_ms": 1882.54,
+        "max_ms": 1885.96,
+        "mean_ms": 1715.15
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1522.91,
+        "p50_ms": 1672.05,
+        "p95_ms": 1806.27,
+        "p99_ms": 1818.2,
+        "max_ms": 1821.18,
+        "mean_ms": 1672.05
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "ipv6 neighbor discovery protocol",
+      "category": "systems_networking"
+    },
+    "q020": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 2525.08,
+        "p50_ms": 2863.64,
+        "p95_ms": 3168.35,
+        "p99_ms": 3195.44,
+        "max_ms": 3202.21,
+        "mean_ms": 2863.64
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 2498.33,
+        "p50_ms": 2824.64,
+        "p95_ms": 3118.31,
+        "p99_ms": 3144.41,
+        "max_ms": 3150.94,
+        "mean_ms": 2824.64
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "docker compose healthcheck example",
+      "category": "systems_networking"
+    },
+    "q021": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1491.31,
+        "p50_ms": 1564.42,
+        "p95_ms": 1630.23,
+        "p99_ms": 1636.08,
+        "max_ms": 1637.54,
+        "mean_ms": 1564.42
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1445.36,
+        "p50_ms": 1524.56,
+        "p95_ms": 1595.84,
+        "p99_ms": 1602.18,
+        "max_ms": 1603.76,
+        "mean_ms": 1524.56
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "database transaction isolation levels explained",
+      "category": "databases_storage"
+    },
+    "q022": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1266.62,
+        "p50_ms": 2205.29,
+        "p95_ms": 3050.09,
+        "p99_ms": 3125.19,
+        "max_ms": 3143.96,
+        "mean_ms": 2205.29
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1218.67,
+        "p50_ms": 2167.4,
+        "p95_ms": 3021.26,
+        "p99_ms": 3097.16,
+        "max_ms": 3116.13,
+        "mean_ms": 2167.4
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "mysql explain query index",
+      "category": "databases_storage"
+    },
+    "q023": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1110.71,
+        "p50_ms": 1209.34,
+        "p95_ms": 1298.1,
+        "p99_ms": 1305.99,
+        "max_ms": 1307.96,
+        "mean_ms": 1209.34
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1080.23,
+        "p50_ms": 1177.87,
+        "p95_ms": 1265.75,
+        "p99_ms": 1273.56,
+        "max_ms": 1275.51,
+        "mean_ms": 1177.87
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "redis persistence rdb aof",
+      "category": "databases_storage"
+    },
+    "q024": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1272.07,
+        "p50_ms": 1449.67,
+        "p95_ms": 1609.51,
+        "p99_ms": 1623.72,
+        "max_ms": 1627.27,
+        "mean_ms": 1449.67
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1245.61,
+        "p50_ms": 1416.04,
+        "p95_ms": 1569.43,
+        "p99_ms": 1583.06,
+        "max_ms": 1586.47,
+        "mean_ms": 1416.04
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "sqlite wal mode checkpoint",
+      "category": "databases_storage"
+    },
+    "q025": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 981.18,
+        "p50_ms": 1831.92,
+        "p95_ms": 2597.59,
+        "p99_ms": 2665.65,
+        "max_ms": 2682.66,
+        "mean_ms": 1831.92
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 951.99,
+        "p50_ms": 1799.47,
+        "p95_ms": 2562.21,
+        "p99_ms": 2630.01,
+        "max_ms": 2646.96,
+        "mean_ms": 1799.47
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "postgresql index only scan",
+      "category": "databases_storage"
+    },
+    "q026": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1708.99,
+        "p50_ms": 1950.41,
+        "p95_ms": 2167.68,
+        "p99_ms": 2186.99,
+        "max_ms": 2191.82,
+        "mean_ms": 1950.41
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1682.1,
+        "p50_ms": 1900.36,
+        "p95_ms": 2096.79,
+        "p99_ms": 2114.25,
+        "max_ms": 2118.62,
+        "mean_ms": 1900.36
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "mongodb aggregation lookup pipeline",
+      "category": "databases_storage"
+    },
+    "q027": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 2668.51,
+        "p50_ms": 2910.35,
+        "p95_ms": 3128.01,
+        "p99_ms": 3147.35,
+        "max_ms": 3152.19,
+        "mean_ms": 2910.35
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 2467.64,
+        "p50_ms": 2794.06,
+        "p95_ms": 3087.85,
+        "p99_ms": 3113.96,
+        "max_ms": 3120.49,
+        "mean_ms": 2794.06
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "duckdb parquet query performance",
+      "category": "databases_storage"
+    },
+    "q028": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1525.3,
+        "p50_ms": 1958.6,
+        "p95_ms": 2348.57,
+        "p99_ms": 2383.23,
+        "max_ms": 2391.9,
+        "mean_ms": 1958.6
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1505.05,
+        "p50_ms": 1929.36,
+        "p95_ms": 2311.24,
+        "p99_ms": 2345.18,
+        "max_ms": 2353.67,
+        "mean_ms": 1929.36
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "data warehouse star schema snowflake schema",
+      "category": "databases_storage"
+    },
+    "q029": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1105.6,
+        "p50_ms": 1928.74,
+        "p95_ms": 2669.58,
+        "p99_ms": 2735.43,
+        "max_ms": 2751.89,
+        "mean_ms": 1928.74
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1078.37,
+        "p50_ms": 1892.27,
+        "p95_ms": 2624.79,
+        "p99_ms": 2689.9,
+        "max_ms": 2706.18,
+        "mean_ms": 1892.27
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "lsm tree vs b tree storage engine",
+      "category": "databases_storage"
+    },
+    "q030": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1062.81,
+        "p50_ms": 1780.35,
+        "p95_ms": 2426.13,
+        "p99_ms": 2483.53,
+        "max_ms": 2497.88,
+        "mean_ms": 1780.35
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1038.01,
+        "p50_ms": 1739.13,
+        "p95_ms": 2370.14,
+        "p99_ms": 2426.23,
+        "max_ms": 2440.25,
+        "mean_ms": 1739.13
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "sql injection prepared statements prevention",
+      "category": "databases_storage"
+    },
+    "q031": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1016.14,
+        "p50_ms": 1734.82,
+        "p95_ms": 2381.62,
+        "p99_ms": 2439.12,
+        "max_ms": 2453.49,
+        "mean_ms": 1734.81
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 988.96,
+        "p50_ms": 1696.24,
+        "p95_ms": 2332.78,
+        "p99_ms": 2389.36,
+        "max_ms": 2403.51,
+        "mean_ms": 1696.24
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "photosynthesis light dependent reactions",
+      "category": "science_math"
+    },
+    "q032": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1110.51,
+        "p50_ms": 1627.97,
+        "p95_ms": 2093.67,
+        "p99_ms": 2135.07,
+        "max_ms": 2145.42,
+        "mean_ms": 1627.97
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1084.67,
+        "p50_ms": 1577.79,
+        "p95_ms": 2021.59,
+        "p99_ms": 2061.04,
+        "max_ms": 2070.9,
+        "mean_ms": 1577.79
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "crispr cas9 gene editing mechanism",
+      "category": "science_math"
+    },
+    "q033": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1549.44,
+        "p50_ms": 1764.39,
+        "p95_ms": 1957.85,
+        "p99_ms": 1975.05,
+        "max_ms": 1979.35,
+        "mean_ms": 1764.39
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1519.4,
+        "p50_ms": 1653.09,
+        "p95_ms": 1773.4,
+        "p99_ms": 1784.1,
+        "max_ms": 1786.77,
+        "mean_ms": 1653.09
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "bayes theorem conditional probability examples",
+      "category": "science_math"
+    },
+    "q034": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1458.52,
+        "p50_ms": 1893.15,
+        "p95_ms": 2284.33,
+        "p99_ms": 2319.1,
+        "max_ms": 2327.79,
+        "mean_ms": 1893.15
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1433.84,
+        "p50_ms": 1808.38,
+        "p95_ms": 2145.46,
+        "p99_ms": 2175.42,
+        "max_ms": 2182.91,
+        "mean_ms": 1808.38
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "standard model of particle physics particles",
+      "category": "science_math"
+    },
+    "q035": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1989.51,
+        "p50_ms": 2177.81,
+        "p95_ms": 2347.28,
+        "p99_ms": 2362.34,
+        "max_ms": 2366.11,
+        "mean_ms": 2177.81
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1922.0,
+        "p50_ms": 2130.85,
+        "p95_ms": 2318.81,
+        "p99_ms": 2335.52,
+        "max_ms": 2339.7,
+        "mean_ms": 2130.85
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "plate tectonics subduction zone",
+      "category": "science_math"
+    },
+    "q036": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1529.44,
+        "p50_ms": 1710.55,
+        "p95_ms": 1873.55,
+        "p99_ms": 1888.04,
+        "max_ms": 1891.66,
+        "mean_ms": 1710.55
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1495.75,
+        "p50_ms": 1672.54,
+        "p95_ms": 1831.65,
+        "p99_ms": 1845.79,
+        "max_ms": 1849.33,
+        "mean_ms": 1672.54
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "entropy second law thermodynamics",
+      "category": "science_math"
+    },
+    "q037": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 2241.94,
+        "p50_ms": 2265.14,
+        "p95_ms": 2286.01,
+        "p99_ms": 2287.87,
+        "max_ms": 2288.33,
+        "mean_ms": 2265.14
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 2205.99,
+        "p50_ms": 2234.81,
+        "p95_ms": 2260.76,
+        "p99_ms": 2263.06,
+        "max_ms": 2263.64,
+        "mean_ms": 2234.81
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "pythagorean theorem proof",
+      "category": "science_math"
+    },
+    "q038": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1291.64,
+        "p50_ms": 1582.46,
+        "p95_ms": 1844.2,
+        "p99_ms": 1867.46,
+        "max_ms": 1873.28,
+        "mean_ms": 1582.46
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1269.42,
+        "p50_ms": 1534.47,
+        "p95_ms": 1773.01,
+        "p99_ms": 1794.21,
+        "max_ms": 1799.51,
+        "mean_ms": 1534.47
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "black hole event horizon information paradox",
+      "category": "science_math"
+    },
+    "q039": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 2221.5,
+        "p50_ms": 2290.63,
+        "p95_ms": 2352.85,
+        "p99_ms": 2358.38,
+        "max_ms": 2359.76,
+        "mean_ms": 2290.63
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 2195.49,
+        "p50_ms": 2257.87,
+        "p95_ms": 2314.01,
+        "p99_ms": 2319.0,
+        "max_ms": 2320.25,
+        "mean_ms": 2257.87
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "mrna vaccine mechanism",
+      "category": "science_math"
+    },
+    "q040": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1435.06,
+        "p50_ms": 2285.34,
+        "p95_ms": 3050.58,
+        "p99_ms": 3118.6,
+        "max_ms": 3135.61,
+        "mean_ms": 2285.34
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1403.98,
+        "p50_ms": 2256.33,
+        "p95_ms": 3023.44,
+        "p99_ms": 3091.63,
+        "max_ms": 3108.68,
+        "mean_ms": 2256.33
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "superconductivity bcs theory",
+      "category": "science_math"
+    },
+    "q041": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1430.18,
+        "p50_ms": 1948.43,
+        "p95_ms": 2414.86,
+        "p99_ms": 2456.32,
+        "max_ms": 2466.69,
+        "mean_ms": 1948.43
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1355.94,
+        "p50_ms": 1893.88,
+        "p95_ms": 2378.02,
+        "p99_ms": 2421.05,
+        "max_ms": 2431.81,
+        "mean_ms": 1893.88
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "wikipedia ada lovelace",
+      "category": "history_society"
+    },
+    "q042": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1410.29,
+        "p50_ms": 1977.65,
+        "p95_ms": 2488.28,
+        "p99_ms": 2533.67,
+        "max_ms": 2545.02,
+        "mean_ms": 1977.65
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1376.93,
+        "p50_ms": 1911.72,
+        "p95_ms": 2393.04,
+        "p99_ms": 2435.82,
+        "max_ms": 2446.52,
+        "mean_ms": 1911.72
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "industrial revolution steam engine history",
+      "category": "history_society"
+    },
+    "q043": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1562.29,
+        "p50_ms": 1624.11,
+        "p95_ms": 1679.74,
+        "p99_ms": 1684.68,
+        "max_ms": 1685.92,
+        "mean_ms": 1624.11
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1516.63,
+        "p50_ms": 1585.83,
+        "p95_ms": 1648.1,
+        "p99_ms": 1653.64,
+        "max_ms": 1655.02,
+        "mean_ms": 1585.83
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "silk road trade routes history",
+      "category": "history_society"
+    },
+    "q044": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1526.54,
+        "p50_ms": 2040.49,
+        "p95_ms": 2503.05,
+        "p99_ms": 2544.17,
+        "max_ms": 2554.45,
+        "mean_ms": 2040.49
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1507.01,
+        "p50_ms": 2001.8,
+        "p95_ms": 2447.11,
+        "p99_ms": 2486.69,
+        "max_ms": 2496.59,
+        "mean_ms": 2001.8
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "magna carta 1215 summary",
+      "category": "history_society"
+    },
+    "q045": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 3027.58,
+        "p50_ms": 3084.97,
+        "p95_ms": 3136.61,
+        "p99_ms": 3141.2,
+        "max_ms": 3142.35,
+        "mean_ms": 3084.97
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 2975.17,
+        "p50_ms": 3043.24,
+        "p95_ms": 3104.5,
+        "p99_ms": 3109.95,
+        "max_ms": 3111.31,
+        "mean_ms": 3043.24
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "apollo 11 moon landing timeline",
+      "category": "history_society"
+    },
+    "q046": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1737.72,
+        "p50_ms": 1957.61,
+        "p95_ms": 2155.5,
+        "p99_ms": 2173.09,
+        "max_ms": 2177.49,
+        "mean_ms": 1957.61
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1707.87,
+        "p50_ms": 1913.47,
+        "p95_ms": 2098.52,
+        "p99_ms": 2114.97,
+        "max_ms": 2119.08,
+        "mean_ms": 1913.47
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "printing press johannes gutenberg",
+      "category": "history_society"
+    },
+    "q047": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1639.88,
+        "p50_ms": 2069.64,
+        "p95_ms": 2456.41,
+        "p99_ms": 2490.79,
+        "max_ms": 2499.39,
+        "mean_ms": 2069.64
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1604.54,
+        "p50_ms": 2030.4,
+        "p95_ms": 2413.68,
+        "p99_ms": 2447.75,
+        "max_ms": 2456.27,
+        "mean_ms": 2030.4
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "renaissance art history florence",
+      "category": "history_society"
+    },
+    "q048": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1305.75,
+        "p50_ms": 1532.28,
+        "p95_ms": 1736.15,
+        "p99_ms": 1754.27,
+        "max_ms": 1758.8,
+        "mean_ms": 1532.28
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1188.27,
+        "p50_ms": 1458.12,
+        "p95_ms": 1700.99,
+        "p99_ms": 1722.58,
+        "max_ms": 1727.98,
+        "mean_ms": 1458.12
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "cold war berlin wall history",
+      "category": "history_society"
+    },
+    "q049": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1195.88,
+        "p50_ms": 1205.85,
+        "p95_ms": 1214.82,
+        "p99_ms": 1215.62,
+        "max_ms": 1215.82,
+        "mean_ms": 1205.85
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1163.19,
+        "p50_ms": 1176.82,
+        "p95_ms": 1189.09,
+        "p99_ms": 1190.18,
+        "max_ms": 1190.45,
+        "mean_ms": 1176.82
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "ancient rome republic government",
+      "category": "history_society"
+    },
+    "q050": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1382.41,
+        "p50_ms": 2285.89,
+        "p95_ms": 3099.01,
+        "p99_ms": 3171.29,
+        "max_ms": 3189.36,
+        "mean_ms": 2285.89
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1343.67,
+        "p50_ms": 2243.87,
+        "p95_ms": 3054.05,
+        "p99_ms": 3126.07,
+        "max_ms": 3144.07,
+        "mean_ms": 2243.87
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "meiji restoration japan history",
+      "category": "history_society"
+    },
+    "q051": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1247.24,
+        "p50_ms": 1281.49,
+        "p95_ms": 1312.31,
+        "p99_ms": 1315.05,
+        "max_ms": 1315.73,
+        "mean_ms": 1281.49
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1197.81,
+        "p50_ms": 1244.09,
+        "p95_ms": 1285.73,
+        "p99_ms": 1289.43,
+        "max_ms": 1290.36,
+        "mean_ms": 1244.09
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "mount everest elevation location",
+      "category": "geography_places"
+    },
+    "q052": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1071.71,
+        "p50_ms": 1396.39,
+        "p95_ms": 1688.6,
+        "p99_ms": 1714.58,
+        "max_ms": 1721.07,
+        "mean_ms": 1396.39
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1038.61,
+        "p50_ms": 1362.85,
+        "p95_ms": 1654.67,
+        "p99_ms": 1680.61,
+        "max_ms": 1687.09,
+        "mean_ms": 1362.85
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "amazon river length countries",
+      "category": "geography_places"
+    },
+    "q053": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1100.31,
+        "p50_ms": 1362.39,
+        "p95_ms": 1598.26,
+        "p99_ms": 1619.23,
+        "max_ms": 1624.47,
+        "mean_ms": 1362.39
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1055.88,
+        "p50_ms": 1327.2,
+        "p95_ms": 1571.38,
+        "p99_ms": 1593.08,
+        "max_ms": 1598.51,
+        "mean_ms": 1327.2
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "sahara desert climate geography",
+      "category": "geography_places"
+    },
+    "q054": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1034.94,
+        "p50_ms": 2093.72,
+        "p95_ms": 3046.62,
+        "p99_ms": 3131.32,
+        "max_ms": 3152.5,
+        "mean_ms": 2093.72
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1000.58,
+        "p50_ms": 2053.18,
+        "p95_ms": 3000.52,
+        "p99_ms": 3084.73,
+        "max_ms": 3105.78,
+        "mean_ms": 2053.18
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "great barrier reef australia",
+      "category": "geography_places"
+    },
+    "q055": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1194.81,
+        "p50_ms": 1238.29,
+        "p95_ms": 1277.42,
+        "p99_ms": 1280.9,
+        "max_ms": 1281.77,
+        "mean_ms": 1238.29
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1153.57,
+        "p50_ms": 1180.8,
+        "p95_ms": 1205.32,
+        "p99_ms": 1207.5,
+        "max_ms": 1208.04,
+        "mean_ms": 1180.8
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "nile river delta geography",
+      "category": "geography_places"
+    },
+    "q056": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1523.24,
+        "p50_ms": 1852.99,
+        "p95_ms": 2149.76,
+        "p99_ms": 2176.14,
+        "max_ms": 2182.73,
+        "mean_ms": 1852.99
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1494.62,
+        "p50_ms": 1814.94,
+        "p95_ms": 2103.23,
+        "p99_ms": 2128.85,
+        "max_ms": 2135.26,
+        "mean_ms": 1814.94
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "antarctica research stations",
+      "category": "geography_places"
+    },
+    "q057": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1858.58,
+        "p50_ms": 2356.85,
+        "p95_ms": 2805.28,
+        "p99_ms": 2845.14,
+        "max_ms": 2855.11,
+        "mean_ms": 2356.85
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1836.28,
+        "p50_ms": 2320.74,
+        "p95_ms": 2756.74,
+        "p99_ms": 2795.5,
+        "max_ms": 2805.19,
+        "mean_ms": 2320.74
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "japan prefectures map",
+      "category": "geography_places"
+    },
+    "q058": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1298.52,
+        "p50_ms": 1336.32,
+        "p95_ms": 1370.33,
+        "p99_ms": 1373.35,
+        "max_ms": 1374.11,
+        "mean_ms": 1336.32
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1248.7,
+        "p50_ms": 1300.35,
+        "p95_ms": 1346.83,
+        "p99_ms": 1350.96,
+        "max_ms": 1351.99,
+        "mean_ms": 1300.35
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "suez canal mediterranean red sea",
+      "category": "geography_places"
+    },
+    "q059": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1467.72,
+        "p50_ms": 1847.81,
+        "p95_ms": 2189.89,
+        "p99_ms": 2220.3,
+        "max_ms": 2227.9,
+        "mean_ms": 1847.81
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1416.29,
+        "p50_ms": 1812.84,
+        "p95_ms": 2169.73,
+        "p99_ms": 2201.46,
+        "max_ms": 2209.39,
+        "mean_ms": 1812.84
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "pacific ring of fire volcanoes",
+      "category": "geography_places"
+    },
+    "q060": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1323.93,
+        "p50_ms": 1572.8,
+        "p95_ms": 1796.77,
+        "p99_ms": 1816.68,
+        "max_ms": 1821.66,
+        "mean_ms": 1572.8
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1303.09,
+        "p50_ms": 1549.08,
+        "p95_ms": 1770.47,
+        "p99_ms": 1790.15,
+        "max_ms": 1795.07,
+        "mean_ms": 1549.08
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "grand canyon geologic formation",
+      "category": "geography_places"
+    },
+    "q061": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1902.27,
+        "p50_ms": 2268.53,
+        "p95_ms": 2598.17,
+        "p99_ms": 2627.47,
+        "max_ms": 2634.8,
+        "mean_ms": 2268.53
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1841.85,
+        "p50_ms": 2226.88,
+        "p95_ms": 2573.4,
+        "p99_ms": 2604.2,
+        "max_ms": 2611.9,
+        "mean_ms": 2226.88
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "world health organization air quality guidelines",
+      "category": "health_medicine"
+    },
+    "q062": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1637.83,
+        "p50_ms": 2095.85,
+        "p95_ms": 2508.06,
+        "p99_ms": 2544.7,
+        "max_ms": 2553.86,
+        "mean_ms": 2095.85
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1618.82,
+        "p50_ms": 2045.3,
+        "p95_ms": 2429.14,
+        "p99_ms": 2463.26,
+        "max_ms": 2471.79,
+        "mean_ms": 2045.3
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "cpr compression rate guidelines",
+      "category": "health_medicine"
+    },
+    "q063": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1761.71,
+        "p50_ms": 1779.68,
+        "p95_ms": 1795.84,
+        "p99_ms": 1797.28,
+        "max_ms": 1797.64,
+        "mean_ms": 1779.68
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1734.48,
+        "p50_ms": 1745.77,
+        "p95_ms": 1755.93,
+        "p99_ms": 1756.83,
+        "max_ms": 1757.06,
+        "mean_ms": 1745.77
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "vitamin d deficiency symptoms",
+      "category": "health_medicine"
+    },
+    "q064": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1789.0,
+        "p50_ms": 1928.42,
+        "p95_ms": 2053.9,
+        "p99_ms": 2065.05,
+        "max_ms": 2067.84,
+        "mean_ms": 1928.42
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1769.7,
+        "p50_ms": 1902.86,
+        "p95_ms": 2022.7,
+        "p99_ms": 2033.36,
+        "max_ms": 2036.02,
+        "mean_ms": 1902.86
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "antibiotic resistance mechanisms",
+      "category": "health_medicine"
+    },
+    "q065": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 3106.97,
+        "p50_ms": 3125.81,
+        "p95_ms": 3142.77,
+        "p99_ms": 3144.27,
+        "max_ms": 3144.65,
+        "mean_ms": 3125.81
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 3086.48,
+        "p50_ms": 3096.39,
+        "p95_ms": 3105.3,
+        "p99_ms": 3106.09,
+        "max_ms": 3106.29,
+        "mean_ms": 3096.39
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "sleep hygiene recommendations",
+      "category": "health_medicine"
+    },
+    "q066": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 966.7,
+        "p50_ms": 1553.84,
+        "p95_ms": 2082.28,
+        "p99_ms": 2129.25,
+        "max_ms": 2140.99,
+        "mean_ms": 1553.84
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 931.16,
+        "p50_ms": 1516.24,
+        "p95_ms": 2042.81,
+        "p99_ms": 2089.62,
+        "max_ms": 2101.32,
+        "mean_ms": 1516.24
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "hypertension blood pressure categories",
+      "category": "health_medicine"
+    },
+    "q067": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1115.03,
+        "p50_ms": 1268.12,
+        "p95_ms": 1405.91,
+        "p99_ms": 1418.16,
+        "max_ms": 1421.22,
+        "mean_ms": 1268.12
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1081.77,
+        "p50_ms": 1203.76,
+        "p95_ms": 1313.55,
+        "p99_ms": 1323.31,
+        "max_ms": 1325.75,
+        "mean_ms": 1203.76
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "influenza vs common cold symptoms",
+      "category": "health_medicine"
+    },
+    "q068": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1115.47,
+        "p50_ms": 1171.35,
+        "p95_ms": 1221.64,
+        "p99_ms": 1226.11,
+        "max_ms": 1227.23,
+        "mean_ms": 1171.35
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1092.35,
+        "p50_ms": 1140.17,
+        "p95_ms": 1183.22,
+        "p99_ms": 1187.04,
+        "max_ms": 1188.0,
+        "mean_ms": 1140.17
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "physical therapy knee rehabilitation exercises",
+      "category": "health_medicine"
+    },
+    "q069": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 965.22,
+        "p50_ms": 1214.21,
+        "p95_ms": 1438.3,
+        "p99_ms": 1458.22,
+        "max_ms": 1463.2,
+        "mean_ms": 1214.21
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 931.91,
+        "p50_ms": 1181.38,
+        "p95_ms": 1405.91,
+        "p99_ms": 1425.87,
+        "max_ms": 1430.86,
+        "mean_ms": 1181.38
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "clinical trial phases explained",
+      "category": "health_medicine"
+    },
+    "q070": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1256.14,
+        "p50_ms": 1311.38,
+        "p95_ms": 1361.1,
+        "p99_ms": 1365.52,
+        "max_ms": 1366.62,
+        "mean_ms": 1311.38
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1227.08,
+        "p50_ms": 1279.48,
+        "p95_ms": 1326.64,
+        "p99_ms": 1330.83,
+        "max_ms": 1331.88,
+        "mean_ms": 1279.48
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "nutrition dietary fiber guidelines",
+      "category": "health_medicine"
+    },
+    "q071": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1474.0,
+        "p50_ms": 1493.39,
+        "p95_ms": 1510.84,
+        "p99_ms": 1512.39,
+        "max_ms": 1512.78,
+        "mean_ms": 1493.39
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1437.68,
+        "p50_ms": 1460.82,
+        "p95_ms": 1481.65,
+        "p99_ms": 1483.5,
+        "max_ms": 1483.96,
+        "mean_ms": 1460.82
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "東京 天気",
+      "category": "languages_culture"
+    },
+    "q072": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1295.88,
+        "p50_ms": 1458.6,
+        "p95_ms": 1605.04,
+        "p99_ms": 1618.06,
+        "max_ms": 1621.31,
+        "mean_ms": 1458.6
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1274.6,
+        "p50_ms": 1427.08,
+        "p95_ms": 1564.31,
+        "p99_ms": 1576.51,
+        "max_ms": 1579.56,
+        "mean_ms": 1427.08
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "café résumé guide",
+      "category": "languages_culture"
+    },
+    "q073": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1334.35,
+        "p50_ms": 1366.87,
+        "p95_ms": 1396.13,
+        "p99_ms": 1398.73,
+        "max_ms": 1399.38,
+        "mean_ms": 1366.87
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1291.17,
+        "p50_ms": 1317.79,
+        "p95_ms": 1341.74,
+        "p99_ms": 1343.87,
+        "max_ms": 1344.4,
+        "mean_ms": 1317.79
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "español conjugación verbos irregulares",
+      "category": "languages_culture"
+    },
+    "q074": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1686.86,
+        "p50_ms": 1711.62,
+        "p95_ms": 1733.91,
+        "p99_ms": 1735.89,
+        "max_ms": 1736.39,
+        "mean_ms": 1711.62
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1638.78,
+        "p50_ms": 1669.18,
+        "p95_ms": 1696.54,
+        "p99_ms": 1698.97,
+        "max_ms": 1699.58,
+        "mean_ms": 1669.18
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "deutsche grammatik artikel akkusativ",
+      "category": "languages_culture"
+    },
+    "q075": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1237.37,
+        "p50_ms": 1643.53,
+        "p95_ms": 2009.08,
+        "p99_ms": 2041.58,
+        "max_ms": 2049.7,
+        "mean_ms": 1643.53
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1195.29,
+        "p50_ms": 1610.47,
+        "p95_ms": 1984.14,
+        "p99_ms": 2017.36,
+        "max_ms": 2025.66,
+        "mean_ms": 1610.47
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "unicode utf-8 normalization forms",
+      "category": "languages_culture"
+    },
+    "q076": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1100.53,
+        "p50_ms": 1250.22,
+        "p95_ms": 1384.95,
+        "p99_ms": 1396.93,
+        "max_ms": 1399.92,
+        "mean_ms": 1250.22
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1072.49,
+        "p50_ms": 1216.8,
+        "p95_ms": 1346.68,
+        "p99_ms": 1358.22,
+        "max_ms": 1361.11,
+        "mean_ms": 1216.8
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "arabic calligraphy history styles",
+      "category": "languages_culture"
+    },
+    "q077": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1149.19,
+        "p50_ms": 1381.62,
+        "p95_ms": 1590.81,
+        "p99_ms": 1609.4,
+        "max_ms": 1614.05,
+        "mean_ms": 1381.62
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1115.22,
+        "p50_ms": 1354.18,
+        "p95_ms": 1569.24,
+        "p99_ms": 1588.36,
+        "max_ms": 1593.14,
+        "mean_ms": 1354.18
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "japanese hiragana katakana chart",
+      "category": "languages_culture"
+    },
+    "q078": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1202.47,
+        "p50_ms": 1288.56,
+        "p95_ms": 1366.04,
+        "p99_ms": 1372.93,
+        "max_ms": 1374.65,
+        "mean_ms": 1288.56
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1164.76,
+        "p50_ms": 1253.74,
+        "p95_ms": 1333.83,
+        "p99_ms": 1340.95,
+        "max_ms": 1342.73,
+        "mean_ms": 1253.74
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "french revolution literature victor hugo",
+      "category": "languages_culture"
+    },
+    "q079": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1153.36,
+        "p50_ms": 1802.94,
+        "p95_ms": 2387.56,
+        "p99_ms": 2439.53,
+        "max_ms": 2452.52,
+        "mean_ms": 1802.94
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1133.29,
+        "p50_ms": 1777.61,
+        "p95_ms": 2357.5,
+        "p99_ms": 2409.04,
+        "max_ms": 2421.93,
+        "mean_ms": 1777.61
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "classical music symphony form",
+      "category": "languages_culture"
+    },
+    "q080": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1198.0,
+        "p50_ms": 1241.62,
+        "p95_ms": 1280.87,
+        "p99_ms": 1284.36,
+        "max_ms": 1285.23,
+        "mean_ms": 1241.62
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1178.95,
+        "p50_ms": 1217.02,
+        "p95_ms": 1251.28,
+        "p99_ms": 1254.33,
+        "max_ms": 1255.09,
+        "mean_ms": 1217.02
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "world poetry day unesco",
+      "category": "languages_culture"
+    },
+    "q081": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1637.99,
+        "p50_ms": 2686.66,
+        "p95_ms": 3630.46,
+        "p99_ms": 3714.36,
+        "max_ms": 3735.33,
+        "mean_ms": 2686.66
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1617.36,
+        "p50_ms": 2653.3,
+        "p95_ms": 3585.64,
+        "p99_ms": 3668.51,
+        "max_ms": 3689.23,
+        "mean_ms": 2653.3
+      },
+      "backends_used_counts": {
+        "ddg_html": 1,
+        "searxng": 1
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "how to reset wifi router admin password",
+      "category": "howto_troubleshooting"
+    },
+    "q082": {
+      "rows": 2,
+      "ok": 1,
+      "errors": 1,
+      "success_rate_pct": 50.0,
+      "error_rate_pct": 50.0,
+      "error_codes": {
+        "CAPTCHA": 1
+      },
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1787.83,
+        "p50_ms": 3375.62,
+        "p95_ms": 4804.64,
+        "p99_ms": 4931.66,
+        "max_ms": 4963.42,
+        "mean_ms": 3375.62
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1761.4,
+        "p50_ms": 3346.85,
+        "p95_ms": 4773.76,
+        "p99_ms": 4900.59,
+        "max_ms": 4932.3,
+        "mean_ms": 3346.85
+      },
+      "backends_used_counts": {
+        "searxng": 1
+      },
+      "backends_failed_counts": {
+        "ddg_html": 1,
+        "ddg_lite": 1
+      },
+      "failed_hops": 3,
+      "retry_hops": 2,
+      "recovered_rows": 0,
+      "query": "how to fix leaked faucet washer",
+      "category": "howto_troubleshooting"
+    },
+    "q083": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 2438.63,
+        "p50_ms": 2870.23,
+        "p95_ms": 3258.66,
+        "p99_ms": 3293.19,
+        "max_ms": 3301.82,
+        "mean_ms": 2870.23
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 2303.53,
+        "p50_ms": 2728.78,
+        "p95_ms": 3111.51,
+        "p99_ms": 3145.53,
+        "max_ms": 3154.03,
+        "mean_ms": 2728.78
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "how to calibrate a kitchen scale",
+      "category": "howto_troubleshooting"
+    },
+    "q084": {
+      "rows": 2,
+      "ok": 1,
+      "errors": 1,
+      "success_rate_pct": 50.0,
+      "error_rate_pct": 50.0,
+      "error_codes": {
+        "CAPTCHA": 1
+      },
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1933.05,
+        "p50_ms": 3453.1,
+        "p95_ms": 4821.15,
+        "p99_ms": 4942.76,
+        "max_ms": 4973.16,
+        "mean_ms": 3453.11
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1816.67,
+        "p50_ms": 3371.6,
+        "p95_ms": 4771.04,
+        "p99_ms": 4895.43,
+        "max_ms": 4926.53,
+        "mean_ms": 3371.6
+      },
+      "backends_used_counts": {
+        "searxng": 1
+      },
+      "backends_failed_counts": {
+        "ddg_html": 1,
+        "ddg_lite": 1
+      },
+      "failed_hops": 3,
+      "retry_hops": 2,
+      "recovered_rows": 0,
+      "query": "how to jump start a car safely",
+      "category": "howto_troubleshooting"
+    },
+    "q085": {
+      "rows": 2,
+      "ok": 1,
+      "errors": 1,
+      "success_rate_pct": 50.0,
+      "error_rate_pct": 50.0,
+      "error_codes": {
+        "CAPTCHA": 1
+      },
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1696.23,
+        "p50_ms": 3334.0,
+        "p95_ms": 4807.99,
+        "p99_ms": 4939.01,
+        "max_ms": 4971.77,
+        "mean_ms": 3334.0
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1663.78,
+        "p50_ms": 3298.41,
+        "p95_ms": 4769.59,
+        "p99_ms": 4900.36,
+        "max_ms": 4933.05,
+        "mean_ms": 3298.41
+      },
+      "backends_used_counts": {
+        "searxng": 1
+      },
+      "backends_failed_counts": {
+        "ddg_html": 1,
+        "ddg_lite": 1
+      },
+      "failed_hops": 3,
+      "retry_hops": 2,
+      "recovered_rows": 0,
+      "query": "how to remove red wine stain carpet",
+      "category": "howto_troubleshooting"
+    },
+    "q086": {
+      "rows": 2,
+      "ok": 1,
+      "errors": 1,
+      "success_rate_pct": 50.0,
+      "error_rate_pct": 50.0,
+      "error_codes": {
+        "CAPTCHA": 1
+      },
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1532.45,
+        "p50_ms": 3322.72,
+        "p95_ms": 4933.96,
+        "p99_ms": 5077.18,
+        "max_ms": 5112.99,
+        "mean_ms": 3322.72
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1489.3,
+        "p50_ms": 3259.43,
+        "p95_ms": 4852.54,
+        "p99_ms": 4994.15,
+        "max_ms": 5029.55,
+        "mean_ms": 3259.43
+      },
+      "backends_used_counts": {
+        "searxng": 1
+      },
+      "backends_failed_counts": {
+        "ddg_html": 1,
+        "ddg_lite": 1
+      },
+      "failed_hops": 3,
+      "retry_hops": 2,
+      "recovered_rows": 0,
+      "query": "how to check bicycle brake pads",
+      "category": "howto_troubleshooting"
+    },
+    "q087": {
+      "rows": 2,
+      "ok": 1,
+      "errors": 1,
+      "success_rate_pct": 50.0,
+      "error_rate_pct": 50.0,
+      "error_codes": {
+        "CAPTCHA": 1
+      },
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1649.6,
+        "p50_ms": 3356.33,
+        "p95_ms": 4892.39,
+        "p99_ms": 5028.93,
+        "max_ms": 5063.06,
+        "mean_ms": 3356.33
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1608.96,
+        "p50_ms": 3271.07,
+        "p95_ms": 4766.96,
+        "p99_ms": 4899.93,
+        "max_ms": 4933.17,
+        "mean_ms": 3271.07
+      },
+      "backends_used_counts": {
+        "searxng": 1
+      },
+      "backends_failed_counts": {
+        "ddg_html": 1,
+        "ddg_lite": 1
+      },
+      "failed_hops": 3,
+      "retry_hops": 2,
+      "recovered_rows": 0,
+      "query": "how to sew a button by hand",
+      "category": "howto_troubleshooting"
+    },
+    "q088": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1634.19,
+        "p50_ms": 1795.62,
+        "p95_ms": 1940.92,
+        "p99_ms": 1953.83,
+        "max_ms": 1957.06,
+        "mean_ms": 1795.62
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1593.72,
+        "p50_ms": 1744.67,
+        "p95_ms": 1880.52,
+        "p99_ms": 1892.6,
+        "max_ms": 1895.62,
+        "mean_ms": 1744.67
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "how to test smoke detector",
+      "category": "howto_troubleshooting"
+    },
+    "q089": {
+      "rows": 2,
+      "ok": 1,
+      "errors": 1,
+      "success_rate_pct": 50.0,
+      "error_rate_pct": 50.0,
+      "error_codes": {
+        "CAPTCHA": 1
+      },
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 2216.29,
+        "p50_ms": 3589.99,
+        "p95_ms": 4826.31,
+        "p99_ms": 4936.21,
+        "max_ms": 4963.68,
+        "mean_ms": 3589.99
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 2191.44,
+        "p50_ms": 3564.62,
+        "p95_ms": 4800.48,
+        "p99_ms": 4910.34,
+        "max_ms": 4937.8,
+        "mean_ms": 3564.62
+      },
+      "backends_used_counts": {
+        "searxng": 1
+      },
+      "backends_failed_counts": {
+        "ddg_html": 1,
+        "ddg_lite": 1
+      },
+      "failed_hops": 3,
+      "retry_hops": 1,
+      "recovered_rows": 0,
+      "query": "how to sharpen kitchen knives whetstone",
+      "category": "howto_troubleshooting"
+    },
+    "q090": {
+      "rows": 2,
+      "ok": 1,
+      "errors": 1,
+      "success_rate_pct": 50.0,
+      "error_rate_pct": 50.0,
+      "error_codes": {
+        "CAPTCHA": 1
+      },
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1773.95,
+        "p50_ms": 3366.81,
+        "p95_ms": 4800.37,
+        "p99_ms": 4927.8,
+        "max_ms": 4959.66,
+        "mean_ms": 3366.8
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1728.81,
+        "p50_ms": 3329.09,
+        "p95_ms": 4769.34,
+        "p99_ms": 4897.36,
+        "max_ms": 4929.37,
+        "mean_ms": 3329.09
+      },
+      "backends_used_counts": {
+        "searxng": 1
+      },
+      "backends_failed_counts": {
+        "ddg_html": 1,
+        "ddg_lite": 1
+      },
+      "failed_hops": 3,
+      "retry_hops": 2,
+      "recovered_rows": 0,
+      "query": "how to build a raised garden bed",
+      "category": "howto_troubleshooting"
+    },
+    "q091": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1206.0,
+        "p50_ms": 1384.68,
+        "p95_ms": 1545.49,
+        "p99_ms": 1559.79,
+        "max_ms": 1563.36,
+        "mean_ms": 1384.68
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1165.62,
+        "p50_ms": 1352.13,
+        "p95_ms": 1519.99,
+        "p99_ms": 1534.91,
+        "max_ms": 1538.64,
+        "mean_ms": 1352.13
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "rfc 9110 http semantics",
+      "category": "government_law"
+    },
+    "q092": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1392.25,
+        "p50_ms": 1512.7,
+        "p95_ms": 1621.1,
+        "p99_ms": 1630.73,
+        "max_ms": 1633.14,
+        "mean_ms": 1512.7
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1351.04,
+        "p50_ms": 1480.59,
+        "p95_ms": 1597.18,
+        "p99_ms": 1607.54,
+        "max_ms": 1610.13,
+        "mean_ms": 1480.59
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "berne convention copyright basics",
+      "category": "government_law"
+    },
+    "q093": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1597.58,
+        "p50_ms": 1898.25,
+        "p95_ms": 2168.85,
+        "p99_ms": 2192.91,
+        "max_ms": 2198.92,
+        "mean_ms": 1898.25
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1572.77,
+        "p50_ms": 1855.77,
+        "p95_ms": 2110.47,
+        "p99_ms": 2133.11,
+        "max_ms": 2138.77,
+        "mean_ms": 1855.77
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "gdpr data subject access request",
+      "category": "government_law"
+    },
+    "q094": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1813.43,
+        "p50_ms": 1819.26,
+        "p95_ms": 1824.52,
+        "p99_ms": 1824.98,
+        "max_ms": 1825.1,
+        "mean_ms": 1819.26
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1779.2,
+        "p50_ms": 1786.78,
+        "p95_ms": 1793.61,
+        "p99_ms": 1794.22,
+        "max_ms": 1794.37,
+        "mean_ms": 1786.78
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "united nations sustainable development goals",
+      "category": "government_law"
+    },
+    "q095": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1245.31,
+        "p50_ms": 1331.07,
+        "p95_ms": 1408.24,
+        "p99_ms": 1415.1,
+        "max_ms": 1416.82,
+        "mean_ms": 1331.07
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1215.08,
+        "p50_ms": 1305.51,
+        "p95_ms": 1386.89,
+        "p99_ms": 1394.12,
+        "max_ms": 1395.93,
+        "mean_ms": 1305.51
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "us constitution first amendment text",
+      "category": "government_law"
+    },
+    "q096": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1302.05,
+        "p50_ms": 1516.47,
+        "p95_ms": 1709.44,
+        "p99_ms": 1726.59,
+        "max_ms": 1730.88,
+        "mean_ms": 1516.47
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1247.9,
+        "p50_ms": 1463.85,
+        "p95_ms": 1658.2,
+        "p99_ms": 1675.48,
+        "max_ms": 1679.8,
+        "mean_ms": 1463.85
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "paris agreement climate treaty summary",
+      "category": "government_law"
+    },
+    "q097": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1395.12,
+        "p50_ms": 1651.75,
+        "p95_ms": 1882.72,
+        "p99_ms": 1903.25,
+        "max_ms": 1908.38,
+        "mean_ms": 1651.75
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1351.48,
+        "p50_ms": 1610.61,
+        "p95_ms": 1843.82,
+        "p99_ms": 1864.55,
+        "max_ms": 1869.73,
+        "mean_ms": 1610.61
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "creative commons licenses explained",
+      "category": "government_law"
+    },
+    "q098": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1401.06,
+        "p50_ms": 1484.49,
+        "p95_ms": 1559.59,
+        "p99_ms": 1566.26,
+        "max_ms": 1567.93,
+        "mean_ms": 1484.49
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1338.56,
+        "p50_ms": 1426.93,
+        "p95_ms": 1506.47,
+        "p99_ms": 1513.54,
+        "max_ms": 1515.31,
+        "mean_ms": 1426.93
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "open source license mit apache gpl compare",
+      "category": "government_law"
+    },
+    "q099": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1635.88,
+        "p50_ms": 1720.85,
+        "p95_ms": 1797.32,
+        "p99_ms": 1804.12,
+        "max_ms": 1805.82,
+        "mean_ms": 1720.85
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1577.69,
+        "p50_ms": 1664.23,
+        "p95_ms": 1742.12,
+        "p99_ms": 1749.04,
+        "max_ms": 1750.77,
+        "mean_ms": 1664.23
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "public domain works copyright term",
+      "category": "government_law"
+    },
+    "q100": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1141.38,
+        "p50_ms": 1304.65,
+        "p95_ms": 1451.59,
+        "p99_ms": 1464.65,
+        "max_ms": 1467.92,
+        "mean_ms": 1304.65
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1113.26,
+        "p50_ms": 1244.2,
+        "p95_ms": 1362.06,
+        "p99_ms": 1372.53,
+        "max_ms": 1375.15,
+        "mean_ms": 1244.2
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "accessibility wcag 2.2 guidelines",
+      "category": "government_law"
+    },
+    "q101": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1604.62,
+        "p50_ms": 1743.91,
+        "p95_ms": 1869.28,
+        "p99_ms": 1880.42,
+        "max_ms": 1883.21,
+        "mean_ms": 1743.91
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1582.19,
+        "p50_ms": 1712.74,
+        "p95_ms": 1830.24,
+        "p99_ms": 1840.69,
+        "max_ms": 1843.3,
+        "mean_ms": 1712.74
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "carbon cycle ocean atmosphere",
+      "category": "environment_agriculture"
+    },
+    "q102": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 2053.99,
+        "p50_ms": 2481.9,
+        "p95_ms": 2867.02,
+        "p99_ms": 2901.25,
+        "max_ms": 2909.81,
+        "mean_ms": 2481.9
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 2026.07,
+        "p50_ms": 2454.01,
+        "p95_ms": 2839.17,
+        "p99_ms": 2873.4,
+        "max_ms": 2881.96,
+        "mean_ms": 2454.01
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "soil erosion prevention methods",
+      "category": "environment_agriculture"
+    },
+    "q103": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1206.8,
+        "p50_ms": 1404.97,
+        "p95_ms": 1583.33,
+        "p99_ms": 1599.19,
+        "max_ms": 1603.15,
+        "mean_ms": 1404.97
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1187.07,
+        "p50_ms": 1379.75,
+        "p95_ms": 1553.16,
+        "p99_ms": 1568.58,
+        "max_ms": 1572.43,
+        "mean_ms": 1379.75
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "renewable energy solar wind storage",
+      "category": "environment_agriculture"
+    },
+    "q104": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1501.26,
+        "p50_ms": 1555.39,
+        "p95_ms": 1604.11,
+        "p99_ms": 1608.44,
+        "max_ms": 1609.52,
+        "mean_ms": 1555.39
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1450.61,
+        "p50_ms": 1518.68,
+        "p95_ms": 1579.94,
+        "p99_ms": 1585.39,
+        "max_ms": 1586.75,
+        "mean_ms": 1518.68
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "crop rotation benefits agriculture",
+      "category": "environment_agriculture"
+    },
+    "q105": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1381.01,
+        "p50_ms": 1414.1,
+        "p95_ms": 1443.88,
+        "p99_ms": 1446.53,
+        "max_ms": 1447.19,
+        "mean_ms": 1414.1
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1340.92,
+        "p50_ms": 1382.34,
+        "p95_ms": 1419.61,
+        "p99_ms": 1422.92,
+        "max_ms": 1423.75,
+        "mean_ms": 1382.34
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "ocean acidification coral reefs",
+      "category": "environment_agriculture"
+    },
+    "q106": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1419.49,
+        "p50_ms": 1428.43,
+        "p95_ms": 1436.48,
+        "p99_ms": 1437.19,
+        "max_ms": 1437.37,
+        "mean_ms": 1428.43
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1379.54,
+        "p50_ms": 1396.81,
+        "p95_ms": 1412.35,
+        "p99_ms": 1413.73,
+        "max_ms": 1414.08,
+        "mean_ms": 1396.81
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "wetland restoration ecology",
+      "category": "environment_agriculture"
+    },
+    "q107": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1684.93,
+        "p50_ms": 1918.83,
+        "p95_ms": 2129.34,
+        "p99_ms": 2148.05,
+        "max_ms": 2152.73,
+        "mean_ms": 1918.83
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1654.49,
+        "p50_ms": 1882.16,
+        "p95_ms": 2087.06,
+        "p99_ms": 2105.28,
+        "max_ms": 2109.83,
+        "mean_ms": 1882.16
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "pollinator decline causes",
+      "category": "environment_agriculture"
+    },
+    "q108": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1175.23,
+        "p50_ms": 2201.86,
+        "p95_ms": 3125.83,
+        "p99_ms": 3207.96,
+        "max_ms": 3228.49,
+        "mean_ms": 2201.86
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1113.97,
+        "p50_ms": 2118.68,
+        "p95_ms": 3022.92,
+        "p99_ms": 3103.3,
+        "max_ms": 3123.39,
+        "mean_ms": 2118.68
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "composting food waste at home",
+      "category": "environment_agriculture"
+    },
+    "q109": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1867.05,
+        "p50_ms": 1944.84,
+        "p95_ms": 2014.85,
+        "p99_ms": 2021.07,
+        "max_ms": 2022.63,
+        "mean_ms": 1944.84
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1793.99,
+        "p50_ms": 1859.97,
+        "p95_ms": 1919.35,
+        "p99_ms": 1924.63,
+        "max_ms": 1925.95,
+        "mean_ms": 1859.97
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "desalination reverse osmosis energy",
+      "category": "environment_agriculture"
+    },
+    "q110": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1242.71,
+        "p50_ms": 1723.19,
+        "p95_ms": 2155.63,
+        "p99_ms": 2194.07,
+        "max_ms": 2203.68,
+        "mean_ms": 1723.19
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1209.74,
+        "p50_ms": 1620.92,
+        "p95_ms": 1990.98,
+        "p99_ms": 2023.88,
+        "max_ms": 2032.1,
+        "mean_ms": 1620.92
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "urban heat island mitigation trees",
+      "category": "environment_agriculture"
+    },
+    "q111": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1351.11,
+        "p50_ms": 2332.73,
+        "p95_ms": 3216.19,
+        "p99_ms": 3294.72,
+        "max_ms": 3314.35,
+        "mean_ms": 2332.73
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1318.49,
+        "p50_ms": 2276.49,
+        "p95_ms": 3138.7,
+        "p99_ms": 3215.34,
+        "max_ms": 3234.5,
+        "mean_ms": 2276.49
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "olympic games history ancient greece",
+      "category": "arts_sports_leisure"
+    },
+    "q112": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1474.96,
+        "p50_ms": 1511.49,
+        "p95_ms": 1544.37,
+        "p99_ms": 1547.29,
+        "max_ms": 1548.02,
+        "mean_ms": 1511.49
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1444.75,
+        "p50_ms": 1478.86,
+        "p95_ms": 1509.55,
+        "p99_ms": 1512.28,
+        "max_ms": 1512.96,
+        "mean_ms": 1478.86
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "chess opening principles",
+      "category": "arts_sports_leisure"
+    },
+    "q113": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1323.07,
+        "p50_ms": 2246.8,
+        "p95_ms": 3078.16,
+        "p99_ms": 3152.06,
+        "max_ms": 3170.53,
+        "mean_ms": 2246.8
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1285.2,
+        "p50_ms": 2202.24,
+        "p95_ms": 3027.57,
+        "p99_ms": 3100.93,
+        "max_ms": 3119.27,
+        "mean_ms": 2202.24
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "origin of hip hop culture",
+      "category": "arts_sports_leisure"
+    },
+    "q114": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1589.98,
+        "p50_ms": 1738.78,
+        "p95_ms": 1872.69,
+        "p99_ms": 1884.59,
+        "max_ms": 1887.57,
+        "mean_ms": 1738.78
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1552.65,
+        "p50_ms": 1701.91,
+        "p95_ms": 1836.23,
+        "p99_ms": 1848.17,
+        "max_ms": 1851.16,
+        "mean_ms": 1701.91
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "photography exposure triangle aperture shutter iso",
+      "category": "arts_sports_leisure"
+    },
+    "q115": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1315.94,
+        "p50_ms": 1364.62,
+        "p95_ms": 1408.43,
+        "p99_ms": 1412.33,
+        "max_ms": 1413.3,
+        "mean_ms": 1364.62
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1291.86,
+        "p50_ms": 1333.95,
+        "p95_ms": 1371.84,
+        "p99_ms": 1375.21,
+        "max_ms": 1376.05,
+        "mean_ms": 1333.95
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "origami history paper folding",
+      "category": "arts_sports_leisure"
+    },
+    "q116": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1218.14,
+        "p50_ms": 1277.01,
+        "p95_ms": 1329.98,
+        "p99_ms": 1334.69,
+        "max_ms": 1335.87,
+        "mean_ms": 1277.01
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1171.54,
+        "p50_ms": 1221.73,
+        "p95_ms": 1266.9,
+        "p99_ms": 1270.92,
+        "max_ms": 1271.92,
+        "mean_ms": 1221.73
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "marathon training beginner plan",
+      "category": "arts_sports_leisure"
+    },
+    "q117": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1277.35,
+        "p50_ms": 1320.12,
+        "p95_ms": 1358.61,
+        "p99_ms": 1362.03,
+        "max_ms": 1362.89,
+        "mean_ms": 1320.12
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1243.51,
+        "p50_ms": 1284.7,
+        "p95_ms": 1321.76,
+        "p99_ms": 1325.06,
+        "max_ms": 1325.88,
+        "mean_ms": 1284.7
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "jazz music history new orleans",
+      "category": "arts_sports_leisure"
+    },
+    "q118": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1306.74,
+        "p50_ms": 1391.34,
+        "p95_ms": 1467.48,
+        "p99_ms": 1474.25,
+        "max_ms": 1475.94,
+        "mean_ms": 1391.34
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1242.44,
+        "p50_ms": 1337.18,
+        "p95_ms": 1422.46,
+        "p99_ms": 1430.04,
+        "max_ms": 1431.93,
+        "mean_ms": 1337.18
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "board game strategy resource management",
+      "category": "arts_sports_leisure"
+    },
+    "q119": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1448.36,
+        "p50_ms": 1456.43,
+        "p95_ms": 1463.7,
+        "p99_ms": 1464.35,
+        "max_ms": 1464.51,
+        "mean_ms": 1456.43
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1403.7,
+        "p50_ms": 1411.45,
+        "p95_ms": 1418.42,
+        "p99_ms": 1419.04,
+        "max_ms": 1419.19,
+        "mean_ms": 1411.45
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "knitting stitches beginner patterns",
+      "category": "arts_sports_leisure"
+    },
+    "q120": {
+      "rows": 2,
+      "ok": 2,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 2,
+        "min_ms": 1084.7,
+        "p50_ms": 1631.78,
+        "p95_ms": 2124.14,
+        "p99_ms": 2167.91,
+        "max_ms": 2178.85,
+        "mean_ms": 1631.78
+      },
+      "triweb_elapsed_ms": {
+        "count": 2,
+        "min_ms": 1049.01,
+        "p50_ms": 1598.57,
+        "p95_ms": 2093.16,
+        "p99_ms": 2137.13,
+        "max_ms": 2148.12,
+        "mean_ms": 1598.57
+      },
+      "backends_used_counts": {
+        "searxng": 2
+      },
+      "backends_failed_counts": {},
+      "failed_hops": 0,
+      "retry_hops": 0,
+      "recovered_rows": 0,
+      "query": "national parks hiking safety",
+      "category": "arts_sports_leisure"
+    }
+  },
+  "provider_failures": {
+    "failed_hops_by_backend_error": {
+      "ddg_html": {
+        "CAPTCHA": 8,
+        "TIMEOUT": 7
+      },
+      "ddg_lite": {
+        "TIMEOUT": 8
+      },
+      "searxng": {
+        "TIMEOUT": 1
+      }
+    },
+    "failed_hops_by_backend": {
+      "ddg_html": 15,
+      "ddg_lite": 8,
+      "searxng": 1
+    },
+    "attempts_by_backend": {
+      "ddg_html": 30,
+      "ddg_lite": 8,
+      "searxng": 232
+    },
+    "failure_rate_pct_by_backend": {
+      "ddg_html": 50.0,
+      "ddg_lite": 100.0,
+      "searxng": 0.4
+    },
+    "total_failed_hops": 24,
+    "total_attempt_hops": 270,
+    "hop_failure_rate_pct": 8.9,
+    "rows_with_provider_failures": 8,
+    "retry_hops": 13
+  },
+  "recovery": {
+    "intra_query": {
+      "rows_with_failed_hops": 8,
+      "recovered_rows": 0,
+      "unrecovered_rows": 8,
+      "recovery_success_rate_pct": 0.0,
+      "recovery_types": {}
+    },
+    "cross_query_provider": {
+      "ddg_html": {
+        "failure_episodes": 14,
+        "recovered_episodes": 13,
+        "unrecovered_episodes": 1,
+        "recovery_rate_pct": 92.9,
+        "median_time_to_recovery_ms": 9930.66,
+        "max_time_to_recovery_ms": 155531.33
+      },
+      "ddg_lite": {
+        "failure_episodes": 1,
+        "recovered_episodes": 0,
+        "unrecovered_episodes": 1,
+        "recovery_rate_pct": 0.0,
+        "median_time_to_recovery_ms": null,
+        "max_time_to_recovery_ms": null
+      },
+      "searxng": {
+        "failure_episodes": 1,
+        "recovered_episodes": 1,
+        "unrecovered_episodes": 0,
+        "recovery_rate_pct": 100.0,
+        "median_time_to_recovery_ms": 7705.41,
+        "max_time_to_recovery_ms": 7705.41
+      }
+    },
+    "note": "Cross-query elapsed time is wall-clock from the start of the first failing row to completion of the first later ok hop for that backend."
+  }
+}

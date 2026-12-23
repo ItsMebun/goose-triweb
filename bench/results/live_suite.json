@@ -1,0 +1,2679 @@
+{
+  "schema": "triweb.live_suite.v1",
+  "generated_at": "2026-12-23T00:57:55Z",
+  "mode": "live",
+  "binary": "triweb",
+  "sections_selected": [
+    "concurrency",
+    "memory",
+    "faults",
+    "extract"
+  ],
+  "backends_requested": "searxng",
+  "measurement_scope": "Single-host live capture against the local SearXNG companion (and live DuckDuckGo for injected-failure fallback). No geographic-region, multi-day, or real-world provider-outage claim is made beyond the observed queries.",
+  "sections": {
+    "concurrency": {
+      "mode": "live",
+      "measurement_note": "Concurrent independent triweb subprocess invocations against live backends; no mock server.",
+      "backends_requested": "searxng",
+      "latency_method": "linear-interpolation percentile; wall_ms includes subprocess spawn and live SearXNG round-trip",
+      "cache_isolation": "Each request gets --no-cache, TRIWEB_CACHE_TTL=0 and a unique TRIWEB_CACHE_DIR; HOME is temporary.",
+      "top": 5,
+      "levels": [
+        {
+          "concurrency": 1,
+          "requests": 24,
+          "errors": 0,
+          "error_codes": {},
+          "batch_wall_ms": 39607.78,
+          "throughput_requests_per_s": 0.61,
+          "latency_wall_ms": {
+            "count": 24,
+            "min_ms": 1077.35,
+            "p50_ms": 1624.64,
+            "p95_ms": 2600.38,
+            "p99_ms": 3151.25,
+            "max_ms": 3298.85,
+            "mean_ms": 1648.64
+          },
+          "latency_success_wall_ms": {
+            "count": 24,
+            "min_ms": 1077.35,
+            "p50_ms": 1624.64,
+            "p95_ms": 2600.38,
+            "p99_ms": 3151.25,
+            "max_ms": 3298.85,
+            "mean_ms": 1648.64
+          },
+          "triweb_elapsed_ms": {
+            "count": 24,
+            "min_ms": 1056.65,
+            "p50_ms": 1593.02,
+            "p95_ms": 2575.38,
+            "p99_ms": 3114.85,
+            "max_ms": 3258.91,
+            "mean_ms": 1621.75
+          },
+          "backends_used_counts": {
+            "searxng": 24
+          },
+          "backends_failed_counts": {},
+          "requests_raw": [
+            {
+              "slot": 0,
+              "query_id": "q008",
+              "wall_ms": 1740.55,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1709.95,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 1,
+              "query_id": "q009",
+              "wall_ms": 1272.51,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1252.6,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 2,
+              "query_id": "q010",
+              "wall_ms": 1557.55,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1523.39,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 3,
+              "query_id": "q011",
+              "wall_ms": 1442.07,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1404.97,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 4,
+              "query_id": "q012",
+              "wall_ms": 1651.36,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1617.22,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 5,
+              "query_id": "q013",
+              "wall_ms": 1131.39,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1108.23,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 6,
+              "query_id": "q014",
+              "wall_ms": 1653.84,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1633.38,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 7,
+              "query_id": "q015",
+              "wall_ms": 3298.85,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 3258.91,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 8,
+              "query_id": "q016",
+              "wall_ms": 1096.66,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1074.46,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 9,
+              "query_id": "q017",
+              "wall_ms": 1077.35,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1056.65,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 10,
+              "query_id": "q018",
+              "wall_ms": 1623.99,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1594.25,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 11,
+              "query_id": "q019",
+              "wall_ms": 1310.0,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1286.53,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 12,
+              "query_id": "q020",
+              "wall_ms": 1364.37,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1342.61,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 13,
+              "query_id": "q021",
+              "wall_ms": 1255.0,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1233.2,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 14,
+              "query_id": "q022",
+              "wall_ms": 1105.22,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1080.4,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 15,
+              "query_id": "q023",
+              "wall_ms": 1709.87,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1689.73,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 16,
+              "query_id": "q024",
+              "wall_ms": 1701.06,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1677.22,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 17,
+              "query_id": "q025",
+              "wall_ms": 2657.1,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2632.58,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 18,
+              "query_id": "q026",
+              "wall_ms": 1862.57,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1840.43,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 19,
+              "query_id": "q027",
+              "wall_ms": 1714.4,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1687.92,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 20,
+              "query_id": "q028",
+              "wall_ms": 2278.97,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2251.28,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 21,
+              "query_id": "q029",
+              "wall_ms": 2003.13,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1964.27,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 22,
+              "query_id": "q030",
+              "wall_ms": 1625.29,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1591.79,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 23,
+              "query_id": "q031",
+              "wall_ms": 1434.38,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1409.92,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            }
+          ]
+        },
+        {
+          "concurrency": 2,
+          "requests": 24,
+          "errors": 0,
+          "error_codes": {},
+          "batch_wall_ms": 18682.52,
+          "throughput_requests_per_s": 1.28,
+          "latency_wall_ms": {
+            "count": 24,
+            "min_ms": 1079.49,
+            "p50_ms": 1382.4,
+            "p95_ms": 2165.53,
+            "p99_ms": 2530.94,
+            "max_ms": 2639.69,
+            "mean_ms": 1518.35
+          },
+          "latency_success_wall_ms": {
+            "count": 24,
+            "min_ms": 1079.49,
+            "p50_ms": 1382.4,
+            "p95_ms": 2165.53,
+            "p99_ms": 2530.94,
+            "max_ms": 2639.69,
+            "mean_ms": 1518.35
+          },
+          "triweb_elapsed_ms": {
+            "count": 24,
+            "min_ms": 1057.81,
+            "p50_ms": 1350.47,
+            "p95_ms": 2135.02,
+            "p99_ms": 2431.41,
+            "max_ms": 2519.35,
+            "mean_ms": 1483.43
+          },
+          "backends_used_counts": {
+            "searxng": 24
+          },
+          "backends_failed_counts": {},
+          "requests_raw": [
+            {
+              "slot": 0,
+              "query_id": "q015",
+              "wall_ms": 1589.25,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1554.78,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 1,
+              "query_id": "q016",
+              "wall_ms": 1364.89,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1327.33,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 2,
+              "query_id": "q017",
+              "wall_ms": 1210.03,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1183.8,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 3,
+              "query_id": "q018",
+              "wall_ms": 1136.9,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1117.37,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 4,
+              "query_id": "q019",
+              "wall_ms": 1533.06,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1512.74,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 5,
+              "query_id": "q020",
+              "wall_ms": 1120.15,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1097.87,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 6,
+              "query_id": "q021",
+              "wall_ms": 1428.53,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1395.83,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 7,
+              "query_id": "q022",
+              "wall_ms": 1079.49,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1057.81,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 8,
+              "query_id": "q023",
+              "wall_ms": 1174.59,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1153.71,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 9,
+              "query_id": "q024",
+              "wall_ms": 1189.15,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1169.7,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 10,
+              "query_id": "q025",
+              "wall_ms": 1270.96,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1247.08,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 11,
+              "query_id": "q026",
+              "wall_ms": 1399.91,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1373.61,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 12,
+              "query_id": "q027",
+              "wall_ms": 2158.0,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2137.0,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 13,
+              "query_id": "q028",
+              "wall_ms": 1819.34,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1795.73,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 14,
+              "query_id": "q029",
+              "wall_ms": 1362.4,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1326.29,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 15,
+              "query_id": "q030",
+              "wall_ms": 1725.1,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1704.04,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 16,
+              "query_id": "q031",
+              "wall_ms": 1422.87,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1396.44,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 17,
+              "query_id": "q032",
+              "wall_ms": 1262.41,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1240.37,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 18,
+              "query_id": "q033",
+              "wall_ms": 1327.99,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1304.67,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 19,
+              "query_id": "q034",
+              "wall_ms": 2143.16,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2110.2,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 20,
+              "query_id": "q035",
+              "wall_ms": 2639.69,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2519.35,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 21,
+              "query_id": "q036",
+              "wall_ms": 1567.32,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1436.62,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 22,
+              "query_id": "q037",
+              "wall_ms": 1348.3,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1316.23,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 23,
+              "query_id": "q038",
+              "wall_ms": 2166.86,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2123.82,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            }
+          ]
+        },
+        {
+          "concurrency": 4,
+          "requests": 24,
+          "errors": 0,
+          "error_codes": {},
+          "batch_wall_ms": 11255.1,
+          "throughput_requests_per_s": 2.13,
+          "latency_wall_ms": {
+            "count": 24,
+            "min_ms": 1169.39,
+            "p50_ms": 1716.68,
+            "p95_ms": 2183.21,
+            "p99_ms": 2332.19,
+            "max_ms": 2372.95,
+            "mean_ms": 1732.66
+          },
+          "latency_success_wall_ms": {
+            "count": 24,
+            "min_ms": 1169.39,
+            "p50_ms": 1716.68,
+            "p95_ms": 2183.21,
+            "p99_ms": 2332.19,
+            "max_ms": 2372.95,
+            "mean_ms": 1732.66
+          },
+          "triweb_elapsed_ms": {
+            "count": 24,
+            "min_ms": 1148.26,
+            "p50_ms": 1670.55,
+            "p95_ms": 2137.33,
+            "p99_ms": 2192.86,
+            "max_ms": 2203.56,
+            "mean_ms": 1673.1
+          },
+          "backends_used_counts": {
+            "searxng": 24
+          },
+          "backends_failed_counts": {},
+          "requests_raw": [
+            {
+              "slot": 0,
+              "query_id": "q029",
+              "wall_ms": 1787.74,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1566.73,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 1,
+              "query_id": "q030",
+              "wall_ms": 2372.95,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2203.56,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 2,
+              "query_id": "q031",
+              "wall_ms": 1864.25,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1810.38,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 3,
+              "query_id": "q032",
+              "wall_ms": 2112.12,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2025.56,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 4,
+              "query_id": "q033",
+              "wall_ms": 1632.35,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1597.66,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 5,
+              "query_id": "q034",
+              "wall_ms": 1497.75,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1464.8,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 6,
+              "query_id": "q035",
+              "wall_ms": 1976.45,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1850.82,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 7,
+              "query_id": "q036",
+              "wall_ms": 1992.43,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1946.76,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 8,
+              "query_id": "q037",
+              "wall_ms": 1716.44,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1656.26,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 9,
+              "query_id": "q038",
+              "wall_ms": 2195.75,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2157.05,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 10,
+              "query_id": "q039",
+              "wall_ms": 1605.22,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1510.6,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 11,
+              "query_id": "q040",
+              "wall_ms": 1813.68,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1699.98,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 12,
+              "query_id": "q041",
+              "wall_ms": 2030.17,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1962.16,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 13,
+              "query_id": "q042",
+              "wall_ms": 1277.67,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1253.09,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 14,
+              "query_id": "q043",
+              "wall_ms": 2003.62,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1981.71,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 15,
+              "query_id": "q044",
+              "wall_ms": 1716.93,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1694.13,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 16,
+              "query_id": "q045",
+              "wall_ms": 1257.38,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1233.54,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 17,
+              "query_id": "q046",
+              "wall_ms": 1406.72,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1377.68,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 18,
+              "query_id": "q047",
+              "wall_ms": 2041.63,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2020.42,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 19,
+              "query_id": "q048",
+              "wall_ms": 1611.62,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1582.32,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 20,
+              "query_id": "q049",
+              "wall_ms": 1169.39,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1148.26,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 21,
+              "query_id": "q050",
+              "wall_ms": 1495.21,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1454.99,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 22,
+              "query_id": "q051",
+              "wall_ms": 1295.08,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1271.0,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 23,
+              "query_id": "q052",
+              "wall_ms": 1711.35,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1684.83,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            }
+          ]
+        },
+        {
+          "concurrency": 8,
+          "requests": 24,
+          "errors": 0,
+          "error_codes": {},
+          "batch_wall_ms": 8289.15,
+          "throughput_requests_per_s": 2.9,
+          "latency_wall_ms": {
+            "count": 24,
+            "min_ms": 1574.6,
+            "p50_ms": 2068.31,
+            "p95_ms": 3216.87,
+            "p99_ms": 3247.67,
+            "max_ms": 3248.22,
+            "mean_ms": 2235.93
+          },
+          "latency_success_wall_ms": {
+            "count": 24,
+            "min_ms": 1574.6,
+            "p50_ms": 2068.31,
+            "p95_ms": 3216.87,
+            "p99_ms": 3247.67,
+            "max_ms": 3248.22,
+            "mean_ms": 2235.93
+          },
+          "triweb_elapsed_ms": {
+            "count": 24,
+            "min_ms": 1536.51,
+            "p50_ms": 2021.21,
+            "p95_ms": 3156.54,
+            "p99_ms": 3196.17,
+            "max_ms": 3200.29,
+            "mean_ms": 2185.84
+          },
+          "backends_used_counts": {
+            "searxng": 24
+          },
+          "backends_failed_counts": {},
+          "requests_raw": [
+            {
+              "slot": 0,
+              "query_id": "q057",
+              "wall_ms": 3052.91,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 3010.09,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 1,
+              "query_id": "q058",
+              "wall_ms": 2623.95,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2573.65,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 2,
+              "query_id": "q059",
+              "wall_ms": 2702.79,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2592.78,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 3,
+              "query_id": "q060",
+              "wall_ms": 2607.51,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2471.59,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 4,
+              "query_id": "q061",
+              "wall_ms": 3245.81,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 3182.38,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 5,
+              "query_id": "q062",
+              "wall_ms": 2518.5,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2418.24,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 6,
+              "query_id": "q063",
+              "wall_ms": 2537.94,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2487.76,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 7,
+              "query_id": "q064",
+              "wall_ms": 3248.22,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 3200.29,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 8,
+              "query_id": "q065",
+              "wall_ms": 2097.46,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2056.4,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 9,
+              "query_id": "q066",
+              "wall_ms": 1951.45,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1922.07,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 10,
+              "query_id": "q067",
+              "wall_ms": 1858.91,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1807.07,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 11,
+              "query_id": "q068",
+              "wall_ms": 2039.15,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1982.53,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 12,
+              "query_id": "q069",
+              "wall_ms": 1757.47,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1723.34,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 13,
+              "query_id": "q070",
+              "wall_ms": 2010.79,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1986.02,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 14,
+              "query_id": "q071",
+              "wall_ms": 1774.95,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1751.3,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 15,
+              "query_id": "q072",
+              "wall_ms": 2335.45,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2298.36,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 16,
+              "query_id": "q073",
+              "wall_ms": 1574.6,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1536.51,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 17,
+              "query_id": "q074",
+              "wall_ms": 1585.9,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1553.43,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 18,
+              "query_id": "q075",
+              "wall_ms": 1988.01,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1941.62,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 19,
+              "query_id": "q076",
+              "wall_ms": 1705.03,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1667.45,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 20,
+              "query_id": "q077",
+              "wall_ms": 1903.65,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1866.34,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 21,
+              "query_id": "q078",
+              "wall_ms": 1691.75,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1670.16,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 22,
+              "query_id": "q079",
+              "wall_ms": 2177.74,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2148.74,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 23,
+              "query_id": "q080",
+              "wall_ms": 2672.36,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2612.05,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            }
+          ]
+        },
+        {
+          "concurrency": 16,
+          "requests": 24,
+          "errors": 3,
+          "error_codes": {
+            "TIMEOUT": 3
+          },
+          "batch_wall_ms": 5630.41,
+          "throughput_requests_per_s": 4.26,
+          "latency_wall_ms": {
+            "count": 24,
+            "min_ms": 1781.3,
+            "p50_ms": 3207.26,
+            "p95_ms": 3876.78,
+            "p99_ms": 4012.24,
+            "max_ms": 4049.11,
+            "mean_ms": 3056.58
+          },
+          "latency_success_wall_ms": {
+            "count": 21,
+            "min_ms": 1781.3,
+            "p50_ms": 3071.21,
+            "p95_ms": 3888.8,
+            "p99_ms": 4017.05,
+            "max_ms": 4049.11,
+            "mean_ms": 2965.79
+          },
+          "triweb_elapsed_ms": {
+            "count": 24,
+            "min_ms": 1725.59,
+            "p50_ms": 3044.3,
+            "p95_ms": 3727.88,
+            "p99_ms": 3950.81,
+            "max_ms": 4014.83,
+            "mean_ms": 2951.92
+          },
+          "backends_used_counts": {
+            "searxng": 21
+          },
+          "backends_failed_counts": {
+            "searxng": 3
+          },
+          "requests_raw": [
+            {
+              "slot": 0,
+              "query_id": "q113",
+              "wall_ms": 4049.11,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 4014.83,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 1,
+              "query_id": "q114",
+              "wall_ms": 3639.16,
+              "ok": false,
+              "error": "TIMEOUT",
+              "results": 0,
+              "triweb_elapsed_ms": 3609.29,
+              "backends_used": [],
+              "backends_failed": [
+                "searxng"
+              ]
+            },
+            {
+              "slot": 2,
+              "query_id": "q115",
+              "wall_ms": 3197.35,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 3157.04,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 3,
+              "query_id": "q116",
+              "wall_ms": 3071.21,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 3026.36,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 4,
+              "query_id": "q117",
+              "wall_ms": 3803.05,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 3679.21,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 5,
+              "query_id": "q118",
+              "wall_ms": 3726.06,
+              "ok": false,
+              "error": "TIMEOUT",
+              "results": 0,
+              "triweb_elapsed_ms": 3533.35,
+              "backends_used": [],
+              "backends_failed": [
+                "searxng"
+              ]
+            },
+            {
+              "slot": 6,
+              "query_id": "q119",
+              "wall_ms": 3312.62,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 3062.24,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 7,
+              "query_id": "q120",
+              "wall_ms": 3711.24,
+              "ok": false,
+              "error": "TIMEOUT",
+              "results": 0,
+              "triweb_elapsed_ms": 3567.18,
+              "backends_used": [],
+              "backends_failed": [
+                "searxng"
+              ]
+            },
+            {
+              "slot": 8,
+              "query_id": "q001",
+              "wall_ms": 3217.16,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 3022.65,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 9,
+              "query_id": "q002",
+              "wall_ms": 3888.8,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 3736.47,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 10,
+              "query_id": "q003",
+              "wall_ms": 3808.7,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 3628.77,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 11,
+              "query_id": "q004",
+              "wall_ms": 3625.78,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 3411.29,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 12,
+              "query_id": "q005",
+              "wall_ms": 2935.73,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2765.39,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 13,
+              "query_id": "q006",
+              "wall_ms": 3538.17,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 3371.64,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 14,
+              "query_id": "q007",
+              "wall_ms": 2851.57,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2734.74,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 15,
+              "query_id": "q008",
+              "wall_ms": 3416.49,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 3341.39,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 16,
+              "query_id": "q009",
+              "wall_ms": 2344.48,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2312.03,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 17,
+              "query_id": "q010",
+              "wall_ms": 2387.86,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2339.33,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 18,
+              "query_id": "q011",
+              "wall_ms": 2391.23,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2349.54,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 19,
+              "query_id": "q012",
+              "wall_ms": 2424.33,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2377.23,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 20,
+              "query_id": "q013",
+              "wall_ms": 2154.56,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2122.36,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 21,
+              "query_id": "q014",
+              "wall_ms": 2164.13,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 2079.4,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 22,
+              "query_id": "q015",
+              "wall_ms": 1917.93,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1878.84,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            },
+            {
+              "slot": 23,
+              "query_id": "q016",
+              "wall_ms": 1781.3,
+              "ok": true,
+              "error": null,
+              "results": 5,
+              "triweb_elapsed_ms": 1725.59,
+              "backends_used": [
+                "searxng"
+              ],
+              "backends_failed": []
+            }
+          ]
+        }
+      ]
+    },
+    "memory": {
+      "mode": "live",
+      "measurement_note": "Live query for a fixed public query at --top values 1,5,10,25; fresh process per run; results_returned reflects the live provider count (may be less than --top).",
+      "backends_requested": "searxng",
+      "rss_method": "minimal python3 -S launcher -> os.posix_spawn + os.wait4 ru_maxrss (Linux KiB converted to MiB); launcher baseline ~7 MiB.",
+      "limits": [
+        1,
+        5,
+        10,
+        25
+      ],
+      "by_top": [
+        {
+          "top": 1,
+          "repeats": 2,
+          "results_returned": 1,
+          "all_ok": true,
+          "rss_mb_median": 8.617,
+          "rss_mb_min": 8.613,
+          "rss_mb_max": 8.621,
+          "runs": [
+            {
+              "run": 1,
+              "exit": 0,
+              "ok": true,
+              "results_returned": 1,
+              "ru_maxrss_kb": 8820,
+              "rss_mb": 8.613,
+              "wall_ms": 1667.37,
+              "triweb_elapsed_ms": 1633.68
+            },
+            {
+              "run": 2,
+              "exit": 0,
+              "ok": true,
+              "results_returned": 1,
+              "ru_maxrss_kb": 8828,
+              "rss_mb": 8.621,
+              "wall_ms": 1277.52,
+              "triweb_elapsed_ms": 1254.03
+            }
+          ]
+        },
+        {
+          "top": 5,
+          "repeats": 2,
+          "results_returned": 5,
+          "all_ok": true,
+          "rss_mb_median": 8.615,
+          "rss_mb_min": 8.613,
+          "rss_mb_max": 8.617,
+          "runs": [
+            {
+              "run": 1,
+              "exit": 0,
+              "ok": true,
+              "results_returned": 5,
+              "ru_maxrss_kb": 8820,
+              "rss_mb": 8.613,
+              "wall_ms": 3200.29,
+              "triweb_elapsed_ms": 3138.79
+            },
+            {
+              "run": 2,
+              "exit": 0,
+              "ok": true,
+              "results_returned": 5,
+              "ru_maxrss_kb": 8824,
+              "rss_mb": 8.617,
+              "wall_ms": 1698.9,
+              "triweb_elapsed_ms": 1668.11
+            }
+          ]
+        },
+        {
+          "top": 10,
+          "repeats": 2,
+          "results_returned": 10,
+          "all_ok": true,
+          "rss_mb_median": 8.617,
+          "rss_mb_min": 8.617,
+          "rss_mb_max": 8.617,
+          "runs": [
+            {
+              "run": 1,
+              "exit": 0,
+              "ok": true,
+              "results_returned": 10,
+              "ru_maxrss_kb": 8824,
+              "rss_mb": 8.617,
+              "wall_ms": 929.68,
+              "triweb_elapsed_ms": 903.98
+            },
+            {
+              "run": 2,
+              "exit": 0,
+              "ok": true,
+              "results_returned": 10,
+              "ru_maxrss_kb": 8824,
+              "rss_mb": 8.617,
+              "wall_ms": 1161.02,
+              "triweb_elapsed_ms": 1134.79
+            }
+          ]
+        },
+        {
+          "top": 25,
+          "repeats": 2,
+          "results_returned": 25,
+          "all_ok": true,
+          "rss_mb_median": 8.735,
+          "rss_mb_min": 8.617,
+          "rss_mb_max": 8.852,
+          "runs": [
+            {
+              "run": 1,
+              "exit": 0,
+              "ok": true,
+              "results_returned": 25,
+              "ru_maxrss_kb": 8824,
+              "rss_mb": 8.617,
+              "wall_ms": 2079.04,
+              "triweb_elapsed_ms": 2027.8
+            },
+            {
+              "run": 2,
+              "exit": 0,
+              "ok": true,
+              "results_returned": 25,
+              "ru_maxrss_kb": 9064,
+              "rss_mb": 8.852,
+              "wall_ms": 2082.88,
+              "triweb_elapsed_ms": 2031.85
+            }
+          ]
+        }
+      ]
+    },
+    "faults": {
+      "mode": "live-with-injected-provider-failure",
+      "measurement_note": "SearXNG URL is deliberately set to an unavailable local port (connection refused) so auto cascade must fall back to live DDG HTML/Lite; actual DDG behavior is observed, not mocked.",
+      "injected_failure": "searxng unavailable at http://127.0.0.1:9",
+      "queries": 10,
+      "ok": 9,
+      "success_rate_pct": 90.0,
+      "rows_with_failed_hops": 10,
+      "recovered_rows": 9,
+      "recovery_rate_pct": 90.0,
+      "recovery_types": {
+        "fallback": 9,
+        "retry": 0
+      },
+      "rows": [
+        {
+          "query_id": "q001",
+          "query": "python official documentation",
+          "wall_ms": 2806.82,
+          "ok": false,
+          "error": "CAPTCHA",
+          "results": 0,
+          "failed_hops": 3,
+          "recovery_type": null,
+          "backends_used": [],
+          "backends_failed": [
+            "searxng",
+            "ddg_html",
+            "ddg_lite"
+          ],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 0,
+              "outcome": "error",
+              "error": "BACKEND_UNAVAILABLE",
+              "results": 0,
+              "elapsed_ms": 65.6
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "vqd",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 0,
+              "elapsed_ms": 828.6
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "html",
+              "status": 202,
+              "outcome": "error",
+              "error": "CAPTCHA",
+              "results": 0,
+              "elapsed_ms": 937.5
+            },
+            {
+              "backend": "ddg_lite",
+              "attempt": 1,
+              "stage": "lite",
+              "status": 202,
+              "outcome": "error",
+              "error": "CAPTCHA",
+              "results": 0,
+              "elapsed_ms": 951.7
+            }
+          ]
+        },
+        {
+          "query_id": "q002",
+          "query": "rust ownership borrow checker",
+          "wall_ms": 2383.27,
+          "ok": true,
+          "error": null,
+          "results": 5,
+          "failed_hops": 1,
+          "recovery_type": "fallback",
+          "backends_used": [
+            "ddg_html"
+          ],
+          "backends_failed": [
+            "searxng"
+          ],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 0,
+              "outcome": "error",
+              "error": "BACKEND_UNAVAILABLE",
+              "results": 0,
+              "elapsed_ms": 74.6
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "vqd",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 0,
+              "elapsed_ms": 908.9
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "html",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 10,
+              "elapsed_ms": 1372.6
+            }
+          ]
+        },
+        {
+          "query_id": "q003",
+          "query": "goose programming language aardappel",
+          "wall_ms": 2198.73,
+          "ok": true,
+          "error": null,
+          "results": 5,
+          "failed_hops": 1,
+          "recovery_type": "fallback",
+          "backends_used": [
+            "ddg_html"
+          ],
+          "backends_failed": [
+            "searxng"
+          ],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 0,
+              "outcome": "error",
+              "error": "BACKEND_UNAVAILABLE",
+              "results": 0,
+              "elapsed_ms": 71.8
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "vqd",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 0,
+              "elapsed_ms": 907.7
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "html",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 10,
+              "elapsed_ms": 1181.5
+            }
+          ]
+        },
+        {
+          "query_id": "q004",
+          "query": "sqlite json1 functions",
+          "wall_ms": 2440.92,
+          "ok": true,
+          "error": null,
+          "results": 5,
+          "failed_hops": 1,
+          "recovery_type": "fallback",
+          "backends_used": [
+            "ddg_html"
+          ],
+          "backends_failed": [
+            "searxng"
+          ],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 0,
+              "outcome": "error",
+              "error": "BACKEND_UNAVAILABLE",
+              "results": 0,
+              "elapsed_ms": 70.7
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "vqd",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 0,
+              "elapsed_ms": 966.1
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "html",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 10,
+              "elapsed_ms": 1369.2
+            }
+          ]
+        },
+        {
+          "query_id": "q005",
+          "query": "postgresql vacuum documentation",
+          "wall_ms": 3342.26,
+          "ok": true,
+          "error": null,
+          "results": 5,
+          "failed_hops": 2,
+          "recovery_type": "fallback",
+          "backends_used": [
+            "ddg_lite"
+          ],
+          "backends_failed": [
+            "searxng",
+            "ddg_html"
+          ],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 0,
+              "outcome": "error",
+              "error": "BACKEND_UNAVAILABLE",
+              "results": 0,
+              "elapsed_ms": 112.7
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "vqd",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 0,
+              "elapsed_ms": 969.1
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "html",
+              "status": 202,
+              "outcome": "error",
+              "error": "CAPTCHA",
+              "results": 0,
+              "elapsed_ms": 956.7
+            },
+            {
+              "backend": "ddg_lite",
+              "attempt": 1,
+              "stage": "lite",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 9,
+              "elapsed_ms": 1269.9
+            }
+          ]
+        },
+        {
+          "query_id": "q006",
+          "query": "python asyncio task group documentation",
+          "wall_ms": 2626.72,
+          "ok": true,
+          "error": null,
+          "results": 5,
+          "failed_hops": 1,
+          "recovery_type": "fallback",
+          "backends_used": [
+            "ddg_html"
+          ],
+          "backends_failed": [
+            "searxng"
+          ],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 0,
+              "outcome": "error",
+              "error": "BACKEND_UNAVAILABLE",
+              "results": 0,
+              "elapsed_ms": 80.3
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "vqd",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 0,
+              "elapsed_ms": 974.3
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "html",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 10,
+              "elapsed_ms": 1521.7
+            }
+          ]
+        },
+        {
+          "query_id": "q007",
+          "query": "javascript fetch api abort controller",
+          "wall_ms": 2448.01,
+          "ok": true,
+          "error": null,
+          "results": 5,
+          "failed_hops": 1,
+          "recovery_type": "fallback",
+          "backends_used": [
+            "ddg_html"
+          ],
+          "backends_failed": [
+            "searxng"
+          ],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 0,
+              "outcome": "error",
+              "error": "BACKEND_UNAVAILABLE",
+              "results": 0,
+              "elapsed_ms": 73.9
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "vqd",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 0,
+              "elapsed_ms": 995.7
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "html",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 10,
+              "elapsed_ms": 1344.0
+            }
+          ]
+        },
+        {
+          "query_id": "q008",
+          "query": "go context cancellation timeout example",
+          "wall_ms": 2201.74,
+          "ok": true,
+          "error": null,
+          "results": 5,
+          "failed_hops": 1,
+          "recovery_type": "fallback",
+          "backends_used": [
+            "ddg_html"
+          ],
+          "backends_failed": [
+            "searxng"
+          ],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 0,
+              "outcome": "error",
+              "error": "BACKEND_UNAVAILABLE",
+              "results": 0,
+              "elapsed_ms": 68.9
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "vqd",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 0,
+              "elapsed_ms": 767.0
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "html",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 10,
+              "elapsed_ms": 1333.8
+            }
+          ]
+        },
+        {
+          "query_id": "q009",
+          "query": "c11 atomic compare exchange reference",
+          "wall_ms": 2461.7,
+          "ok": true,
+          "error": null,
+          "results": 5,
+          "failed_hops": 1,
+          "recovery_type": "fallback",
+          "backends_used": [
+            "ddg_html"
+          ],
+          "backends_failed": [
+            "searxng"
+          ],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 0,
+              "outcome": "error",
+              "error": "BACKEND_UNAVAILABLE",
+              "results": 0,
+              "elapsed_ms": 66.7
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "vqd",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 0,
+              "elapsed_ms": 926.7
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "html",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 10,
+              "elapsed_ms": 1435.8
+            }
+          ]
+        },
+        {
+          "query_id": "q010",
+          "query": "git rebase interactive documentation",
+          "wall_ms": 3548.49,
+          "ok": true,
+          "error": null,
+          "results": 5,
+          "failed_hops": 2,
+          "recovery_type": "fallback",
+          "backends_used": [
+            "ddg_lite"
+          ],
+          "backends_failed": [
+            "searxng",
+            "ddg_html"
+          ],
+          "hops": [
+            {
+              "backend": "searxng",
+              "attempt": 1,
+              "stage": "json",
+              "status": 0,
+              "outcome": "error",
+              "error": "BACKEND_UNAVAILABLE",
+              "results": 0,
+              "elapsed_ms": 76.0
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "vqd",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 0,
+              "elapsed_ms": 905.8
+            },
+            {
+              "backend": "ddg_html",
+              "attempt": 1,
+              "stage": "html",
+              "status": 202,
+              "outcome": "error",
+              "error": "CAPTCHA",
+              "results": 0,
+              "elapsed_ms": 956.8
+            },
+            {
+              "backend": "ddg_lite",
+              "attempt": 1,
+              "stage": "lite",
+              "status": 200,
+              "outcome": "ok",
+              "error": null,
+              "results": 10,
+              "elapsed_ms": 1552.4
+            }
+          ]
+        }
+      ]
+    },
+    "extract": {
+      "mode": "live",
+      "measurement_note": "Live query with --extract 2 and --no-cache; page text is fetched from real result URLs with 512 KiB / 1800 ms limits. The first query is then repeated with persistent cache enabled to check stats.cached vs page.cached.",
+      "backends_requested": "searxng",
+      "queries": 5,
+      "rows": [
+        {
+          "query_id": "q001",
+          "query": "python official documentation",
+          "wall_ms": 3766.12,
+          "exit": 0,
+          "ok": true,
+          "error": null,
+          "results": 3,
+          "pages_ok": 2,
+          "pages_failed": 0,
+          "pages": [
+            {
+              "url": "https://docs.python.org/",
+              "ok": true,
+              "status": 200,
+              "words": 283,
+              "truncated": true,
+              "cached": false,
+              "elapsed_ms": 810.6,
+              "error": null,
+              "text_chars": 1996,
+              "text_preview": "Python 3.15.3 documentation Theme Auto Light Dark Download Download these documents Docs by version Python 3.16 (in deve"
+            },
+            {
+              "url": "https://docs.python.org/3/tutorial/index.html",
+              "ok": true,
+              "status": 200,
+              "words": 314,
+              "truncated": true,
+              "cached": false,
+              "elapsed_ms": 911.2,
+              "error": null,
+              "text_chars": 1993,
+              "text_preview": "The Python Tutorial — Python 3.15.3 documentation Theme Auto Light Dark Previous topic Changelog Next topic 1. Whetting "
+            }
+          ],
+          "triweb_elapsed_ms": 3737.02
+        },
+        {
+          "query_id": "q002",
+          "query": "rust ownership borrow checker",
+          "wall_ms": 8230.88,
+          "exit": 0,
+          "ok": true,
+          "error": null,
+          "results": 3,
+          "pages_ok": 1,
+          "pages_failed": 1,
+          "pages": [
+            {
+              "url": "https://blog.logrocket.com/introducing-rust-borrow-checker",
+              "ok": true,
+              "status": 200,
+              "words": 314,
+              "truncated": true,
+              "cached": false,
+              "elapsed_ms": 666.9,
+              "error": null,
+              "text_chars": 1974,
+              "text_preview": "Understanding the Rust borrow checker - LogRocket Blog Blog Dev Product Management UX Design Podcast Product Leadership "
+            },
+            {
+              "url": "https://rustify.rs/articles/rust-ownership-borrowing-explained",
+              "ok": false,
+              "status": 0,
+              "words": 0,
+              "truncated": false,
+              "cached": false,
+              "elapsed_ms": 5162.5,
+              "error": "TIMEOUT: curl error 28: Timeout was reached",
+              "text_chars": 0,
+              "text_preview": ""
+            }
+          ],
+          "triweb_elapsed_ms": 8185.11
+        },
+        {
+          "query_id": "q003",
+          "query": "goose programming language aardappel",
+          "wall_ms": 5552.95,
+          "exit": 0,
+          "ok": true,
+          "error": null,
+          "results": 3,
+          "pages_ok": 1,
+          "pages_failed": 1,
+          "pages": [
+            {
+              "url": "https://aardappel.github.io/goose",
+              "ok": true,
+              "status": 200,
+              "words": 322,
+              "truncated": true,
+              "cached": false,
+              "elapsed_ms": 1356.3,
+              "error": null,
+              "text_chars": 1992,
+              "text_preview": "The Goose Programming Language · Goose Goose Docs Tutorial Reference Spec Library Samples Benchmarks GitHub The Goose Pr"
+            },
+            {
+              "url": "https://gigazine.net/gsc_news/en/20261027-goose",
+              "ok": false,
+              "status": 0,
+              "words": 0,
+              "truncated": false,
+              "cached": false,
+              "elapsed_ms": 1823.8,
+              "error": "TIMEOUT: curl error 28: Timeout was reached",
+              "text_chars": 0,
+              "text_preview": ""
+            }
+          ],
+          "triweb_elapsed_ms": 5483.99
+        },
+        {
+          "query_id": "q004",
+          "query": "sqlite json1 functions",
+          "wall_ms": 8402.77,
+          "exit": 0,
+          "ok": true,
+          "error": null,
+          "results": 3,
+          "pages_ok": 1,
+          "pages_failed": 1,
+          "pages": [
+            {
+              "url": "https://jamsql.com/blog/sqlite-json-support-guide",
+              "ok": true,
+              "status": 200,
+              "words": 329,
+              "truncated": true,
+              "cached": false,
+              "elapsed_ms": 1732.3,
+              "error": null,
+              "text_chars": 2000,
+              "text_preview": "SQLite JSON: How json1 Turns SQLite into a Document Store Skip to main content Jam SQL Studio Quick Tour Docs Pricing Al"
+            },
+            {
+              "url": "https://blog.sqlite.ai/sqlite-json1",
+              "ok": false,
+              "status": 0,
+              "words": 0,
+              "truncated": false,
+              "cached": false,
+              "elapsed_ms": 5391.2,
+              "error": "TIMEOUT: curl error 28: Timeout was reached",
+              "text_chars": 0,
+              "text_preview": ""
+            }
+          ],
+          "triweb_elapsed_ms": 8373.72
+        },
+        {
+          "query_id": "q005",
+          "query": "postgresql vacuum documentation",
+          "wall_ms": 4961.05,
+          "exit": 0,
+          "ok": true,
+          "error": null,
+          "results": 3,
+          "pages_ok": 0,
+          "pages_failed": 2,
+          "pages": [
+            {
+              "url": "https://postgresql.org/docs/current/sql-vacuum.html",
+              "ok": false,
+              "status": 0,
+              "words": 0,
+              "truncated": false,
+              "cached": false,
+              "elapsed_ms": 1820.3,
+              "error": "TIMEOUT: curl error 28: Timeout was reached",
+              "text_chars": 0,
+              "text_preview": ""
+            },
+            {
+              "url": "https://postgresql.org/docs/current/runtime-config-vacuum.html",
+              "ok": false,
+              "status": 0,
+              "words": 0,
+              "truncated": false,
+              "cached": false,
+              "elapsed_ms": 1667.5,
+              "error": "TIMEOUT: curl error 28: Timeout was reached",
+              "text_chars": 0,
+              "text_preview": ""
+            }
+          ],
+          "triweb_elapsed_ms": 4936.45
+        }
+      ],
+      "cache_replay_check": {
+        "query": "python official documentation",
+        "first_cached": false,
+        "second_cached": true,
+        "second_matches_results": true,
+        "pages_first_cached": [
+          false,
+          false
+        ],
+        "pages_second_cached": [
+          false,
+          false
+        ],
+        "page_text_equal": true,
+        "first_results": 3,
+        "second_results": 3,
+        "second_exit": 0
+      }
+    }
+  },
+  "binary_version": "triweb 1.2 (Goose triangulated keyless websearch, Goose v2026.6)"
+}

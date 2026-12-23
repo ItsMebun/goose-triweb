@@ -11,6 +11,7 @@ Requires a running SearXNG companion (scripts/searxng.sh ensure) or SEARXNG_URL.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import statistics
@@ -18,6 +19,7 @@ import subprocess
 import sys
 import time
 import urllib.parse
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -70,7 +72,7 @@ def pct(xs, q):
 
 
 def run_triweb(query: str):
-    args = [BIN, "query", "--query", query, "--top", "10", "--max-time", "5000", "--backends", "auto"]
+    args = [BIN, "query", "--query", query, "--top", "10", "--max-time", "5000", "--backends", "auto", "--no-cache"]
     t0 = time.perf_counter()
     p = subprocess.run(args, capture_output=True, text=True, timeout=8)
     wall = (time.perf_counter() - t0) * 1000.0
@@ -223,9 +225,24 @@ def main():
         rows.extend([a, b])
         print(f"{i + 1:02d} curl={a['status']}/{a['error']} {a['wall_ms']}ms | "
               f"triweb={b['status']}/{b['error']} {b['wall_ms']}ms used={','.join(b['backends_used'])}", flush=True)
+    binary_path = Path(BIN)
+    binary_sha256 = None
+    binary_version = None
+    if binary_path.exists():
+        binary_sha256 = hashlib.sha256(binary_path.read_bytes()).hexdigest()
+        try:
+            binary_version = subprocess.run([str(binary_path), "version"], capture_output=True,
+                                            text=True, timeout=5).stdout.strip()
+        except Exception:
+            binary_version = None
     summary = {
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "generated_at_unix": int(time.time()),
+        "binary": binary_path.name,
+        "binary_sha256": binary_sha256,
+        "binary_version": binary_version,
         "searxng_url": base,
+        "measurement_note": "Single-host live 20-query capture against the local SearXNG companion; --no-cache disables triweb persistent cache. Not a multi-day or geographic measurement.",
         "order": "alternating: even queries curl then triweb; odd queries triweb then curl",
         "queries": len(QUERIES),
         "triweb_auto": summarize(rows, "triweb_auto"),

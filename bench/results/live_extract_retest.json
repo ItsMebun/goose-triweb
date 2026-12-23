@@ -1,0 +1,230 @@
+{
+  "schema": "triweb.live_suite.v1",
+  "generated_at": "2026-12-23T01:07:39Z",
+  "mode": "live",
+  "binary": "triweb",
+  "sections_selected": [
+    "extract"
+  ],
+  "backends_requested": "searxng",
+  "measurement_scope": "Single-host live capture against the local SearXNG companion (and live DuckDuckGo for injected-failure fallback). No geographic-region, multi-day, or real-world provider-outage claim is made beyond the observed queries.",
+  "sections": {
+    "extract": {
+      "mode": "live",
+      "measurement_note": "Live query with --extract 2 and --no-cache; page text is fetched from real result URLs with 512 KiB / 1800 ms limits. The first query is then repeated with persistent cache enabled to check stats.cached vs page.cached.",
+      "backends_requested": "searxng",
+      "queries": 5,
+      "rows": [
+        {
+          "query_id": "q001",
+          "query": "python official documentation",
+          "wall_ms": 3489.6,
+          "exit": 0,
+          "ok": true,
+          "error": null,
+          "results": 3,
+          "pages_ok": 2,
+          "pages_failed": 0,
+          "pages": [
+            {
+              "url": "https://docs.python.org/",
+              "ok": true,
+              "status": 200,
+              "words": 283,
+              "truncated": true,
+              "cached": false,
+              "elapsed_ms": 709.8,
+              "error": null,
+              "text_chars": 1996,
+              "text_preview": "Python 3.15.3 documentation Theme Auto Light Dark Download Download these documents Docs by version Python 3.16 (in deve"
+            },
+            {
+              "url": "https://wiki.python.org/python/documentation/index.html",
+              "ok": true,
+              "status": 200,
+              "words": 272,
+              "truncated": true,
+              "cached": false,
+              "elapsed_ms": 877.4,
+              "error": null,
+              "text_chars": 1978,
+              "text_preview": "Documentation - Python Wiki Python Wiki Python Wiki PSF Wiki Jython Wiki Contribute Edit with CMS Use the web-based edit"
+            }
+          ],
+          "triweb_elapsed_ms": 3463.63
+        },
+        {
+          "query_id": "q002",
+          "query": "rust ownership borrow checker",
+          "wall_ms": 4449.52,
+          "exit": 0,
+          "ok": true,
+          "error": null,
+          "results": 3,
+          "pages_ok": 1,
+          "pages_failed": 1,
+          "pages": [
+            {
+              "url": "https://javacodegeeks.com/2026/08/rusts-borrow-checker-as-applied-type-theory.html",
+              "ok": false,
+              "status": 0,
+              "words": 0,
+              "truncated": false,
+              "cached": false,
+              "elapsed_ms": 2181.1,
+              "error": "TIMEOUT: curl error 28: Timeout was reached",
+              "text_chars": 0,
+              "text_preview": ""
+            },
+            {
+              "url": "https://blog.logrocket.com/introducing-rust-borrow-checker",
+              "ok": true,
+              "status": 200,
+              "words": 314,
+              "truncated": true,
+              "cached": false,
+              "elapsed_ms": 978.2,
+              "error": null,
+              "text_chars": 1974,
+              "text_preview": "Understanding the Rust borrow checker - LogRocket Blog Blog Dev Product Management UX Design Podcast Product Leadership "
+            }
+          ],
+          "triweb_elapsed_ms": 4418.92
+        },
+        {
+          "query_id": "q003",
+          "query": "goose programming language aardappel",
+          "wall_ms": 3931.82,
+          "exit": 0,
+          "ok": true,
+          "error": null,
+          "results": 3,
+          "pages_ok": 2,
+          "pages_failed": 0,
+          "pages": [
+            {
+              "url": "https://github.com/aardappel/goose",
+              "ok": true,
+              "status": 200,
+              "words": 272,
+              "truncated": true,
+              "cached": false,
+              "elapsed_ms": 1458.0,
+              "error": null,
+              "text_chars": 1993,
+              "text_preview": "GitHub - aardappel/goose: The Goose Programming Language · GitHub Skip to content Navigation Menu Sign in Products Platf"
+            },
+            {
+              "url": "https://aardappel.github.io/goose",
+              "ok": true,
+              "status": 200,
+              "words": 322,
+              "truncated": true,
+              "cached": false,
+              "elapsed_ms": 949.3,
+              "error": null,
+              "text_chars": 1992,
+              "text_preview": "The Goose Programming Language · Goose Goose Docs Tutorial Reference Spec Library Samples Benchmarks GitHub The Goose Pr"
+            }
+          ],
+          "triweb_elapsed_ms": 3893.54
+        },
+        {
+          "query_id": "q004",
+          "query": "sqlite json1 functions",
+          "wall_ms": 4758.01,
+          "exit": 0,
+          "ok": true,
+          "error": null,
+          "results": 3,
+          "pages_ok": 2,
+          "pages_failed": 0,
+          "pages": [
+            {
+              "url": "https://blog.sqlite.ai/sqlite-json1",
+              "ok": true,
+              "status": 200,
+              "words": 265,
+              "truncated": true,
+              "cached": false,
+              "elapsed_ms": 1499.6,
+              "error": null,
+              "text_chars": 2000,
+              "text_preview": "SQLite Extensions: JSON support with JSON1 SQLite Cloud Open menu SQLite Cloud Close menu Products SQLite Cloud A SQLite"
+            },
+            {
+              "url": "https://wiki.tcl-lang.org/page/SQLite+extension+JSON1",
+              "ok": true,
+              "status": 200,
+              "words": 285,
+              "truncated": true,
+              "cached": false,
+              "elapsed_ms": 1311.1,
+              "error": null,
+              "text_chars": 2000,
+              "text_preview": "SQLite extension JSON1 Tcler's Wiki Home Changes Random page New page Page Comment Edit Upload References History Instal"
+            }
+          ],
+          "triweb_elapsed_ms": 4725.38
+        },
+        {
+          "query_id": "q005",
+          "query": "postgresql vacuum documentation",
+          "wall_ms": 4646.81,
+          "exit": 0,
+          "ok": true,
+          "error": null,
+          "results": 3,
+          "pages_ok": 1,
+          "pages_failed": 1,
+          "pages": [
+            {
+              "url": "https://postgresql.org/docs/current/sql-vacuum.html",
+              "ok": false,
+              "status": 0,
+              "words": 0,
+              "truncated": false,
+              "cached": false,
+              "elapsed_ms": 1822.5,
+              "error": "TIMEOUT: curl error 28: Timeout was reached",
+              "text_chars": 0,
+              "text_preview": ""
+            },
+            {
+              "url": "https://postgrespro.com/docs/postgresql/14/sql-vacuum.html",
+              "ok": true,
+              "status": 200,
+              "words": 298,
+              "truncated": true,
+              "cached": false,
+              "elapsed_ms": 1588.2,
+              "error": null,
+              "text_chars": 1992,
+              "text_preview": "PostgreSQL : Documentation: 14: VACUUM : Postgres Professional Services 24×7×365 Technical Support Migration to PostgreS"
+            }
+          ],
+          "triweb_elapsed_ms": 4606.4
+        }
+      ],
+      "cache_replay_check": {
+        "query": "python official documentation",
+        "first_cached": false,
+        "second_cached": true,
+        "second_matches_results": true,
+        "pages_first_cached": [
+          false,
+          false
+        ],
+        "pages_second_cached": [
+          false,
+          false
+        ],
+        "page_text_equal": true,
+        "first_results": 3,
+        "second_results": 3,
+        "second_exit": 0
+      }
+    }
+  },
+  "binary_version": "triweb 1.2 (Goose triangulated keyless websearch, Goose v2026.6)"
+}

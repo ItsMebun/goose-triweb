@@ -368,6 +368,7 @@ def run_triweb_query(binary: str, query_item: dict, cfg: dict, env: dict, searxn
         "--top", str(cfg["top"]),
         "--max-time", str(cfg["max_time"]),
         "--retries", str(cfg["retries"]),
+        "--no-cache",
     ]
     mode = query_item.get("mode") or cfg.get("mode")
     freshness = query_item.get("freshness") or cfg.get("freshness")

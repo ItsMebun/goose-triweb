@@ -24,9 +24,11 @@ import argparse
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -39,6 +41,7 @@ import longitudinal_bench as lb  # noqa: E402
 DEFAULT_QUERIES = HERE / "queries_120.json"
 DEFAULT_OUTPUT = HERE / "results" / "geo.jsonl"
 DEFAULT_MOCK_OUTPUT = HERE / "results" / "geo_selftest.jsonl"
+DEFAULT_EGRESS_URL = "https://ipinfo.io/json"
 
 DIRECT_VALUES = {"", "direct", "none", "no-proxy", "noproxy", "null"}
 
@@ -50,6 +53,76 @@ def normalize_proxy(value) -> str | None:
     if s.lower() in DIRECT_VALUES:
         return None
     return s
+
+
+def probe_egress(proxy_url: str | None, egress_url: str = DEFAULT_EGRESS_URL,
+                 timeout_s: float = 8.0) -> dict:
+    """Fetch a small JSON document through the region's proxy to record observed egress.
+
+    Proxy URLs/credentials are never returned; only observed egress metadata is stored.
+    """
+    started = time.perf_counter()
+    clean_env = {k: v for k, v in os.environ.items()
+                 if k.lower() not in ("http_proxy", "https_proxy", "all_proxy", "no_proxy")}
+    clean_env.setdefault("PATH", "/usr/bin:/bin")
+    cmd = ["curl", "-sS", "--max-time", f"{timeout_s:.1f}"]
+    if proxy_url:
+        cmd += ["--proxy", proxy_url]
+    else:
+        cmd += ["--noproxy", "*"]
+    cmd.append(egress_url)
+    result = {
+        "proxy_configured": proxy_url is not None,
+        "proxy_scheme": _proxy_scheme(proxy_url),
+        "url": egress_url,
+        "ok": False,
+        "elapsed_ms": None,
+        "ip": None,
+        "country": None,
+        "city": None,
+        "region": None,
+        "org": None,
+        "error": None,
+    }
+    try:
+        proc = subprocess.run(cmd, env=clean_env, capture_output=True, text=True,
+                              timeout=timeout_s + 2.0)
+    except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+        # Fall back to urllib (HTTP proxies only) when curl is unavailable or hung.
+        try:
+            handler = urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url} if proxy_url else {})
+            opener = urllib.request.build_opener(handler)
+            with opener.open(egress_url, timeout=timeout_s) as resp:
+                body = resp.read(65536).decode("utf-8", "replace")
+            proc = None
+        except Exception as exc2:  # noqa: BLE001
+            result["error"] = f"{type(exc).__name__}: {exc2}"
+            result["elapsed_ms"] = round((time.perf_counter() - started) * 1000.0, 2)
+            return result
+    else:
+        body = proc.stdout or ""
+        if proc.returncode != 0:
+            result["error"] = (proc.stderr or f"curl exit {proc.returncode}").strip()[:200]
+            result["elapsed_ms"] = round((time.perf_counter() - started) * 1000.0, 2)
+            return result
+    try:
+        doc = json.loads(body)
+        if not isinstance(doc, dict):
+            raise ValueError("egress response is not a JSON object")
+    except Exception as exc:  # noqa: BLE001
+        result["error"] = f"invalid JSON: {type(exc).__name__}"
+        result["elapsed_ms"] = round((time.perf_counter() - started) * 1000.0, 2)
+        return result
+    result.update({
+        "ok": True,
+        "elapsed_ms": round((time.perf_counter() - started) * 1000.0, 2),
+        "ip": doc.get("ip"),
+        "country": doc.get("country"),
+        "city": doc.get("city"),
+        "region": doc.get("region"),
+        "org": doc.get("org"),
+    })
+    return result
 
 
 def parse_regions_arg(spec: str) -> list[dict]:
@@ -82,13 +155,23 @@ def load_regions_file(path: str | Path) -> list[dict]:
     regions: list[dict] = []
     if isinstance(raw, dict):
         for label, value in raw.items():
-            regions.append({"label": str(label), "proxy_url": normalize_proxy(value)})
+            if isinstance(value, dict):
+                regions.append({
+                    "label": str(label),
+                    "proxy_url": normalize_proxy(value.get("proxy_url", value.get("proxy"))),
+                    "expected_country": value.get("expected_country"),
+                    "note": value.get("note"),
+                })
+            else:
+                regions.append({"label": str(label), "proxy_url": normalize_proxy(value)})
     elif isinstance(raw, list):
         for item in raw:
             if not isinstance(item, dict) or not item.get("label"):
                 raise SystemExit(f"{path}: each region needs a label")
             regions.append({"label": str(item["label"]),
-                            "proxy_url": normalize_proxy(item.get("proxy_url", item.get("proxy")))})
+                            "proxy_url": normalize_proxy(item.get("proxy_url", item.get("proxy"))),
+                            "expected_country": item.get("expected_country"),
+                            "note": item.get("note")})
     else:
         raise SystemExit(f"{path}: expected regions list or mapping")
     if not regions:
@@ -105,6 +188,11 @@ def _proxy_scheme(proxy_url: str | None) -> str | None:
     if "://" in proxy_url:
         return proxy_url.split("://", 1)[0].lower()
     return "unspecified"
+
+
+def log_region_warning(label: str, expected: str, egress: dict) -> None:
+    print(f"warning: region {label} expected country {expected} but egress probe observed "
+          f"{egress.get('country')!r} (ip {egress.get('ip')!r})", file=sys.stderr)
 
 
 def _region_env(base_env: dict, proxy_url: str | None, tmp_root: Path) -> dict:
@@ -223,10 +311,31 @@ def execute_geo(cfg: dict) -> dict:
         if append_mode:
             existing, _ = lb.read_jsonl(output)
         mode = "a" if append_mode else "w"
+        egress_meta: dict[str, dict] = {}
+        verify_egress = bool(cfg.get("verify_egress", True)) and not cfg.get("mock_self_test")
+        egress_url = cfg.get("egress_url") or DEFAULT_EGRESS_URL
         with output.open(mode, encoding="utf-8") as fh:
             for region in regions:
                 label = region["label"]
                 proxy_url = region.get("proxy_url")
+                if verify_egress:
+                    egress = probe_egress(proxy_url, egress_url, timeout_s=float(cfg.get("egress_timeout", 8.0)))
+                    expected = region.get("expected_country")
+                    meta = {
+                        "proxy_configured": proxy_url is not None,
+                        "proxy_scheme": _proxy_scheme(proxy_url),
+                        "expected_country": expected,
+                        "egress": egress,
+                        "egress_country": egress.get("country") if egress.get("ok") else None,
+                        "egress_country_matches": (
+                            None if not egress.get("ok") or not expected
+                            else str(egress.get("country") or "").upper() == str(expected).upper()
+                        ),
+                        "note": region.get("note"),
+                    }
+                    egress_meta[label] = meta
+                    if expected and meta["egress_country_matches"] is False:
+                        log_region_warning(label, expected, egress)
                 env = _region_env(base_env, proxy_url, tmp_root)
                 for item in selected:
                     qcfg = {
@@ -244,18 +353,26 @@ def execute_geo(cfg: dict) -> dict:
                     row["region"] = label
                     row["proxy_configured"] = proxy_url is not None
                     row["proxy_scheme"] = _proxy_scheme(proxy_url)
+                    if label in egress_meta:
+                        row["egress_country"] = egress_meta[label].get("egress_country")
                     fh.write(json.dumps(row, ensure_ascii=False) + "\n")
                     fh.flush()
                     os.fsync(fh.fileno())
                     rows.append(row)
         all_rows = existing + rows
-        extra = None
+        extra: dict = {}
         if cfg.get("mock_self_test"):
-            extra = {
-                "self_test_infrastructure": {
-                    "local_proxy_forwarded_requests": int(getattr(proxy_srv.state, "forwarded", 0)),
-                    "local_proxy_errors": int(getattr(proxy_srv.state, "errors", 0)),
-                }
+            extra["self_test_infrastructure"] = {
+                "local_proxy_forwarded_requests": int(getattr(proxy_srv.state, "forwarded", 0)),
+                "local_proxy_errors": int(getattr(proxy_srv.state, "errors", 0)),
+            }
+        if egress_meta:
+            extra["egress"] = {
+                "probe_url": egress_url,
+                "verified_regions": [k for k, v in egress_meta.items() if v["egress"].get("ok")],
+                "failed_regions": [k for k, v in egress_meta.items() if not v["egress"].get("ok")],
+                "by_region": egress_meta,
+                "note": "Observed proxy egress as reported by the probe URL; labels are configured region names.",
             }
         summary = summarize_geo(all_rows, 0, self_test=bool(cfg.get("mock_self_test")), extra=extra)
     finally:
@@ -295,6 +412,9 @@ def run_mock_selftest(queries_path: str | Path, output_path: str | Path,
         "searxng_url": None,
         "mock_self_test": True,
         "append": False,
+        "verify_egress": False,
+        "egress_url": DEFAULT_EGRESS_URL,
+        "egress_timeout": 8.0,
         "triweb": overrides.get("triweb"),
     }
     return execute_geo(cfg)
@@ -321,6 +441,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("--per-query-timeout", type=float, default=12.0)
     p.add_argument("--searxng-url", default=None)
     p.add_argument("--triweb", default=None)
+    p.add_argument("--egress-url", default=DEFAULT_EGRESS_URL,
+                   help="JSON endpoint used to record observed egress IP/country per region")
+    p.add_argument("--egress-timeout", type=float, default=8.0)
+    p.add_argument("--no-verify-egress", dest="verify_egress", action="store_false", default=True,
+                   help="skip the per-region egress probe (default: probe before each region)")
     p.add_argument("--summarize-only", metavar="JSONL", default=None)
     return p
 
@@ -363,6 +488,9 @@ def main(argv: list[str] | None = None) -> int:
         "mock_self_test": args.mock_self_test,
         "regions": regions,
         "append": args.append,
+        "verify_egress": bool(args.verify_egress) and not args.mock_self_test,
+        "egress_url": args.egress_url,
+        "egress_timeout": args.egress_timeout,
         "triweb": args.triweb,
     }
     result = execute_geo(cfg)

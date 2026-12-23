@@ -1,6 +1,11 @@
 {
-  "generated_at_unix": 1797953087,
+  "generated_at": "2026-12-23T01:05:44Z",
+  "generated_at_unix": 1797987944,
+  "binary": "triweb",
+  "binary_sha256": "d46ca8fc416250ce2db2d28f640e76b8227697800c0983d009b18db367e2a304",
+  "binary_version": "triweb 1.2 (Goose triangulated keyless websearch, Goose v2026.6)",
   "searxng_url": "http://127.0.0.1:8888",
+  "measurement_note": "Single-host live 20-query capture against the local SearXNG companion; --no-cache disables triweb persistent cache. Not a multi-day or geographic measurement.",
   "order": "alternating: even queries curl then triweb; odd queries triweb then curl",
   "queries": 20,
   "triweb_auto": {
@@ -8,9 +13,9 @@
     "success": 20,
     "success_rate": 100.0,
     "errors": {},
-    "median_wall_ms": 1068.3,
-    "p95_wall_ms": 1619.9,
-    "mean_wall_ms": 1241.5,
+    "median_wall_ms": 1378.9,
+    "p95_wall_ms": 3231.9,
+    "mean_wall_ms": 1600.4,
     "rate_limit_hops": 0,
     "blocked_hops": 0,
     "captcha_hops": 0,
@@ -18,14 +23,12 @@
   },
   "searxng_curl": {
     "n": 20,
-    "success": 19,
-    "success_rate": 95.0,
-    "errors": {
-      "NO_RESULTS": 1
-    },
-    "median_wall_ms": 1153.5,
-    "p95_wall_ms": 1340.7,
-    "mean_wall_ms": 1140.2,
+    "success": 20,
+    "success_rate": 100.0,
+    "errors": {},
+    "median_wall_ms": 1579.3,
+    "p95_wall_ms": 2644.2,
+    "mean_wall_ms": 1714.4,
     "rate_limit_hops": 0,
     "blocked_hops": 0,
     "captcha_hops": 0,
@@ -37,17 +40,17 @@
       "query": "python official documentation",
       "exit": 0,
       "http_status": 200,
-      "wall_ms": 1286.85,
+      "wall_ms": 1539.58,
       "status": "ok",
       "error": null,
-      "results": 10,
-      "top_url": "https://www.python.org/doc/"
+      "results": 17,
+      "top_url": "https://www.python.org/"
     },
     {
       "path": "triweb_auto",
       "query": "python official documentation",
       "exit": 0,
-      "wall_ms": 985.85,
+      "wall_ms": 2053.65,
       "status": "ok",
       "error": null,
       "results": 10,
@@ -63,10 +66,10 @@
           "status": 200,
           "outcome": "ok",
           "error": null,
-          "elapsed_ms": 960.5
+          "elapsed_ms": 2026.3
         }
       ],
-      "elapsed_ms": 962.1,
+      "elapsed_ms": 2028.71,
       "rate_limited_hops": 0,
       "blocked_hops": 0,
       "captcha_hops": 0,
@@ -77,21 +80,21 @@
       "query": "rust ownership borrow checker",
       "exit": 0,
       "http_status": 200,
-      "wall_ms": 1215.54,
+      "wall_ms": 1433.57,
       "status": "ok",
       "error": null,
-      "results": 10,
-      "top_url": "https://blog.logrocket.com/introducing-rust-borrow-checker/"
+      "results": 20,
+      "top_url": "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html"
     },
     {
       "path": "triweb_auto",
       "query": "rust ownership borrow checker",
       "exit": 0,
-      "wall_ms": 1151.89,
+      "wall_ms": 1764.29,
       "status": "ok",
       "error": null,
       "results": 10,
-      "top_url": "https://blog.logrocket.com/introducing-rust-borrow-checker",
+      "top_url": "https://javacodegeeks.com/2026/08/rusts-borrow-checker-as-applied-type-theory.html",
       "backends_used": [
         "searxng"
       ],
@@ -103,10 +106,10 @@
           "status": 200,
           "outcome": "ok",
           "error": null,
-          "elapsed_ms": 1125.4
+          "elapsed_ms": 1732.1
         }
       ],
-      "elapsed_ms": 1128.07,
+      "elapsed_ms": 1734.01,
       "rate_limited_hops": 0,
       "blocked_hops": 0,
       "captcha_hops": 0,
@@ -117,21 +120,21 @@
       "query": "goose programming language aardappel",
       "exit": 0,
       "http_status": 200,
-      "wall_ms": 1179.21,
+      "wall_ms": 1788.2,
       "status": "ok",
       "error": null,
-      "results": 10,
+      "results": 21,
       "top_url": "https://github.com/aardappel/goose/tree/master/"
     },
     {
       "path": "triweb_auto",
       "query": "goose programming language aardappel",
       "exit": 0,
-      "wall_ms": 989.98,
+      "wall_ms": 1252.06,
       "status": "ok",
       "error": null,
       "results": 10,
-      "top_url": "https://github.com/aardappel/goose",
+      "top_url": "https://aardappel.github.io/goose",
       "backends_used": [
         "searxng"
       ],
@@ -143,10 +146,10 @@
           "status": 200,
           "outcome": "ok",
           "error": null,
-          "elapsed_ms": 955.7
+          "elapsed_ms": 1220.4
         }
       ],
-      "elapsed_ms": 956.96,
+      "elapsed_ms": 1223.16,
       "rate_limited_hops": 0,
       "blocked_hops": 0,
       "captcha_hops": 0,
@@ -157,21 +160,21 @@
       "query": "sqlite json1 functions",
       "exit": 0,
       "http_status": 200,
-      "wall_ms": 932.96,
+      "wall_ms": 1289.46,
       "status": "ok",
       "error": null,
-      "results": 10,
+      "results": 21,
       "top_url": "https://sqlite.org/json1.html"
     },
     {
       "path": "triweb_auto",
       "query": "sqlite json1 functions",
       "exit": 0,
-      "wall_ms": 843.66,
+      "wall_ms": 1218.79,
       "status": "ok",
       "error": null,
       "results": 10,
-      "top_url": "https://blog.sqlite.ai/sqlite-json1",
+      "top_url": "https://jsonic.io/guides/sqlite-json",
       "backends_used": [
         "searxng"
       ],
@@ -183,10 +186,10 @@
           "status": 200,
           "outcome": "ok",
           "error": null,
-          "elapsed_ms": 826.3
+          "elapsed_ms": 1185.0
         }
       ],
-      "elapsed_ms": 827.18,
+      "elapsed_ms": 1187.57,
       "rate_limited_hops": 0,
       "blocked_hops": 0,
       "captcha_hops": 0,
@@ -197,20 +200,20 @@
       "query": "postgresql vacuum documentation",
       "exit": 0,
       "http_status": 200,
-      "wall_ms": 1093.42,
+      "wall_ms": 3198.88,
       "status": "ok",
       "error": null,
-      "results": 10,
+      "results": 22,
       "top_url": "https://www.postgresql.org/docs/current/sql-vacuum.html"
     },
     {
       "path": "triweb_auto",
       "query": "postgresql vacuum documentation",
       "exit": 0,
-      "wall_ms": 1077.28,
+      "wall_ms": 1172.55,
       "status": "ok",
       "error": null,
-      "results": 9,
+      "results": 10,
       "top_url": "https://postgresql.org/docs/current/sql-vacuum.html",
       "backends_used": [
         "searxng"
@@ -223,10 +226,10 @@
           "status": 200,
           "outcome": "ok",
           "error": null,
-          "elapsed_ms": 1057.0
+          "elapsed_ms": 1146.3
         }
       ],
-      "elapsed_ms": 1058.17,
+      "elapsed_ms": 1148.4,
       "rate_limited_hops": 0,
       "blocked_hops": 0,
       "captcha_hops": 0,
@@ -237,21 +240,21 @@
       "query": "linux kernel official website",
       "exit": 0,
       "http_status": 200,
-      "wall_ms": 1185.82,
+      "wall_ms": 1045.16,
       "status": "ok",
       "error": null,
-      "results": 10,
+      "results": 21,
       "top_url": "https://www.kernel.org/"
     },
     {
       "path": "triweb_auto",
       "query": "linux kernel official website",
       "exit": 0,
-      "wall_ms": 985.75,
+      "wall_ms": 1132.64,
       "status": "ok",
       "error": null,
       "results": 10,
-      "top_url": "https://en.wikipedia.org/wiki/Kernel.org",
+      "top_url": "https://github.com/torvalds/linux",
       "backends_used": [
         "searxng"
       ],
@@ -263,10 +266,10 @@
           "status": 200,
           "outcome": "ok",
           "error": null,
-          "elapsed_ms": 952.4
+          "elapsed_ms": 1107.7
         }
       ],
-      "elapsed_ms": 953.98,
+      "elapsed_ms": 1110.98,
       "rate_limited_hops": 0,
       "blocked_hops": 0,
       "captcha_hops": 0,
@@ -277,17 +280,17 @@
       "query": "searxng documentation",
       "exit": 0,
       "http_status": 200,
-      "wall_ms": 1102.47,
+      "wall_ms": 990.18,
       "status": "ok",
       "error": null,
-      "results": 10,
+      "results": 21,
       "top_url": "https://docs.searxng.org/"
     },
     {
       "path": "triweb_auto",
       "query": "searxng documentation",
       "exit": 0,
-      "wall_ms": 1016.2,
+      "wall_ms": 1104.57,
       "status": "ok",
       "error": null,
       "results": 10,
@@ -303,10 +306,10 @@
           "status": 200,
           "outcome": "ok",
           "error": null,
-          "elapsed_ms": 994.1
+          "elapsed_ms": 1062.6
         }
       ],
-      "elapsed_ms": 996.03,
+      "elapsed_ms": 1065.24,
       "rate_limited_hops": 0,
       "blocked_hops": 0,
       "captcha_hops": 0,
@@ -317,20 +320,20 @@
       "query": "opencode plugin documentation",
       "exit": 0,
       "http_status": 200,
-      "wall_ms": 863.54,
+      "wall_ms": 1866.28,
       "status": "ok",
       "error": null,
-      "results": 9,
+      "results": 22,
       "top_url": "https://opencode.ai/docs/plugins/"
     },
     {
       "path": "triweb_auto",
       "query": "opencode plugin documentation",
       "exit": 0,
-      "wall_ms": 912.68,
+      "wall_ms": 1329.18,
       "status": "ok",
       "error": null,
-      "results": 9,
+      "results": 10,
       "top_url": "https://codegraph.ru/docs/en/integrations/OPENCODE_PLUGIN.html",
       "backends_used": [
         "searxng"
@@ -343,10 +346,10 @@
           "status": 200,
           "outcome": "ok",
           "error": null,
-          "elapsed_ms": 892.7
+          "elapsed_ms": 1294.5
         }
       ],
-      "elapsed_ms": 893.78,
+      "elapsed_ms": 1296.76,
       "rate_limited_hops": 0,
       "blocked_hops": 0,
       "captcha_hops": 0,
@@ -357,21 +360,21 @@
       "query": "rfc 9110 http semantics",
       "exit": 0,
       "http_status": 200,
-      "wall_ms": 1076.43,
+      "wall_ms": 1246.13,
       "status": "ok",
       "error": null,
-      "results": 10,
+      "results": 22,
       "top_url": "https://www.rfc-editor.org/rfc/rfc9110.html"
     },
     {
       "path": "triweb_auto",
       "query": "rfc 9110 http semantics",
       "exit": 0,
-      "wall_ms": 986.18,
+      "wall_ms": 1766.7,
       "status": "ok",
       "error": null,
       "results": 10,
-      "top_url": "https://rfc-editor.org/rfc/rfc9110.html",
+      "top_url": "https://rfcinfo.com/rfc-9110",
       "backends_used": [
         "searxng"
       ],
@@ -383,10 +386,10 @@
           "status": 200,
           "outcome": "ok",
           "error": null,
-          "elapsed_ms": 963.6
+          "elapsed_ms": 1738.5
         }
       ],
-      "elapsed_ms": 967.27,
+      "elapsed_ms": 1741.31,
       "rate_limited_hops": 0,
       "blocked_hops": 0,
       "captcha_hops": 0,
@@ -397,17 +400,17 @@
       "query": "wikipedia ada lovelace",
       "exit": 0,
       "http_status": 200,
-      "wall_ms": 1234.66,
+      "wall_ms": 1254.55,
       "status": "ok",
       "error": null,
-      "results": 10,
+      "results": 20,
       "top_url": "https://en.wikipedia.org/wiki/Ada_Lovelace"
     },
     {
       "path": "triweb_auto",
       "query": "wikipedia ada lovelace",
       "exit": 0,
-      "wall_ms": 1619.9,
+      "wall_ms": 1229.3,
       "status": "ok",
       "error": null,
       "results": 10,
@@ -423,10 +426,10 @@
           "status": 200,
           "outcome": "ok",
           "error": null,
-          "elapsed_ms": 1582.7
+          "elapsed_ms": 1204.6
         }
       ],
-      "elapsed_ms": 1583.99,
+      "elapsed_ms": 1207.77,
       "rate_limited_hops": 0,
       "blocked_hops": 0,
       "captcha_hops": 0,
@@ -437,20 +440,20 @@
       "query": "duckduckgo html search",
       "exit": 0,
       "http_status": 200,
-      "wall_ms": 1194.17,
+      "wall_ms": 2347.22,
       "status": "ok",
       "error": null,
-      "results": 10,
+      "results": 17,
       "top_url": "https://duckduckgo.com/"
     },
     {
       "path": "triweb_auto",
       "query": "duckduckgo html search",
       "exit": 0,
-      "wall_ms": 1105.98,
+      "wall_ms": 1428.57,
       "status": "ok",
       "error": null,
-      "results": 7,
+      "results": 10,
       "top_url": "https://github.com/historicbruno/duckduckgo-html-search",
       "backends_used": [
         "searxng"
@@ -463,10 +466,10 @@
           "status": 200,
           "outcome": "ok",
           "error": null,
-          "elapsed_ms": 1063.7
+          "elapsed_ms": 1397.9
         }
       ],
-      "elapsed_ms": 1065.57,
+      "elapsed_ms": 1400.03,
       "rate_limited_hops": 0,
       "blocked_hops": 0,
       "captcha_hops": 0,
@@ -477,21 +480,21 @@
       "query": "systemd journalctl vacuum",
       "exit": 0,
       "http_status": 200,
-      "wall_ms": 964.11,
+      "wall_ms": 1255.58,
       "status": "ok",
       "error": null,
-      "results": 9,
+      "results": 20,
       "top_url": "https://unix.stackexchange.com/questions/139513/how-to-clear-journalctl"
     },
     {
       "path": "triweb_auto",
       "query": "systemd journalctl vacuum",
       "exit": 0,
-      "wall_ms": 1113.27,
+      "wall_ms": 2228.03,
       "status": "ok",
       "error": null,
       "results": 10,
-      "top_url": "https://unix.stackexchange.com/questions/139513/how-to-clear-journalctl",
+      "top_url": "https://unix.stackexchange.com/questions/272662/how-do-i-clear-journalctl-entries-for-a-specific-unit-only",
       "backends_used": [
         "searxng"
       ],
@@ -503,10 +506,10 @@
           "status": 200,
           "outcome": "ok",
           "error": null,
-          "elapsed_ms": 1088.4
+          "elapsed_ms": 2206.3
         }
       ],
-      "elapsed_ms": 1089.95,
+      "elapsed_ms": 2208.04,
       "rate_limited_hops": 0,
       "blocked_hops": 0,
       "captcha_hops": 0,
@@ -517,7 +520,7 @@
       "query": "git rebase interactive documentation",
       "exit": 0,
       "http_status": 200,
-      "wall_ms": 1127.75,
+      "wall_ms": 2273.03,
       "status": "ok",
       "error": null,
       "results": 10,
@@ -527,7 +530,7 @@
       "path": "triweb_auto",
       "query": "git rebase interactive documentation",
       "exit": 0,
-      "wall_ms": 992.12,
+      "wall_ms": 1516.49,
       "status": "ok",
       "error": null,
       "results": 10,
@@ -543,10 +546,10 @@
           "status": 200,
           "outcome": "ok",
           "error": null,
-          "elapsed_ms": 967.0
+          "elapsed_ms": 1491.3
         }
       ],
-      "elapsed_ms": 968.65,
+      "elapsed_ms": 1493.23,
       "rate_limited_hops": 0,
       "blocked_hops": 0,
       "captcha_hops": 0,
@@ -557,7 +560,7 @@
       "query": "curl error 28 timeout",
       "exit": 0,
       "http_status": 200,
-      "wall_ms": 1079.78,
+      "wall_ms": 2644.22,
       "status": "ok",
       "error": null,
       "results": 10,
@@ -567,7 +570,7 @@
       "path": "triweb_auto",
       "query": "curl error 28 timeout",
       "exit": 0,
-      "wall_ms": 1486.2,
+      "wall_ms": 3372.08,
       "status": "ok",
       "error": null,
       "results": 10,
@@ -583,10 +586,10 @@
           "status": 200,
           "outcome": "ok",
           "error": null,
-          "elapsed_ms": 1460.1
+          "elapsed_ms": 3319.4
         }
       ],
-      "elapsed_ms": 1461.55,
+      "elapsed_ms": 3321.1,
       "rate_limited_hops": 0,
       "blocked_hops": 0,
       "captcha_hops": 0,
@@ -597,77 +600,21 @@
       "query": "\u6771\u4eac \u5929\u6c17",
       "exit": 0,
       "http_status": 200,
-      "wall_ms": 1340.73,
-      "status": "empty",
-      "error": "NO_RESULTS",
-      "results": 0,
-      "top_url": null
+      "wall_ms": 1619.12,
+      "status": "ok",
+      "error": null,
+      "results": 17,
+      "top_url": "https://www.gotokyo.org/jp/index.html"
     },
     {
       "path": "triweb_auto",
       "query": "\u6771\u4eac \u5929\u6c17",
       "exit": 0,
-      "wall_ms": 3221.39,
+      "wall_ms": 912.75,
       "status": "ok",
       "error": null,
       "results": 10,
-      "top_url": "https://accuweather.com/zh/jp/tokyo/226396/hourly-weather-forecast/226396",
-      "backends_used": [
-        "ddg_html"
-      ],
-      "backends_failed": [],
-      "hops": [
-        {
-          "backend": "searxng",
-          "stage": "json",
-          "status": 200,
-          "outcome": "empty",
-          "error": "NO_RESULTS",
-          "elapsed_ms": 1503.5
-        },
-        {
-          "backend": "ddg_html",
-          "stage": "vqd",
-          "status": 200,
-          "outcome": "ok",
-          "error": null,
-          "elapsed_ms": 534.3
-        },
-        {
-          "backend": "ddg_html",
-          "stage": "html",
-          "status": 200,
-          "outcome": "ok",
-          "error": null,
-          "elapsed_ms": 1146.5
-        }
-      ],
-      "elapsed_ms": 3194.34,
-      "rate_limited_hops": 0,
-      "blocked_hops": 0,
-      "captcha_hops": 0,
-      "timeout_hops": 0
-    },
-    {
-      "path": "searxng_curl",
-      "query": "caf\u00e9 r\u00e9sum\u00e9 guide",
-      "exit": 0,
-      "http_status": 200,
-      "wall_ms": 1392.26,
-      "status": "ok",
-      "error": null,
-      "results": 10,
-      "top_url": "https://maxresumes.com/resume-examples/food-service/cafe-worker/"
-    },
-    {
-      "path": "triweb_auto",
-      "query": "caf\u00e9 r\u00e9sum\u00e9 guide",
-      "exit": 0,
-      "wall_ms": 1598.95,
-      "status": "ok",
-      "error": null,
-      "results": 10,
-      "top_url": "https://modeles-cv.fr/exemples-de-cv/cv-pour-un-cafe",
+      "top_url": "https://ja.wikipedia.org/wiki/%E6%9D%B1%E4%BA%AC",
       "backends_used": [
         "searxng"
       ],
@@ -679,10 +626,50 @@
           "status": 200,
           "outcome": "ok",
           "error": null,
-          "elapsed_ms": 1572.4
+          "elapsed_ms": 889.0
         }
       ],
-      "elapsed_ms": 1574.36,
+      "elapsed_ms": 891.94,
+      "rate_limited_hops": 0,
+      "blocked_hops": 0,
+      "captcha_hops": 0,
+      "timeout_hops": 0
+    },
+    {
+      "path": "searxng_curl",
+      "query": "caf\u00e9 r\u00e9sum\u00e9 guide",
+      "exit": 0,
+      "http_status": 200,
+      "wall_ms": 2084.98,
+      "status": "ok",
+      "error": null,
+      "results": 11,
+      "top_url": "https://maxresumes.com/resume-examples/food-service/cafe-worker/"
+    },
+    {
+      "path": "triweb_auto",
+      "query": "caf\u00e9 r\u00e9sum\u00e9 guide",
+      "exit": 0,
+      "wall_ms": 1514.77,
+      "status": "ok",
+      "error": null,
+      "results": 10,
+      "top_url": "https://resumebuilder.com/resume-examples/barista",
+      "backends_used": [
+        "searxng"
+      ],
+      "backends_failed": [],
+      "hops": [
+        {
+          "backend": "searxng",
+          "stage": "json",
+          "status": 200,
+          "outcome": "ok",
+          "error": null,
+          "elapsed_ms": 1492.0
+        }
+      ],
+      "elapsed_ms": 1493.51,
       "rate_limited_hops": 0,
       "blocked_hops": 0,
       "captcha_hops": 0,
@@ -693,17 +680,17 @@
       "query": "machine learning overfitting regularization",
       "exit": 0,
       "http_status": 200,
-      "wall_ms": 1269.53,
+      "wall_ms": 1874.8,
       "status": "ok",
       "error": null,
-      "results": 10,
+      "results": 21,
       "top_url": "https://www.geeksforgeeks.org/machine-learning/overfitting-and-regularization-in-ml/"
     },
     {
       "path": "triweb_auto",
       "query": "machine learning overfitting regularization",
       "exit": 0,
-      "wall_ms": 1022.57,
+      "wall_ms": 1528.23,
       "status": "ok",
       "error": null,
       "results": 10,
@@ -719,10 +706,10 @@
           "status": 200,
           "outcome": "ok",
           "error": null,
-          "elapsed_ms": 989.8
+          "elapsed_ms": 1497.7
         }
       ],
-      "elapsed_ms": 991.62,
+      "elapsed_ms": 1500.12,
       "rate_limited_hops": 0,
       "blocked_hops": 0,
       "captcha_hops": 0,
@@ -733,21 +720,21 @@
       "query": "nginx reverse proxy websocket configuration",
       "exit": 0,
       "http_status": 200,
-      "wall_ms": 928.27,
+      "wall_ms": 2004.24,
       "status": "ok",
       "error": null,
-      "results": 10,
+      "results": 20,
       "top_url": "https://websocket.org/guides/infrastructure/nginx/"
     },
     {
       "path": "triweb_auto",
       "query": "nginx reverse proxy websocket configuration",
       "exit": 0,
-      "wall_ms": 1353.15,
+      "wall_ms": 3231.89,
       "status": "ok",
       "error": null,
       "results": 10,
-      "top_url": "https://serversium.com/en/blog/enable-websocket-nginx-configuration-guide",
+      "top_url": "https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy",
       "backends_used": [
         "searxng"
       ],
@@ -759,10 +746,10 @@
           "status": 200,
           "outcome": "ok",
           "error": null,
-          "elapsed_ms": 1325.9
+          "elapsed_ms": 3157.2
         }
       ],
-      "elapsed_ms": 1327.38,
+      "elapsed_ms": 3161.79,
       "rate_limited_hops": 0,
       "blocked_hops": 0,
       "captcha_hops": 0,
@@ -773,17 +760,17 @@
       "query": "docker compose healthcheck example",
       "exit": 0,
       "http_status": 200,
-      "wall_ms": 1335.0,
+      "wall_ms": 1190.6,
       "status": "ok",
       "error": null,
-      "results": 10,
+      "results": 20,
       "top_url": "https://hostim.dev/learn/docker/docker-compose-healthcheck/"
     },
     {
       "path": "triweb_auto",
       "query": "docker compose healthcheck example",
       "exit": 0,
-      "wall_ms": 1059.27,
+      "wall_ms": 1081.97,
       "status": "ok",
       "error": null,
       "results": 10,
@@ -799,10 +786,10 @@
           "status": 200,
           "outcome": "ok",
           "error": null,
-          "elapsed_ms": 1030.8
+          "elapsed_ms": 1051.8
         }
       ],
-      "elapsed_ms": 1032.58,
+      "elapsed_ms": 1055.03,
       "rate_limited_hops": 0,
       "blocked_hops": 0,
       "captcha_hops": 0,
@@ -813,17 +800,17 @@
       "query": "python asyncio task group documentation",
       "exit": 0,
       "http_status": 200,
-      "wall_ms": 1001.6,
+      "wall_ms": 1342.45,
       "status": "ok",
       "error": null,
-      "results": 10,
+      "results": 20,
       "top_url": "https://docs.python.org/3/library/asyncio-task.html"
     },
     {
       "path": "triweb_auto",
       "query": "python asyncio task group documentation",
       "exit": 0,
-      "wall_ms": 1307.22,
+      "wall_ms": 1170.33,
       "status": "ok",
       "error": null,
       "results": 10,
@@ -839,10 +826,10 @@
           "status": 200,
           "outcome": "ok",
           "error": null,
-          "elapsed_ms": 1277.8
+          "elapsed_ms": 1143.1
         }
       ],
-      "elapsed_ms": 1279.84,
+      "elapsed_ms": 1146.52,
       "rate_limited_hops": 0,
       "blocked_hops": 0,
       "captcha_hops": 0,
@@ -850,7 +837,7 @@
     }
   ],
   "overhead": {
-    "median_wall_ratio_triweb_over_curl": 0.926,
-    "median_wall_delta_ms": -85.2
+    "median_wall_ratio_triweb_over_curl": 0.873,
+    "median_wall_delta_ms": -200.4
   }
 }

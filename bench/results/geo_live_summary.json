@@ -1,0 +1,396 @@
+{
+  "schema": "triweb.geo.summary.v1",
+  "total_rows": 60,
+  "malformed_lines": 0,
+  "regions_measured": [
+    "cm_proxy",
+    "fi_proxy",
+    "gb_proxy",
+    "host_direct",
+    "us_proxy",
+    "vn_proxy"
+  ],
+  "measurement_scope": "Only regions listed in regions_measured were executed in this run; no claims are made about unmeasured regions.",
+  "self_test": false,
+  "latency_method": "linear-interpolation percentile; wall_ms includes subprocess spawn",
+  "regions": {
+    "cm_proxy": {
+      "rows": 10,
+      "ok": 0,
+      "errors": 10,
+      "success_rate_pct": 0.0,
+      "error_rate_pct": 100.0,
+      "error_codes": {
+        "TIMEOUT": 10
+      },
+      "wall_ms": {
+        "count": 10,
+        "min_ms": 4087.08,
+        "p50_ms": 4113.38,
+        "p95_ms": 4174.75,
+        "p99_ms": 4177.64,
+        "max_ms": 4178.36,
+        "mean_ms": 4125.39
+      },
+      "triweb_elapsed_ms": {
+        "count": 10,
+        "min_ms": 4067.71,
+        "p50_ms": 4090.89,
+        "p95_ms": 4136.0,
+        "p99_ms": 4137.46,
+        "max_ms": 4137.82,
+        "mean_ms": 4098.21
+      },
+      "backends_used_counts": {},
+      "backends_failed_counts": {
+        "ddg_html": 10,
+        "ddg_lite": 10
+      },
+      "proxy_mode_counts": {
+        "direct": 0,
+        "proxy": 10
+      },
+      "failed_hops": 20,
+      "retry_hops": 0
+    },
+    "fi_proxy": {
+      "rows": 10,
+      "ok": 0,
+      "errors": 10,
+      "success_rate_pct": 0.0,
+      "error_rate_pct": 100.0,
+      "error_codes": {
+        "TIMEOUT": 10
+      },
+      "wall_ms": {
+        "count": 10,
+        "min_ms": 4095.93,
+        "p50_ms": 4110.26,
+        "p95_ms": 4585.93,
+        "p99_ms": 4880.27,
+        "max_ms": 4953.86,
+        "mean_ms": 4195.89
+      },
+      "triweb_elapsed_ms": {
+        "count": 10,
+        "min_ms": 4076.86,
+        "p50_ms": 4090.78,
+        "p95_ms": 4561.11,
+        "p99_ms": 4855.64,
+        "max_ms": 4929.27,
+        "mean_ms": 4175.38
+      },
+      "backends_used_counts": {},
+      "backends_failed_counts": {
+        "ddg_html": 10,
+        "ddg_lite": 10
+      },
+      "proxy_mode_counts": {
+        "direct": 0,
+        "proxy": 10
+      },
+      "failed_hops": 20,
+      "retry_hops": 0
+    },
+    "gb_proxy": {
+      "rows": 10,
+      "ok": 0,
+      "errors": 10,
+      "success_rate_pct": 0.0,
+      "error_rate_pct": 100.0,
+      "error_codes": {
+        "BACKEND_UNAVAILABLE": 7,
+        "TIMEOUT": 3
+      },
+      "wall_ms": {
+        "count": 10,
+        "min_ms": 3748.01,
+        "p50_ms": 4573.93,
+        "p95_ms": 4955.84,
+        "p99_ms": 4957.5,
+        "max_ms": 4957.92,
+        "mean_ms": 4384.06
+      },
+      "triweb_elapsed_ms": {
+        "count": 10,
+        "min_ms": 3723.77,
+        "p50_ms": 4548.3,
+        "p95_ms": 4932.11,
+        "p99_ms": 4934.51,
+        "max_ms": 4935.11,
+        "mean_ms": 4355.07
+      },
+      "backends_used_counts": {},
+      "backends_failed_counts": {
+        "ddg_html": 10,
+        "ddg_lite": 10
+      },
+      "proxy_mode_counts": {
+        "direct": 0,
+        "proxy": 10
+      },
+      "failed_hops": 40,
+      "retry_hops": 20
+    },
+    "host_direct": {
+      "rows": 10,
+      "ok": 10,
+      "errors": 0,
+      "success_rate_pct": 100.0,
+      "error_rate_pct": 0.0,
+      "error_codes": {},
+      "wall_ms": {
+        "count": 10,
+        "min_ms": 3469.11,
+        "p50_ms": 3731.61,
+        "p95_ms": 4833.72,
+        "p99_ms": 4940.86,
+        "max_ms": 4967.65,
+        "mean_ms": 3913.53
+      },
+      "triweb_elapsed_ms": {
+        "count": 10,
+        "min_ms": 3432.25,
+        "p50_ms": 3697.96,
+        "p95_ms": 4803.0,
+        "p99_ms": 4913.78,
+        "max_ms": 4941.47,
+        "mean_ms": 3880.94
+      },
+      "backends_used_counts": {
+        "ddg_html": 9,
+        "ddg_lite": 9
+      },
+      "backends_failed_counts": {
+        "ddg_html": 1,
+        "ddg_lite": 1
+      },
+      "proxy_mode_counts": {
+        "direct": 10,
+        "proxy": 0
+      },
+      "failed_hops": 4,
+      "retry_hops": 4
+    },
+    "us_proxy": {
+      "rows": 10,
+      "ok": 0,
+      "errors": 10,
+      "success_rate_pct": 0.0,
+      "error_rate_pct": 100.0,
+      "error_codes": {
+        "TIMEOUT": 10
+      },
+      "wall_ms": {
+        "count": 10,
+        "min_ms": 4090.72,
+        "p50_ms": 4145.47,
+        "p95_ms": 4329.95,
+        "p99_ms": 4375.47,
+        "max_ms": 4386.85,
+        "mean_ms": 4182.2
+      },
+      "triweb_elapsed_ms": {
+        "count": 10,
+        "min_ms": 4070.17,
+        "p50_ms": 4117.9,
+        "p95_ms": 4294.28,
+        "p99_ms": 4337.34,
+        "max_ms": 4348.1,
+        "mean_ms": 4151.96
+      },
+      "backends_used_counts": {},
+      "backends_failed_counts": {
+        "ddg_html": 10,
+        "ddg_lite": 10
+      },
+      "proxy_mode_counts": {
+        "direct": 0,
+        "proxy": 10
+      },
+      "failed_hops": 20,
+      "retry_hops": 0
+    },
+    "vn_proxy": {
+      "rows": 10,
+      "ok": 0,
+      "errors": 10,
+      "success_rate_pct": 0.0,
+      "error_rate_pct": 100.0,
+      "error_codes": {
+        "TIMEOUT": 10
+      },
+      "wall_ms": {
+        "count": 10,
+        "min_ms": 4105.21,
+        "p50_ms": 4116.75,
+        "p95_ms": 4142.94,
+        "p99_ms": 4143.16,
+        "max_ms": 4143.21,
+        "mean_ms": 4122.47
+      },
+      "triweb_elapsed_ms": {
+        "count": 10,
+        "min_ms": 4084.71,
+        "p50_ms": 4089.66,
+        "p95_ms": 4110.29,
+        "p99_ms": 4111.51,
+        "max_ms": 4111.82,
+        "mean_ms": 4094.82
+      },
+      "backends_used_counts": {},
+      "backends_failed_counts": {
+        "ddg_html": 10,
+        "ddg_lite": 10
+      },
+      "proxy_mode_counts": {
+        "direct": 0,
+        "proxy": 10
+      },
+      "failed_hops": 20,
+      "retry_hops": 0
+    }
+  },
+  "egress": {
+    "probe_url": "https://ipinfo.io/json",
+    "verified_regions": [
+      "host_direct",
+      "cm_proxy",
+      "gb_proxy"
+    ],
+    "failed_regions": [
+      "us_proxy",
+      "fi_proxy",
+      "vn_proxy"
+    ],
+    "by_region": {
+      "host_direct": {
+        "proxy_configured": false,
+        "proxy_scheme": null,
+        "expected_country": "PH",
+        "egress": {
+          "proxy_configured": false,
+          "proxy_scheme": null,
+          "url": "https://ipinfo.io/json",
+          "ok": true,
+          "elapsed_ms": 968.29,
+          "ip": "131.226.112.13",
+          "country": "PH",
+          "city": "Davao",
+          "region": "Davao Region",
+          "org": "AS139831 DITO TELECOMMUNITY CORP.",
+          "error": null
+        },
+        "egress_country": "PH",
+        "egress_country_matches": true,
+        "note": "Direct host egress baseline (no proxy)."
+      },
+      "cm_proxy": {
+        "proxy_configured": true,
+        "proxy_scheme": "http",
+        "expected_country": "CM",
+        "egress": {
+          "proxy_configured": true,
+          "proxy_scheme": "http",
+          "url": "https://ipinfo.io/json",
+          "ok": true,
+          "elapsed_ms": 2976.74,
+          "ip": "102.244.78.57",
+          "country": "CM",
+          "city": "Garoua",
+          "region": "North",
+          "org": "AS36912 Orange Cameroun SA",
+          "error": null
+        },
+        "egress_country": "CM",
+        "egress_country_matches": true,
+        "note": "Public HTTP proxy; egress verified through ipinfo.io."
+      },
+      "us_proxy": {
+        "proxy_configured": true,
+        "proxy_scheme": "http",
+        "expected_country": "US",
+        "egress": {
+          "proxy_configured": true,
+          "proxy_scheme": "http",
+          "url": "https://ipinfo.io/json",
+          "ok": false,
+          "elapsed_ms": 8128.5,
+          "ip": null,
+          "country": null,
+          "city": null,
+          "region": null,
+          "org": null,
+          "error": "curl: (28) Connection timed out after 8007 milliseconds"
+        },
+        "egress_country": null,
+        "egress_country_matches": null,
+        "note": "Public HTTP proxy; egress verified through ipinfo.io."
+      },
+      "fi_proxy": {
+        "proxy_configured": true,
+        "proxy_scheme": "http",
+        "expected_country": "FI",
+        "egress": {
+          "proxy_configured": true,
+          "proxy_scheme": "http",
+          "url": "https://ipinfo.io/json",
+          "ok": false,
+          "elapsed_ms": 8112.51,
+          "ip": null,
+          "country": null,
+          "city": null,
+          "region": null,
+          "org": null,
+          "error": "curl: (28) Connection timed out after 8005 milliseconds"
+        },
+        "egress_country": null,
+        "egress_country_matches": null,
+        "note": "Public HTTP proxy; egress verified through ipinfo.io; intermittent."
+      },
+      "vn_proxy": {
+        "proxy_configured": true,
+        "proxy_scheme": "http",
+        "expected_country": "VN",
+        "egress": {
+          "proxy_configured": true,
+          "proxy_scheme": "http",
+          "url": "https://ipinfo.io/json",
+          "ok": false,
+          "elapsed_ms": 8122.36,
+          "ip": null,
+          "country": null,
+          "city": null,
+          "region": null,
+          "org": null,
+          "error": "curl: (28) Connection timed out after 8008 milliseconds"
+        },
+        "egress_country": null,
+        "egress_country_matches": null,
+        "note": "Public HTTP proxy; egress verified through ipinfo.io."
+      },
+      "gb_proxy": {
+        "proxy_configured": true,
+        "proxy_scheme": "http",
+        "expected_country": "GB",
+        "egress": {
+          "proxy_configured": true,
+          "proxy_scheme": "http",
+          "url": "https://ipinfo.io/json",
+          "ok": true,
+          "elapsed_ms": 1684.83,
+          "ip": "8.208.98.106",
+          "country": "GB",
+          "city": "London",
+          "region": "England",
+          "org": "AS45102 Alibaba (US) Technology Co., Ltd.",
+          "error": null
+        },
+        "egress_country": "GB",
+        "egress_country_matches": true,
+        "note": "Public HTTP proxy; egress verified through ipinfo.io; TLS issues for some destinations."
+      }
+    },
+    "note": "Observed proxy egress as reported by the probe URL; labels are configured region names."
+  }
+}

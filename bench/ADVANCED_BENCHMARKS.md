@@ -14,7 +14,13 @@ The default suite (`bench/bench_suite.py --quick`) performs **no live network
 calls**. It runs the real `triweb` binary against loopback mocks and a loopback
 forward proxy with an isolated temporary `HOME` and cache. The results in
 `bench/results/advanced_bench.json` are from an actual quick run against
-`triweb 1.2`; they are not simulated numbers.
+`triweb 1.2`; they are not simulated numbers. Opt-in live scripts
+(`bench/longitudinal_bench.py`, `bench/geo_bench.py`,
+`bench/live_reliability.py`, `bench/live_suite.py`) produced separate live
+captures on 2026-12-23 against the local SearXNG companion, live DuckDuckGo,
+and public proxy egress; those are reported separately in
+[Live captures (2026-12-23)](#live-captures-2026-12-23) and are not mixed into
+the offline suite totals.
 
 The captured results reflect the v1.2 core: 19/19 source-family independence
 cases pass after the expanded engine alias map (`ddg`, Google/Startpage, Bing/
@@ -61,7 +67,9 @@ or the `TRIWEB` environment variable.
 | --- | --- |
 | `bench/bench_suite.py` | Main entry point for all six offline sections; writes `bench/results/advanced_bench.json`. |
 | `bench/longitudinal_bench.py` | Resumable JSONL recorder and summary tool (offline mock self-test or live). |
-| `bench/geo_bench.py` | Per-region runner and summary tool (offline loopback self-test or live proxies). |
+| `bench/geo_bench.py` | Per-region runner and summary tool (offline loopback self-test or live proxies with optional egress verification). |
+| `bench/live_reliability.py` | Live 20-query alternating comparison of `triweb auto` vs direct SearXNG JSON `curl`; writes `bench/results/live_reliability.json`. |
+| `bench/live_suite.py` | Opt-in live concurrency, memory, injected-failure, and extraction/cache-replay suite; writes `bench/results/live_suite.json`. |
 | `bench/bench_mock.py` | Stdlib-only SearXNG/DDG mock, fault scripting, and loopback forward proxy. |
 | `bench/queries_120.json` | 120 categorized benchmark queries (`q001`–`q120`) in 12 categories. |
 | `bench/independence_labels.json` | External ground-truth labels for source-family independence cases. |
@@ -71,7 +79,13 @@ or the `TRIWEB` environment variable.
 | `bench/calibration_dataset.json` | 59 synthetic known-answer fixtures (218 fixture results), no live data. |
 | `bench/calibration.json` | Generated calibration metrics, blocks, lookup table and recommended thresholds. |
 | `bench/CALIBRATION.md` | Human-readable calibration methodology, numbers and limitations. |
-| `bench/results/advanced_bench.json` | Real captured quick-run output (2026-12-23, `triweb 1.2`), including raw rows and summaries. |
+| `bench/results/advanced_bench.json` | Real captured offline quick-run output (2026-12-23, `triweb 1.2`), including raw rows and summaries. |
+| `bench/results/longitudinal_live.jsonl` | Live 240-row longitudinal capture (two 120-query batches on 2026-12-23, single UTC day). |
+| `bench/results/longitudinal_live_summary.json` | Summary generated from the live longitudinal JSONL rows. |
+| `bench/results/live_reliability.json` | Live v1.2 20-query triweb-vs-curl capture (2026-12-23). |
+| `bench/results/live_suite.json` | Live concurrency, memory, injected-failure, extraction/cache-replay capture (2026-12-23). |
+| `bench/results/live_extract_retest.json` | Follow-up live extraction-only capture (5 queries) after the full-suite extraction outliers. |
+| `bench/results/geo_live.jsonl` + `geo_live_summary.json` | Live per-region proxy capture with observed egress metadata (2026-12-23). |
 
 ## Offline versus live
 
@@ -79,11 +93,14 @@ or the `TRIWEB` environment variable.
 | --- | --- | --- |
 | `bench_suite.py --quick/--full` | All six sections use loopback mocks/proxies only. | Not available; never calls public internet. |
 | `longitudinal_bench.py` | `--mock` / `--mock-faults` runs a self-test in a temporary directory. | Runs real queries against configured providers and appends timestamped JSONL rows. |
-| `geo_bench.py` | `--mock-self-test` uses `local_direct` and `local_proxy` loopback labels. | Runs real queries once per configured region label via `TRIWEB_PROXY` (or direct). |
+| `geo_bench.py` | `--mock-self-test` uses `local_direct` and `local_proxy` loopback labels. | Runs real queries once per configured region label via `TRIWEB_PROXY` (or direct), probes egress by default, and records only labels actually run. |
+| `live_reliability.py` | Not available (always live). | 20 alternating queries against a running SearXNG companion vs direct JSON `curl`. |
+| `live_suite.py` | Not available (always live). | Concurrent subprocesses, memory by `--top`, injected SearXNG failure with live DDG fallback, and live `--extract` + cache replay. |
 
-Live commands are opt-in. No multi-day live run and no real geographic-region
-run were performed for the captured results, and this document makes no claims
-about them.
+Live commands are opt-in. Captured live runs exist for 2026-12-23
+(single-host/single-UTC-day longitudinal and reliability captures, plus public
+proxy egress captures); no claim is made about unobserved days, broader
+geography, or provider behavior beyond the captured rows.
 
 ### Longitudinal tracking (live / scheduled)
 
@@ -131,6 +148,21 @@ For each region the runner clears inherited proxy variables, sets
 Rows persist the region label and proxy mode/scheme, never the proxy URL or
 credentials. `regions_measured` contains only labels that actually produced
 rows.
+
+Before each live region's queries, `geo_bench.py` (by default) calls
+`--egress-url` (default `https://ipinfo.io/json`, timeout `--egress-timeout`,
+default 8 s) through that region's proxy and stores the observed egress
+`ip`/`country`/`city`/`region`/`org` in summary metadata under `egress`, never
+the proxy URL or credentials. Region config entries may include
+`expected_country`; a mismatch prints a warning and records
+`egress_country_matches: false`. Pass `--no-verify-egress` to skip probing.
+
+Important proxy/region caveats: libcurl honors ambient `NO_PROXY`/`no_proxy`,
+so with a typical `NO_PROXY=127.0.0.1,localhost,::1` a local SearXNG companion
+is bypassed even when `TRIWEB_PROXY` is set. SearXNG also fetches its upstream
+engines server-side from the SearXNG host's region. Live geographic captures
+therefore use `--backends ddg_html,ddg_lite` (or a remotely hosted SearXNG
+URL), never a local SearXNG query attributed to the proxy region.
 
 ## Metrics and definitions
 
@@ -189,6 +221,150 @@ per-query breakdowns and raw requests are in
 | 4. Independence | **19/19 cases passed (100.0%)**; family-count, corroboration, exact-label and backend-count accuracy all 100.0%; failed cases: none. The previous v1.1 case `single_searxng_ddg_abbreviation_alias` now passes with the expanded alias map (`ddg` → DuckDuckGo family). |
 | 5. Concurrency | 0 errors at levels 1, 2, 4, 8, 16; p50/p95 wall ms: 1 → 168.09/505.1, 2 → 342.79/586.14, 4 → 340.94/745.84, 8 → 241.84/363.48, 16 → 606.46/1424.31; throughput 4.71/5.25/9.3/27.43/9.52 req/s. Shared-host jitter affects these low-sample latencies. |
 | 6. Memory | RSS median **8.684 MB** at `--top 1` and **8.715 MB** at `--top 25` (reported medians 8.594–8.715 MB across `--top` 1..25; min/max across repeats 8.5–8.715 MB; 2 repeats each; measured via the minimal `python3 -S` launcher); all runs returned the requested count (1, 2, 5, 8, 15, 25 results from a 30-result fixture). Earlier 10–23+ MB readings varied with host state/parent-RSS inflation and are superseded by this captured run. |
+
+## Live captures (2026-12-23)
+
+All captures below were produced by the opt-in scripts in this repository
+against the compiled `triweb 1.2` binary (SHA-256
+`d46ca8fc416250ce2db2d28f640e76b8227697800c0983d009b18db367e2a304`) on a
+shared Linux/aarch64 host. They are single-run observations on 2026-12-23 and
+do not establish multi-day stability or broad geographic coverage.
+
+### Live longitudinal: 240 queries, one UTC day
+
+Run: two batches of the 120-query list (`bench/queries_120.json`) through
+`bench/longitudinal_bench.py` against the local SearXNG companion at
+`http://127.0.0.1:8888` (`--backends auto --top 10 --retries 1 --max-time 5000
+--no-cache`). Raw rows: `bench/results/longitudinal_live.jsonl`; summary:
+`bench/results/longitudinal_live_summary.json`.
+
+- **Batch 1** (`run-20261223T004846Z`, 120 rows, default SearXNG engines):
+  **112/120 ok (93.3%)**, errors `CAPTCHA: 7`, `TIMEOUT: 1`; 24 failed hops,
+  13 retry hops; upstream SearXNG/DuckDuckGo hit a CAPTCHA episode near the end.
+- **Batch 2** (`run-20261223T010052Z`, 120 rows) ran after the local SearXNG
+  companion's `settings.yml` enabled additional keyless general-web engines
+  (`bing`, `brave`, `qwant`, `yahoo`; now in `scripts/searxng.sh`):
+  **120/120 ok (100%)**, 0 failed hops.
+- **Combined**: 240 rows, **232/240 ok (96.7%)**; wall p50 **1600.37 ms**, p95
+  **3203.52 ms**, p99 **5028.00 ms**, max 5619.52 ms; `triweb`-reported elapsed
+  p50 1554.68 ms, p95 3151.09 ms, p99 4935.99 ms.
+- **Provider failures/recovery**: 24 failed hops out of 270 attempt hops
+  (8.9%); 8 rows saw provider failures. Cross-query provider episodes:
+  `ddg_html` 13/14 recovered (92.9%, median time-to-recovery 9.93 s, max
+  155.53 s), `searxng` 1/1 recovered (7.71 s), `ddg_lite` 0/1 recovered.
+  Intra-query recovery was 0/8 because during the CAPTCHA episode the fallback
+  hops also failed within the 5 s budget. Batch 2's 100% shows provider
+  recovery over time after enabling additional SearXNG engines.
+- **Days observed: 1** (`2026-12-23`); `multi_day_observed: false`. Re-running
+  the resumable script daily appends timestamped rows to the same JSONL; that
+  command was not yet run on a second calendar day when this capture was
+  written.
+
+### Live 20-query reliability vs direct SearXNG JSON (`curl`)
+
+Run: `TRIWEB="$PWD/triweb" python3 bench/live_reliability.py` against the local
+SearXNG companion (alternating order; `triweb auto` uses `--top 10 --max-time
+5000 --no-cache`; `curl -m 5` requests the same JSON endpoint). Raw rows:
+`bench/results/live_reliability.json` (generated `2026-12-23T01:05:44Z`).
+
+| Path | Success | Median wall | p95 wall | Mean wall | Error hops |
+| --- | --- | --- | --- | --- | --- |
+| `triweb auto` | 20/20 (100.0%) | 1378.9 ms | 3231.9 ms | 1600.4 ms | 0 |
+| SearXNG JSON via `curl` | 20/20 (100.0%) | 1579.3 ms | 2644.2 ms | 1714.4 ms | 0 |
+
+Median wall ratio `triweb/curl` = **0.873** (`-200.4 ms`). An earlier same-day
+run before enabling the extra SearXNG engines was 20/20 vs 20/20 with ratio
+0.996 (`-6.6 ms`); upstream engine selection and host load move these numbers
+run to run. Both runs were within the +10% median-overhead gate.
+
+### Live concurrency, memory, injected failure, and extraction
+
+Run: `TRIWEB="$PWD/triweb" python3 bench/live_suite.py --full --searxng-url
+http://127.0.0.1:8888 --backends searxng` writing
+`bench/results/live_suite.json` (generated `2026-12-23T00:57:55Z`). Every
+request disables the persistent cache (`--no-cache`, `TRIWEB_CACHE_TTL=0`,
+unique temporary cache/HOME).
+
+- **Concurrency** (independent `triweb` subprocesses, 24 requests per level,
+  live SearXNG `--backends searxng --top 5`):
+
+  | Concurrency | Errors | p50 ms | p95 ms | p99 ms | Throughput req/s |
+  | --- | --- | --- | --- | --- | --- |
+  | 1 | 0 | 1624.64 | 2600.38 | 3151.25 | 0.61 |
+  | 2 | 0 | 1382.40 | 2165.53 | 2530.94 | 1.28 |
+  | 4 | 0 | 1716.68 | 2183.21 | 2332.19 | 2.13 |
+  | 8 | 0 | 2068.31 | 3216.87 | 3247.67 | 2.90 |
+  | 16 | 3 (`TIMEOUT`, all `searxng`) | 3207.26 | 3876.78 | 4012.24 | 4.26 |
+
+- **Live memory by `--top`** (minimal `python3 -S` launcher, 2 repeats each,
+  fixed query, all runs ok and returned the requested count):
+
+  | `--top` | Returned | RSS median MB | RSS min–max MB |
+  | --- | --- | --- | --- |
+  | 1 | 1 | 8.617 | 8.613–8.621 |
+  | 5 | 5 | 8.615 | 8.613–8.617 |
+  | 10 | 10 | 8.617 | 8.617–8.617 |
+  | 25 | 25 | 8.735 | 8.617–8.852 |
+
+- **Injected provider failure** (SearXNG URL deliberately set to unavailable
+  `http://127.0.0.1:9`, so `auto` must fall back to live DDG HTML/Lite;
+  10 queries): **9/10 ok (90.0%)**, all 10 rows recorded failed hops, 9/10
+  recovered by fallback (`fallback: 9`, `retry: 0`). The one failed query
+  (`q001`, `python official documentation`) failed `searxng`
+  (`BACKEND_UNAVAILABLE`) and both DDG backends with HTTP 202 `CAPTCHA`; the
+  captured run also observed a `ddg_lite` CAPTCHA fallback. These are live DDG
+  responses, not scripted mocks.
+
+- **Live page extraction** (`--extract 2`, 5 queries, `--no-cache`): 5 result
+  pages extracted and 5 failed across 5 queries (all failures were `TIMEOUT:
+  curl error 28`). Two page timeouts in the full-suite run measured 5162.5 ms
+  and 5391.2 ms despite the 1800 ms per-page timeout setting, so those two
+  queries took 8185/8374 ms total — **an observed violation of the intended
+  5 s hard cap in the full-suite capture**, not reproduced by the local
+  slow-page test (1810 ms page timeout / 2041 ms total for a 3000 ms budget)
+  or by an immediate extract-only retest: `bench/results/live_extract_retest.json`
+  recorded 5/5 queries ok in 3464–4758 ms wall, 8 pages ok and 2 timeouts
+  (1822.5 ms and 2181.1 ms), pages `words` 265–329. The outlier cause was not
+  isolated; it is recorded here honestly as a host/upstream timing anomaly and
+  a test gap rather than hidden.
+- **Live extraction cache replay**: repeating the first query with the
+  persistent cache enabled returned `stats.cached: false` then `true`,
+  results `3 → 3`, identical page text, and `page.cached` remained `false` on
+  both runs (the documented marker-only replay behavior).
+
+### Live geographic reliability (public proxy egress)
+
+Run: `TRIWEB="$PWD/triweb" python3 bench/geo_bench.py --regions-file <local
+region config> --limit 10 --backends ddg_html,ddg_lite --top 5 --retries 1
+--max-time 5000 --per-query-timeout 12 --output bench/results/geo_live.jsonl
+--summary-json bench/results/geo_live_summary.json`. Six labels were executed
+(host direct plus five public free HTTP proxies); raw rows are in
+`bench/results/geo_live.jsonl` and the summary (including observed egress and
+failures) in `bench/results/geo_live_summary.json`. The local region config
+held proxy URLs; it is not committed, and outputs record only scheme/mode and
+observed egress metadata.
+
+| Region label | Queries | ok | Errors | Wall p50 ms | Observed egress (ipinfo.io) | Expected match |
+| --- | --- | --- | --- | --- | --- | --- |
+| `host_direct` | 10 | 10 (100%) | none | 3731.61 | PH, Davao, 131.226.112.13 (AS139831 DITO) | true |
+| `cm_proxy` | 10 | 0 (0%) | `TIMEOUT`: 10 | 4113.38 | CM, Garoua, 102.244.78.57 (AS36912 Orange Cameroun) | true |
+| `gb_proxy` | 10 | 0 (0%) | `BACKEND_UNAVAILABLE`: 7, `TIMEOUT`: 3 | 4573.93 | GB, London, 8.208.98.106 (AS45102 Alibaba) | true |
+| `us_proxy` | 10 | 0 (0%) | `TIMEOUT`: 10 | 4145.47 | egress probe timed out | n/a |
+| `fi_proxy` | 10 | 0 (0%) | `TIMEOUT`: 10 | 4110.26 | egress probe timed out | n/a |
+| `vn_proxy` | 10 | 0 (0%) | `TIMEOUT`: 10 | 4116.75 | egress probe timed out | n/a |
+
+Egress verification recorded `verified_regions: ["host_direct","cm_proxy",
+"gb_proxy"]` and `failed_regions: ["us_proxy","fi_proxy","vn_proxy"]`. All
+proxied rows were failures: the free proxies were too slow or unreliable for
+triweb's internal DDG caps (2200 ms vqd/HTML, 1800 ms Lite, 5 s total), and GB
+returned `BACKEND_UNAVAILABLE` (TLS/certificate failures observed during proxy
+screening, plus retries). `host_direct` succeeded 10/10 with 4 failed hops
+(2 rows needed fallback between DDG HTML and Lite). Only these six measured
+labels are reported; this is a small public-proxy sample on one host/day, not
+a claim that triweb fails in those countries or that the proxy locations are
+representative. Local SearXNG was not used for these rows because ambient
+`NO_PROXY` bypasses it and its upstream fetches originate from the SearXNG
+host's region (PH).
 
 ## Honest limitations
 

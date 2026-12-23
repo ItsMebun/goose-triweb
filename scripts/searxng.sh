@@ -57,6 +57,17 @@ server:
   image_proxy: false
 ui:
   default_theme: simple
+# Enable additional keyless general-web engines so one upstream CAPTCHA/rate
+# limit (for example DuckDuckGo or Google CSE) does not empty results.
+engines:
+  - name: bing
+    disabled: false
+  - name: brave
+    disabled: false
+  - name: qwant
+    disabled: false
+  - name: yahoo
+    disabled: false
 EOF
   chmod 600 "$SETTINGS"
 }
