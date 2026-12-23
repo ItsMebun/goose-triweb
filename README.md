@@ -2,11 +2,11 @@
 
 **Keyless, no-API-key, provenance-aware web search with triangulated evidence, written in Goose and embedded as a typed OpenCode tool.**
 
-**Current release: `v1.2`** — compiled binary reports `triweb 1.2`. v1.2 adds full-page retrieval/extraction (`--extract`), a persistent search cache, expanded source-family aliases, and calibrated confidence (raw heuristic `confidence_raw` retained; calibrated `confidence` via an embedded piecewise-linear lookup table fit on a synthetic local dataset). The v1.1 anti-bot/session hardening (informed by [CloakBrowser](https://github.com/CloakHQ/cloakbrowser), see [Transport hardening](#transport-hardening-cloakbrowser-informed)) remains. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md) for the full audit of known limitations and [bench/CALIBRATION.md](bench/CALIBRATION.md) for what the calibration does and does not claim.
+**Current release: `v1.3`** — compiled binary reports `triweb 1.3`. v1.3 adds persistent per-profile DuckDuckGo cookie jars under the configured cache directory (loaded before requests, merged on success, deleted on CAPTCHA/blocked responses), a direct keyless YouTube search backend (`ytInitialData` parsing, enabled explicitly or for `--domain youtube.com` in auto/all cascades), and a publisher diversity-cap exemption for domain-filtered and youtube-only searches. The v1.2 full-page extraction, persistent search cache, expanded source-family aliases and synthetic-dataset confidence calibration remain, as does the v1.1 anti-bot/session hardening informed by [CloakBrowser](https://github.com/CloakHQ/cloakbrowser), with v1.3 additions informed by [CamoFox](https://github.com/redf0x1/camofox-browser) (see [Transport hardening](#transport-hardening-cloakbrowsercamofox-informed)). See [docs/LIMITATIONS.md](docs/LIMITATIONS.md) for the full audit of known limitations and [bench/CALIBRATION.md](bench/CALIBRATION.md) for what the calibration does and does not claim.
 
-`triweb` fuses independent search backends (optional self-hosted SearXNG, DuckDuckGo HTML with `vqd`, DuckDuckGo Lite), clusters duplicate URLs, grounds results against query terms, and attaches explicit confidence (raw + calibrated), missing terms, per-source evidence and a hop/error ledger. It can optionally extract readable text from the top result pages and cache successful JSON searches locally. It is a single native binary compiled with `goose build` from `triweb.goose` plus a 273-line C transport shim (`net.c`). All parsing, normalization, URL canonicalization, clustering, scoring, fusion, extraction, caching, calibration, retry/fallback policy and semantic typed error mapping are in Goose; `net.c` only maps libcurl transport failures to numeric transport codes and enforces URL/byte/timeout limits.
+`triweb` fuses independent search backends (optional self-hosted SearXNG, DuckDuckGo HTML with `vqd`, DuckDuckGo Lite, and direct YouTube search), clusters duplicate URLs, grounds results against query terms, and attaches explicit confidence (raw + calibrated), missing terms, per-source evidence and a hop/error ledger. It can optionally extract readable text from the top result pages and cache successful JSON searches locally. It is a single native binary compiled with `goose build` from `triweb.goose` plus a 273-line C transport shim (`net.c`). All parsing, normalization, URL canonicalization, clustering, scoring, fusion, extraction, caching, calibration, retry/fallback policy and semantic typed error mapping are in Goose; `net.c` only maps libcurl transport failures to numeric transport codes and enforces URL/byte/timeout limits.
 
-No API key, account, billing, Docker, root access, or background service is required for `triweb` itself. An optional user-space SearXNG companion can be installed under your home directory; without it, `triweb` falls back to DuckDuckGo HTML and DDG Lite.
+No API key, account, billing, Docker, root access, or background service is required for `triweb` itself. An optional user-space SearXNG companion can be installed under your home directory; without it, `triweb` falls back to DuckDuckGo HTML and DDG Lite (and direct YouTube search for youtube.com queries).
 
 Historical v1.1 live CLI capture from the 2026-12-22 verification run (`--format jsonl`, one result requested; abbreviated only where marked). This predates v1.2: current output adds `confidence_raw`, reports calibrated `confidence`/labels, and includes `stats.cached`, `cache_ttl`, `extract_requested`, `pages_ok`, `pages_failed`, plus an optional `page` object when `--extract` is used. The `confidence: 0.7500 high` shown here was the pre-calibration v1.1 heuristic value, not the v1.2 calibrated value:
 
@@ -59,6 +59,7 @@ This repository is **not** any of the following, and is not affiliated with them
 | `mcp-searxng` | MCP wrapper around SearXNG | Different interface (MCP); not used or required |
 | `ddgs` / DuckDuckGo scraping libraries | Python libraries for querying search engines | Prior art for keyless backends; not a Goose-native typed OpenCode tool |
 | [CloakBrowser](https://github.com/CloakHQ/cloakbrowser) | Stealth browser/automation project | Consulted as anti-bot prior art only; no code or browser runtime used |
+| [CamoFox](https://github.com/redf0x1/camofox-browser) | Browser-automation project with persistent profiles and site-search macros | Consulted as v1.3 design reference for per-profile cookie persistence and direct YouTube search; no code or browser runtime used |
 | Other packages or services named "triweb" | Unrelated projects, if any exist | This project is specifically `ItsMebun/goose-triweb` |
 
 If you are looking for **keyless, no-API-key public web search with provenance and a typed OpenCode tool**, this is the right repository.
@@ -82,20 +83,22 @@ Most keyless search scripts are a pass-through: call one engine (or a SearXNG in
 
 ## Features
 
-- **Keyless backends**: optional SearXNG JSON, DuckDuckGo HTML (`vqd` token + HTML POST), DuckDuckGo Lite (GET).
-- **Cascade or fan-out**: `auto` cascades `SearXNG -> DDG HTML -> DDG Lite` and stops at the first backend with results; `all` (or an explicit list) merges evidence from multiple backends for cross-family corroboration.
+- **Keyless backends**: optional SearXNG JSON, DuckDuckGo HTML (`vqd` token + HTML POST), DuckDuckGo Lite (GET), and direct YouTube search (v1.3).
+- **Cascade or fan-out**: `auto` cascades `SearXNG -> [YouTube when --domain is youtube.com/www.youtube.com/m.youtube.com] -> DDG HTML -> DDG Lite` and stops at the first backend with results; `all` (or an explicit list, which accepts `youtube`) merges evidence from multiple backends for cross-family corroboration.
 - **Typed errors and hop ledger**: each backend attempt reports stage, HTTP status, transport/error code, outcome, results, elapsed time, URL and message.
 - **Smart retries and rotation**: retryable errors (CAPTCHA / blocked / rate-limited / unavailable) get `retries` extra attempts with three browser header profiles; `TIMEOUT` and `NO_RESULTS` return immediately so the cascade can try the next backend.
 - **Hard wall budget**: default and hard cap 5000 ms; per-request timeouts are clamped to remaining budget; no hang tests verify the cap.
-- **Triangulated ranking**: RRF-style rank signal + query-term grounding + distinct-source corroboration + freshness + source prior, with publisher diversity cap (at most 2 results per host).
+- **Triangulated ranking**: RRF-style rank signal + query-term grounding + distinct-source corroboration + freshness + source prior, with a publisher diversity cap (at most 2 results per host). Since v1.3 the cap is bypassed when `--domain` is set or when `--backends youtube` is the only selected backend, so single-site queries can return more than 2 results and `triangulation.diversity_skipped` is 0.
 - **Explicit output contract**: `triweb.result.v1`, JSON or JSONL, `top` 1..25 (default 8), domain filter, freshness hint (`any|day|week|month|year`), scoring mode (`balanced|primary|recent`).
 - **Full-page extraction (v1.2)**: `--extract N` (0..25, env `TRIWEB_EXTRACT`) fetches the top N selected result URLs within the wall budget and extracts basic readable HTML text into an optional `result.page` object (`ok`, `status`, `url`, `text`, `truncated`, `words`, `content_type`, `cached`, `elapsed_ms`, `error`). Successful/failed pages are counted in `stats.pages_ok` / `stats.pages_failed` and logged as hops with backend `page`, stage `extract`. It is a simple HTML text stripper, not a JavaScript renderer or PDF extractor.
 - **Persistent search cache (v1.2)**: successful JSON responses are cached by default for 300 seconds under `TRIWEB_CACHE_DIR` or `~/.cache/triweb`; control with `--cache-ttl` (0..86400), `--no-cache`, `--refresh-cache`, `--cache-dir` and env `TRIWEB_CACHE_TTL` / `TRIWEB_CACHE_DIR`. Cache hits replay the prior response without backend requests, setting only `stats.cached` to `true` (including with `--extract`); JSONL bypasses the cache.
 - **Source-family independence mapping (v1.2)**: expanded engine-family aliases (`duckduckgo`/`ddg`, Google/Startpage, Bing/Yahoo/Ecosia/Qwant, Brave, Mojeek, Wikimedia/Wikipedia/Wikidata, Marginalia, Yandex, Baidu, Seznam, Naver, Presearch, Kagi, Stract, smallweb Wiby/Mwmbl, unknown hash) with deduplication per backend+family so syndicated engines do not fake independent corroboration.
 - **Calibrated confidence (v1.2)**: heuristic confidence retained as `confidence_raw` (and `components.confidence_raw`); calibrated `confidence` is a piecewise-linear isotonic lookup fit on a synthetic deterministic local dataset, with labels high ≥0.75 / medium ≥0.50 / low on the calibrated value. This is dataset calibration, not broad live-web validation — see [bench/CALIBRATION.md](bench/CALIBRATION.md).
-- **OpenCode typed tool**: plugin id `triweb`, namespace `triweb`, tool `search`, JSON Schema-typed arguments and typed JSON return, distinct from `websearch` (the plugin manually validates non-empty query and output shape; CLI validates the rest). Plugin fields include `extract`, `cache_ttl`, `no_cache` and `refresh_cache`.
-- **Anti-bot/session hardening (v1.1)**: per-query seeded coherent browser header profiles (Chrome, Firefox, Safari) that rotate on retry, DDG `vqd` `Set-Cookie` capture forwarded to the HTML POST within the query, correct `html.duckduckgo.com` Origin/Referer, HTTP-200 block/challenge page detection (`BLOCKED`), and optional `TRIWEB_PROXY` proxy support in the transport shim.
-- **Small and dependency-light**: 487-line Goose core (351 non-comment lines; 363 non-blank), 273-line C shim (300-line limit), stripped copy 264,624 bytes (~0.25 MiB; installed unstripped build 295,104 bytes), runtime linkage only `libc` + `libm`; libcurl is loaded lazily from `libcurl.so.4` via `dlopen`.
+- **Persistent DDG cookie jars (v1.3)**: three profile cookie jars per DuckDuckGo backend (`ddg_html_cookie_0..2.txt`, `ddg_lite_cookie_0..2.txt`) are stored as plain local files in the cache directory (`--cache-dir` > `TRIWEB_CACHE_DIR` > `$HOME/.cache/triweb`). Each attempt selects profile `(attempt - 1 + qhash % 3) % 3`, loads that jar before its request, merges `Set-Cookie` pairs and saves on success, and deletes the jar on HTTP 202/403 `CAPTCHA`/`BLOCKED` status or challenge/block page markers. Cookie jars are not governed by the response-cache TTL or `--no-cache`; remove them manually to reset sessions.
+- **Direct YouTube backend (v1.3)**: `--backends youtube` (or automatic inclusion for `--domain youtube.com`/`www.youtube.com`/`m.youtube.com` in `auto`/`all`) fetches the YouTube results HTML, parses the embedded `ytInitialData` JSON and returns `videoRenderer` entries as title plus `channel | length | views | age` snippet, engine `youtube`, source family `google`. It ignores `--freshness`, uses a 3000 ms request timeout and no cookie jar. Query override: `TRIWEB_YOUTUBE_URL`.
+- **OpenCode typed tool**: plugin id `triweb`, namespace `triweb`, tool `search`, JSON Schema-typed arguments and typed JSON return, distinct from `websearch` (the plugin manually validates non-empty query and output shape; CLI validates the rest). Plugin fields include `extract`, `cache_ttl`, `no_cache` and `refresh_cache`; `backends` accepts `youtube` and `domain` documentation notes the diversity-cap exemption.
+- **Anti-bot/session hardening (v1.1, extended v1.3)**: seeded coherent browser header profiles (Chrome, Firefox, Safari) that rotate on retry, `vqd` `Set-Cookie` capture merged into persistent per-profile DDG cookie jars, correct `html.duckduckgo.com` Origin/Referer, HTTP-200 block/challenge page detection (`BLOCKED`), and optional `TRIWEB_PROXY` proxy support in the transport shim.
+- **Small and dependency-light**: 528-line Goose core (16 full-line `//` comments; 512 non-comment lines, no blank lines), 273-line C shim (300-line limit), stripped copy 264,624 bytes (~0.25 MiB; installed unstripped build 296,664 bytes), runtime linkage only `libc` + `libm`; libcurl is loaded lazily from `libcurl.so.4` via `dlopen`.
 - **No daemon for the tool**: `triweb` is a short-lived CLI/one-shot tool invocation. The optional search cache is plain local files; SearXNG is an optional separately managed companion.
 
 ---
@@ -110,6 +113,7 @@ OpenCode typed tool / CLI
 | Goose core (triweb.goose)                                     |
 |  CLI parse + validation -> backend query builders             |
 |  SearXNG JSON parse | DDG vqd/HTML parse | DDG Lite parse     |
+|  YouTube ytInitialData parse + DDG cookie-jar profiles        |
 |  canonicalize + cluster URLs                                  |
 |  score / confidence / diversity / evidence + hop ledger       |
 |  JSON / JSONL writer + typed error mapping                    |
@@ -124,7 +128,7 @@ OpenCode typed tool / CLI
 +---------------------------------------------------------------+
           |
           v
-libcurl -> SearXNG (local optional) / DuckDuckGo HTML / DDG Lite
+libcurl -> SearXNG (local optional) / DDG HTML / DDG Lite / YouTube
 ```
 
 ### Scoring
@@ -148,33 +152,36 @@ Confidence separates ranking from evidence quality. The raw heuristic is:
 
 v1.2 retains this as `confidence_raw` and `components.confidence_raw`, then maps it through an embedded 9-knot monotonic piecewise-linear isotonic lookup table (fit from `bench/calibration.json`) to produce `confidence`. Labels use calibrated thresholds: `high >= 0.75`, `medium >= 0.50`, otherwise `low`. The table was fit on a synthetic deterministic local known-answer dataset (59 queries, 633 labeled returned rows), top confidence is plateaued at 0.754, and it is **not** a claim of broad live-web calibration; recalibrate on live labeled data before relying on probabilities. See [bench/CALIBRATION.md](bench/CALIBRATION.md).
 
-Engine names are mapped to independent **source families** (v1.2 expanded): DuckDuckGo/`ddg` = 0; Google/Google CSE/Startpage = 1; Bing/Yahoo/Ecosia/Qwant = 2; Brave = 3; Mojeek = 4; Wikimedia/Wikipedia/Wikidata = 5; Marginalia = 7; Yandex = 8; Baidu = 9; Seznam = 10; Naver = 11; Presearch = 12; Kagi = 13; Stract = 14; smallweb (Wiby/Mwmbl) = 15; unknown engines hash into 100..799 with a fallback label. SearXNG result items that list multiple engines contribute evidence per engine family per backend; evidence is deduplicated per `(cluster, backend, family)`, so same-family engines do not count as independent corroboration.
+Engine names are mapped to independent **source families** (v1.2 expanded; v1.3 adds exact `youtube` to the Google family): DuckDuckGo/`ddg` = 0; Google/Google CSE/Startpage/YouTube = 1; Bing/Yahoo/Ecosia/Qwant = 2; Brave = 3; Mojeek = 4; Wikimedia/Wikipedia/Wikidata = 5; Marginalia = 7; Yandex = 8; Baidu = 9; Seznam = 10; Naver = 11; Presearch = 12; Kagi = 13; Stract = 14; smallweb (Wiby/Mwmbl) = 15; unknown engines hash into 100..799 with a fallback label. SearXNG result items that list multiple engines contribute evidence per engine family per backend; evidence is deduplicated per `(cluster, backend, family)`, so same-family engines do not count as independent corroboration.
 
 ### Page extraction and cache
 
 - **Extraction**: `--extract N` fetches up to N selected results sequentially (same transport, 1800 ms per-page timeout clamped to the remaining wall budget, 512 KiB page-body cap, 2000-byte extracted-text cap). Basic HTML stripping removes comments, `script`/`style`/`noscript`/`template` blocks and tags, decodes a small named/numeric entity set, collapses whitespace, rejects bodies containing NUL bytes as binary, and reports `truncated`/`words`. Page failures do not fail the search; they set `page.ok=false` with an error and increment `stats.pages_failed`. No JavaScript execution, PDF parsing or content summarization is performed.
-- **Cache**: successful JSON response bodies are stored as `TRIWEB_CACHE_V1 <expiry_epoch>\n<body>` in `<cache-dir>/<fnv1a64-hex>.json`, where the key covers version, lowercased query text, domain, selected backends, SearXNG URL, top, retries, extract count, freshness, mode, `TRIWEB_DDG_*_URL` endpoint overrides and `TRIWEB_PROXY` when set. Cache directory precedence is `--cache-dir`, `TRIWEB_CACHE_DIR`, then `$HOME/.cache/triweb`; files are written via an atomic-write helper without cross-process locking. A valid unexpired entry is replayed with its prior `stats.elapsed_ms` and hops, without contacting backends, and the unique stats fragment `"cached":false,"cache_ttl"` is replaced by `"cached":true ,"cache_ttl"` (same byte length), so `stats.cached` becomes `true` while any `page.cached` fields remain unchanged, including with `--extract`. TTL is wall-clock since write; `--refresh-cache` bypasses reads and stores fresh results when TTL > 0, `--no-cache`/`--cache-ttl 0` disables reads and writes, JSONL output bypasses the cache, and `max_time_ms` is not part of the key.
+- **Cache**: successful JSON response bodies are stored as `TRIWEB_CACHE_V1 <expiry_epoch>\n<body>` in `<cache-dir>/<fnv1a64-hex>.json`, where the key covers version, lowercased query text, domain, selected backends, SearXNG URL, top, retries, extract count, freshness, mode, `TRIWEB_DDG_*_URL` and `TRIWEB_YOUTUBE_URL` endpoint overrides, and `TRIWEB_PROXY` when set. Cache directory precedence is `--cache-dir`, `TRIWEB_CACHE_DIR`, then `$HOME/.cache/triweb`; files are written via an atomic-write helper without cross-process locking. A valid unexpired entry is replayed with its prior `stats.elapsed_ms` and hops, without contacting backends, and the unique stats fragment `"cached":false,"cache_ttl"` is replaced by `"cached":true ,"cache_ttl"` (same byte length), so `stats.cached` becomes `true` while any `page.cached` fields remain unchanged, including with `--extract`. TTL is wall-clock since write; `--refresh-cache` bypasses reads and stores fresh results when TTL > 0, `--no-cache`/`--cache-ttl 0` disables reads and writes, JSONL output bypasses the cache, and `max_time_ms` is not part of the key.
+- **DDG cookie jars (v1.3)**: DDG HTML and DDG Lite use six separate plaintext cookie files (`ddg_html_cookie_0..2.txt`, `ddg_lite_cookie_0..2.txt`) in the same cache directory. Each file is loaded before the request for the selected profile, `Set-Cookie` name=value pairs from successful responses are merged by name (first `name=value` segment before `;`; attributes ignored; a later value replaces the earlier one for the same name; 4096-byte cap) and atomically saved, and CAPTCHA/BLOCKED responses delete that profile's jar. The files are independent of the response cache: `--cache-ttl 0`, `--no-cache`, `--refresh-cache` and JSONL do not stop cookie loading/saving. They are local plaintext session data; delete them (or the cache directory) to clear sessions.
 
 ### Retries and fallback
 
-- `auto` cascade order: **SearXNG -> DDG HTML -> DDG Lite**.
-- `all` or an explicit comma list (for example `searxng,ddg_lite`) queries each selected backend sequentially and merges all evidence before clustering/scoring (no concurrent fan-out).
-- Per-backend retryable errors (`CAPTCHA`, `BLOCKED`, `RATE_LIMITED`, `BACKEND_UNAVAILABLE`) retry up to `--retries` extra times if at least 250 ms of budget remains. Retries are immediate (no backoff/`Retry-After`); DDG browser header profiles rotate by attempt, while SearXNG uses a static user agent.
+- `auto` cascade order: **SearXNG -> YouTube (only when `--domain` is `youtube.com`, `www.youtube.com` or `m.youtube.com`) -> DDG HTML -> DDG Lite**.
+- `all` or an explicit comma list (for example `searxng,ddg_lite,youtube`) queries each selected backend sequentially and merges all evidence before clustering/scoring (no concurrent fan-out). `all` includes YouTube only for the youtube.com domains above; explicit `--backends youtube` always selects it.
+- Per-backend retryable errors (`CAPTCHA`, `BLOCKED`, `RATE_LIMITED`, `BACKEND_UNAVAILABLE`) retry up to `--retries` extra times if at least 250 ms of budget remains. Retries are immediate (no backoff/`Retry-After`); DDG HTML, DDG Lite and YouTube browser header profiles rotate by attempt (`(attempt - 1 + qhash % 3) % 3`), while SearXNG uses a static user agent.
+- YouTube ignores `--freshness`, does not append `site:` to its query, and post-filters parsed results through the normal `--domain` host check; its only results are watch URLs on youtube.com.
 - `TIMEOUT` and `NO_RESULTS` are not retried on the same backend; the cascade moves on.
 - On overall failure, the aggregate error uses priority order `CAPTCHA > RATE_LIMITED > BLOCKED > TIMEOUT > BACKEND_UNAVAILABLE > NO_RESULTS`.
 - Every hop logs whether a backend was skipped (for example, no SearXNG URL configured).
 
-### Transport hardening (CloakBrowser-informed)
+### Transport hardening (CloakBrowser/CamoFox-informed)
 
-[CloakBrowser](https://github.com/CloakHQ/cloakbrowser) is a source-patched stealth Chromium for anti-bot work. Its design principles were used as a reference for the HTTP transport layer, without embedding or executing a browser (which would violate the ~5 MB binary / no extra runtime constraints):
+[CloakBrowser](https://github.com/CloakHQ/cloakbrowser) is a source-patched stealth Chromium for anti-bot work, and [CamoFox](https://github.com/redf0x1/camofox-browser) is a browser-automation project with persistent profile/session handling and direct-site search macros. Their design principles were used as references for the plain-HTTP layer, without embedding or executing a browser (which would violate the ~5 MB binary / no extra runtime constraints):
 
-- **Consistent, realistic browser fingerprint**: DDG HTML selects one coherent header profile from a hash seed (Linux Chrome 159, Windows Firefox 147, macOS Safari 26), kept consistent across the `vqd` GET and HTML POST for an attempt, and rotated on retry. `Sec-CH-UA*` headers only appear for the Chromium profile. DDG Lite selects by attempt only (not query-seeded), and SearXNG uses a static `triweb/1.0` user agent.
-- **Cookie/session continuity**: `Set-Cookie` headers from the `vqd` response are captured and sent as `Cookie` on the HTML POST (cleared per retry so stale challenge cookies are not reused). This mirrors a persistent browser profile at per-query scope; no cookie file is written to disk.
-- **Consistent request origin**: HTML POST uses `Origin: https://html.duckduckgo.com` and `Referer: https://html.duckduckgo.com/`.
-- **Challenge/block detection**: in addition to HTTP 202/403/429 mapping, HTTP-200 pages with Cloudflare-style block markers (`Attention Required`, `you have been blocked`, `cf-error-details`, `request blocked`) map to `BLOCKED` when no results parse.
+- **Consistent, realistic browser fingerprint**: DDG HTML, DDG Lite and YouTube select one coherent header profile `(attempt - 1 + qhash % 3) % 3` (Linux Chrome 159, Windows Firefox 147, macOS Safari 26), kept consistent across the `vqd` GET and HTML POST for an attempt, and rotated on retry. `Sec-CH-UA*` headers only appear for the Chromium profile. SearXNG uses a static `triweb/1.3` user agent; page extraction sends `triweb/1.3`.
+- **Cookie/session continuity (v1.3 persistent profiles)**: `Set-Cookie` headers from `vqd`, HTML and Lite responses are merged by cookie name (first `name=value` segment before `;`, attributes ignored, a later value replaces the earlier one for the same name, 4096-byte cap) into the selected profile's jar and saved under the cache directory (`ddg_html_cookie_0..2.txt`, `ddg_lite_cookie_0..2.txt`). The jar is loaded before the next request for that profile, so sessions survive across invocations; CAPTCHA/blocked HTTP status or challenge/block page markers delete that profile's jar. Cookies are sent to the `vqd` GET, HTML POST and Lite GET. YouTube and SearXNG do not use these jars.
+- **Consistent request origin**: HTML POST uses `Origin: https://html.duckduckgo.com` and `Referer: https://html.duckduckgo.com/`; Lite uses `Referer: https://lite.duckduckgo.com/`; YouTube uses `Referer: https://www.youtube.com/`.
+- **Challenge/block detection**: in addition to HTTP 202/403/429 mapping, HTTP-200 pages with Cloudflare-style block markers (`Attention Required`, `you have been blocked`, `cf-error-details`, `request blocked`) map to `BLOCKED` when no results parse; YouTube checks CAPTCHA markers before parsing and treats a missing `ytInitialData` with block markers as `BLOCKED`.
+- **Direct-site fallback (CamoFox `@youtube_search` concept)**: for youtube.com domains `auto` tries direct YouTube search before DDG. It parses the embedded `ytInitialData` JSON (`videoRenderer` entries only) and joins channel, length, views and published age with ` | ` in the snippet.
 - **Bring-your-own proxy**: set `TRIWEB_PROXY=http://host:port` (or a SOCKS URL supported by libcurl) and the transport shim sets `CURLOPT_PROXY`. Proxy credentials/rotation and a real residential proxy path were not tested here.
 
-`triweb` does **not** ship CloakBrowser, a Chromium binary, license keys, CAPTCHA solvers, browser fingerprint C++ patches, or behavioral mouse/keyboard humanization. Those are out of scope for a keyless ~0.25 MiB stripped CLI with a 5 s budget.
+`triweb` does **not** ship CloakBrowser or CamoFox, a Chromium binary, license keys, CAPTCHA solvers, browser fingerprint C++ patches, browser macros, or behavioral mouse/keyboard humanization. Those are out of scope for a keyless ~0.25 MiB stripped CLI with a 5 s budget.
 
 ### Error codes
 
@@ -203,7 +210,7 @@ Exit code is `0` when `ok=true`, `2` on error. Error responses are typed JSON on
 | `--domain D` | `domain` | hostname; matches domain and subdomains only | none |
 | `--freshness F` | `freshness` | `any`, `day`, `week`, `month`, `year` | `any` |
 | `--mode M` | `mode` | `balanced`, `primary`, `recent` | `balanced` |
-| `--backends B` | `backends` | `auto`, `all`, or comma list of `searxng,ddg_html,ddg_lite` | `auto` |
+| `--backends B` | `backends` | `auto`, `all`, or comma list of `searxng,ddg_html,ddg_lite,youtube` | `auto` |
 | `--searxng-url URL` | `searxng_url` | base URL; overrides env/url file | discovered |
 | `--retries N` | `retries` | integer 0..3 | 1 |
 | `--max-time MS` | `max_time_ms` | integer 100..5000 (hard cap 5000; CLI rejects out-of-range, plugin clamps) | 5000 |
@@ -211,12 +218,12 @@ Exit code is `0` when `ok=true`, `2` on error. Error responses are typed JSON on
 | `--cache-ttl SECONDS` | `cache_ttl` | integer 0..86400; persistent JSON cache TTL, 0 disables (env `TRIWEB_CACHE_TTL`) | 300 |
 | `--no-cache` | `no_cache` | boolean; disable cache read/write for this call | false |
 | `--refresh-cache` | `refresh_cache` | boolean; bypass cache read and overwrite the entry with fresh results | false |
-| `--cache-dir DIR` | n/a (CLI/env only) | cache directory (env `TRIWEB_CACHE_DIR`; else `~/.cache/triweb`) | `~/.cache/triweb` |
+| `--cache-dir DIR` | n/a (CLI/env only) | cache directory for response cache and DDG cookie jars (env `TRIWEB_CACHE_DIR`; else `~/.cache/triweb`) | `~/.cache/triweb` |
 | `--format json\|jsonl` / `--jsonl` | n/a (CLI only) | output format (JSONL bypasses the cache) | `json` |
 
 SearXNG URL resolution order: `--searxng-url` -> `SEARXNG_URL` -> `TRIWEB_SEARXNG_URL` -> `~/.local/share/triweb/searxng.url` -> absent (skipped hop).
 
-Environment variables relevant to the new features: `TRIWEB_EXTRACT` (valid 0..25; invalid/out-of-range values are ignored and leave the default), `TRIWEB_CACHE_TTL` (valid 0..86400; invalid/out-of-range ignored), `TRIWEB_CACHE_DIR`. CLI flags take precedence over environment defaults. The cache is enabled by default for successful JSON responses; use `--cache-ttl 0` or `--no-cache` (or `TRIWEB_CACHE_TTL=0`) to disable it, and tests/benchmarks set an isolated `HOME`, `TRIWEB_CACHE_DIR` and `TRIWEB_CACHE_TTL=0` as appropriate.
+Environment variables relevant to the new features: `TRIWEB_EXTRACT` (valid 0..25; invalid/out-of-range values are ignored and leave the default), `TRIWEB_CACHE_TTL` (valid 0..86400; invalid/out-of-range ignored), `TRIWEB_CACHE_DIR`, `TRIWEB_YOUTUBE_URL` (hidden endpoint override for tests/self-hosting). CLI flags take precedence over environment defaults. The response cache is enabled by default for successful JSON responses; use `--cache-ttl 0` or `--no-cache` (or `TRIWEB_CACHE_TTL=0`) to disable it. Cookies are controlled separately by real requests and CAPTCHA/block clears, not by TTL/no-cache; tests/benchmarks set an isolated `HOME`, `TRIWEB_CACHE_DIR` and `TRIWEB_CACHE_TTL=0` as appropriate.
 
 ### Output fields
 
@@ -234,7 +241,7 @@ Each result includes at least:
 - `components`: rank signal, coverage, title coverage, corroboration, freshness, source prior, anchor missing, and `confidence_raw`
 - optional `page` (present when `--extract N` covers that result; failures also produce a page object with `ok:false`): `{ok, status, url, text, truncated, words, content_type, cached, elapsed_ms, error}`
 
-Hops normally use backend `searxng`, `ddg_html` or `ddg_lite`; extraction adds hops with backend `"page"` and stage `"extract"` (outside the usual backend enum). The cache does not emit a hop on hit; it short-circuits before backends run.
+Hops normally use backend `searxng`, `ddg_html`, `ddg_lite` or `youtube`; extraction adds hops with backend `"page"` and stage `"extract"` (outside the backend enum). The cache does not emit a hop on hit; it short-circuits before backends run. YouTube results carry engine `"youtube"`, backend `"youtube"`, and source family `"google"`; YouTube hops use stage `"youtube"`.
 
 `--format jsonl` emits a `{"type":"meta",...}` line followed by zero or more `{"type":"result",...}` lines; there is no final summary line. Error output in JSONL is a single `meta` line.
 
@@ -257,7 +264,7 @@ Hops normally use backend `searxng`, `ddg_html` or `ddg_lite`; extraction adds h
 cd goose-triweb
 make check        # goose check triweb.goose
 make build        # goose build triweb.goose -> ./triweb
-make test         # builds and runs 31 deterministic tests against a local mock
+make test         # builds and runs 34 deterministic tests against a local mock
 ```
 
 Or directly:
@@ -358,6 +365,12 @@ triweb query "rust ownership borrow checker" --cache-dir .triweb-cache --refresh
 triweb query "rust ownership borrow checker" --no-cache
 TRIWEB_CACHE_TTL=0 TRIWEB_EXTRACT=1 triweb query "sqlite json1"
 
+# v1.3: direct YouTube search and persistent DDG cookie jars
+triweb query "anime recaps 5 hours" --domain youtube.com --backends youtube --top 5 --no-cache
+triweb query "anime recap full series 5 hour" --backends ddg_html,ddg_lite --retries 1
+# clear persistent DDG session jars in a custom cache dir
+rm -f .triweb-cache/ddg_html_cookie_*.txt .triweb-cache/ddg_lite_cookie_*.txt
+
 triweb version
 triweb help
 ```
@@ -410,13 +423,13 @@ If you copied the plugin into a project's `.opencode/plugins/triweb.ts` instead,
 
 ## Tests
 
-The deterministic suite runs the compiled binary against a local mock server (`tests/mock_server.py`) that imitates SearXNG JSON, DuckDuckGo `vqd`/HTML and DDG Lite endpoints, including error statuses and slow responses.
+The deterministic suite runs the compiled binary against a local mock server (`tests/mock_server.py`) that imitates SearXNG JSON, DuckDuckGo `vqd`/HTML, DDG Lite and YouTube `ytInitialData` endpoints, including error statuses, slow responses and recorded request headers/cookies.
 
 ```sh
 make test
 # or, against the existing binary:
 TRIWEB=$PWD/triweb python3 tests/run_tests.py
-# 31/31 tests passed (make test builds first and requires `goose` on PATH)
+# 34/34 tests passed (make test builds first and requires `goose` on PATH)
 ```
 
 Coverage includes core paths (not every branch; see [docs/LIMITATIONS.md](docs/LIMITATIONS.md) §11 for the explicit gap list):
@@ -435,7 +448,7 @@ Coverage includes core paths (not every branch; see [docs/LIMITATIONS.md](docs/L
 - `TRIWEB_PROXY` transport path (invalid proxy => quick typed `BACKEND_UNAVAILABLE`)
 - backend family merge/triangulation for the same canonical URL across all backends
 - domain filter subdomain boundary
-- publisher diversity cap (max 2 per host)
+- publisher diversity cap (max 2 per host) and v1.3 exemption for domain-filtered searches
 - JSONL meta + result lines (no summary line) and `--format` alias
 - freshness/mode options and score reweighting
 - CLI validation leans `USAGE` JSON and exit 2
@@ -443,28 +456,39 @@ Coverage includes core paths (not every branch; see [docs/LIMITATIONS.md](docs/L
 - persistent search cache: hit without backend request, `--extract` cache replay sets only `stats.cached` (`page.cached` stays false; no backend/page refetch), `--no-cache`, `--refresh-cache`, TTL expiry, and TTL 0 writes nothing
 - source-family independence aliases and syndication deduplication (`Startpage` -> Google family, `Yahoo` -> Bing family, Brave/Mojeek kept distinct)
 - calibrated confidence matches the embedded lookup table and label thresholds against `bench/calibration.json`
-- version/help without network
+- v1.3 DDG profile cookie jar persistence, reload into the next request, merge/save, and deletion of the selected profile jar on CAPTCHA
+- v1.3 YouTube backend parsing (`ytInitialData` titles/channel/length/views/age), error mapping (HTTP 202 CAPTCHA, 200 CAPTCHA marker, Cloudflare block, malformed/missing initial data, empty results), Referer/search_query, family `google`, and host-cap bypass
+- v1.3 YouTube cascade after SearXNG failure, and retry profile rotation on YouTube 202 then 200
+- version/help without network (help lists `youtube`)
 
-The initial `vqd` baseline tests were made to pass before the novelty/fusion layer was added; the current suite exercises baseline, fusion, v1.2 extraction/cache/family/calibration paths together against a mock whose fixtures mirror parser expectations (not captured live pages). The suite does not cover redirects/TLS/body overflow, many URL/Unicode/scoring edge cases, companion pin fallback, live extraction of arbitrary real pages, cache corruption/permission edge cases, or every CLI/plugin branch; see [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+The initial `vqd` baseline tests were made to pass before the novelty/fusion layer was added; the current suite exercises baseline, fusion, v1.2 extraction/cache/family/calibration and v1.3 cookie/YouTube paths together against a mock whose fixtures mirror parser expectations (not captured live pages). The suite does not cover redirects/TLS/body overflow, many URL/Unicode/scoring edge cases, companion pin fallback, live extraction of arbitrary real pages, cache/cookie corruption/permission edge cases, YouTube localization/pagination, or every CLI/plugin branch; see [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ---
 
 ## Benchmarks
 
-Raw captured results are committed in [`bench/results/bench.json`](bench/results/bench.json), [`bench/results/live_reliability.json`](bench/results/live_reliability.json) and [`bench/results/advanced_bench.json`](bench/results/advanced_bench.json). Re-run the live captures with:
+Raw captured results are committed in [`bench/results/v13_live_probe.json`](bench/results/v13_live_probe.json), [`bench/results/v13_offline_checks.json`](bench/results/v13_offline_checks.json), [`bench/results/bench.json`](bench/results/bench.json), [`bench/results/live_reliability.json`](bench/results/live_reliability.json) and [`bench/results/advanced_bench.json`](bench/results/advanced_bench.json). Re-run the historical live captures or the v1.3 live probe with:
 
 ```sh
 scripts/searxng.sh ensure
 python3 bench/run_bench.py
 python3 bench/live_reliability.py
+python3 bench/live_v13_probe.py --output bench/results/v13_live_probe.json
 ```
 
-Offline v1.2 benchmarks and calibration reproduce with:
+Offline v1.3 benchmarks and calibration reproduce with:
 
 ```sh
-python3 bench/bench_suite.py --quick
+python3 bench/bench_suite.py --quick --output bench/results/v13_offline_checks.json
 python3 bench/calibrate.py --dataset bench/calibration_dataset.json --json-out bench/calibration.json
 ```
+
+**v1.3 live probe (2026-12-23):** `bench/live_v13_probe.py` ran two opt-in live probes against the v1.3 binary (version and SHA-256 recorded in the raw capture `bench/results/v13_live_probe.json`) with SearXNG stopped/closed-loopback:
+
+- direct YouTube (`--domain youtube.com --backends youtube --top 5 --retries 0 --no-cache`): **ok**, 5 results from 18 candidate `videoRenderer` entries, 1 hop status 200, wall 2423.24 ms, no cookie files created;
+- auto cascade with unreachable SearXNG (`--backends auto --searxng-url http://127.0.0.1:1 --top 5 --retries 1 --no-cache`): **ok**, 5 results via `ddg_html`, SearXNG failed with `BACKEND_UNAVAILABLE` (2 attempts), DDG `vqd` 200 + HTML 200, wall 2411.67 ms, and one per-profile jar (`ddg_html_cookie_1.txt`) persisted in the isolated cache dir.
+
+These are two single-query smoke probes, not a replacement for the v1.2 20-query/240-row live captures below (which were not re-run for v1.3).
 
 ### Live 20-query reliability (v1.2 capture; historical v1.1 below)
 
@@ -487,15 +511,15 @@ Opt-in live scripts beyond the 20-query comparison are documented in [`bench/ADV
 - **Live concurrency/memory/failure/extraction suite:** concurrency 0 errors at levels 1–8 and 3 `TIMEOUT` errors at level 16 (24 requests each); live memory RSS medians 8.615–8.735 MB across `--top` 1..25 (minimal launcher); injected unavailable-SearXNG fallback 9/10 ok (1 query failed with `CAPTCHA` on both DDG backends); live `--extract 2` extracted 5 pages and failed 5 with `TIMEOUT` in the full-suite run, including two 5.16/5.39 s page timeouts that **violated the intended 5 s hard cap** in that capture. An immediate extract-only retest (`bench/results/live_extract_retest.json`) recorded 5/5 queries ok in 3464–4758 ms wall with 8 pages ok and 2 page timeouts; the outlier cause was not isolated.
 - **Live geographic proxy capture:** public-proxy egress checks and direct-DDG region results are in `bench/results/geo_live_summary.json`; because libcurl honors ambient `NO_PROXY`, local SearXNG queries bypass `TRIWEB_PROXY` and upstream SearXNG fetches come from the SearXNG host's region, so geographic runs use direct DDG backends (`ddg_html,ddg_lite`) and record only the regions actually measured.
 
-### Advanced offline benchmarks and calibration (v1.2)
+### Advanced offline benchmarks and calibration (v1.3 quick run; v1.2 capture retained)
 
-[`bench/ADVANCED_BENCHMARKS.md`](bench/ADVANCED_BENCHMARKS.md) documents six offline loopback suites (longitudinal recorder, geo/proxy self-test, fault injection/recovery, source-family independence, concurrent subprocess latency, memory by `--top`). Captured quick run on 2026-12-23 against `triweb 1.2`:
+[`bench/ADVANCED_BENCHMARKS.md`](bench/ADVANCED_BENCHMARKS.md) documents six offline loopback suites (longitudinal recorder, geo/proxy self-test, fault injection/recovery, source-family independence, concurrent subprocess latency, memory by `--top`). A fresh quick run on 2026-12-23 against `triweb 1.3` is saved in `bench/results/v13_offline_checks.json` (generated `2026-12-23T08:00:45Z`); the earlier v1.2 capture remains `bench/results/advanced_bench.json`.
 
-- **Fault injection/recovery**: 15/15 scenario expectations met, 12/12 recoverable scenarios recovered, fallback 6/15 faulted scenarios (40.0%), retry recovery 5/5.
+- **Fault injection/recovery**: 15/15 scenario expectations met, 12/12 recoverable scenarios recovered, fallback 6/15 faulted scenarios (40.0%), retry recovery 5/5, median time-to-recovery 116.13 ms.
 - **Independence**: **19/19** labelled cases pass (100% family-count, corroboration, exact-label and backend-count accuracy), including the former `ddg` ↔ DuckDuckGo gap.
-- **Concurrency**: 0 errors across levels 1–16 (16 requests each); p50 wall 168.09–606.46 ms (spawn- and loopback-dominated; shared-host jitter affects higher levels).
-- **Memory**: RSS median **8.684 MB** at `--top 1` and **8.715 MB** at `--top 25` (reported medians 8.594–8.715 MB across `--top` 1..25) using a minimal `python3 -S` launcher; all runs returned the requested counts.
-- All suite requests use isolated `HOME`, unique `TRIWEB_CACHE_DIR` and `TRIWEB_CACHE_TTL=0` so the persistent cache cannot alter results.
+- **Concurrency**: 0 errors across levels 1–16 (16 requests each); p50 wall 84.48–655.7 ms (spawn- and loopback-dominated; shared-host jitter affects higher levels).
+- **Memory**: RSS median **9.986 MB** at `--top 1` and **10.008 MB** at `--top 25` (reported medians 9.984–10.008 MB across `--top` 1..25) using a minimal `python3 -S` launcher; all runs returned the requested counts. The v1.2 capture reported 8.684/8.715 MB (8.594–8.715 MB across `--top`); both are well under the 20 MB budget and host/load dependent.
+- All suite requests use isolated `HOME`, unique `TRIWEB_CACHE_DIR` and `TRIWEB_CACHE_TTL=0` so the persistent response cache cannot alter results; DDG cookie jars are isolated in the same temporary cache directory and are not exercised by the benchmark loopback fixtures (YouTube/DDG cookie behavior is covered by the deterministic test suite and live probe).
 
 [`bench/CALIBRATION.md`](bench/CALIBRATION.md) documents calibration on the synthetic deterministic dataset (`bench/calibration_dataset.json`: 59 queries, 218 fixture results, 633 labeled returned rows, 205 correct, base rate 0.3239; 15 strong-distractor queries; no internet):
 
@@ -508,12 +532,12 @@ Opt-in live scripts beyond the 20-query comparison are documented in [`bench/ADV
 
 | Gate | Budget | Measured | Status |
 | --- | --- | --- | --- |
-| Goose core lines | <= 1500 | 487 total (351 non-comment; 363 non-blank) | pass |
+| Goose core lines | <= 1500 | 528 total (16 full-line comments; 512 non-comment lines; no blank lines) | pass |
 | C shim lines | <= 300 | 273 (226 non-comment) | pass |
-| Stripped binary | <= 5 MB | 264,624 bytes stripped copy (~0.25 MiB); installed unstripped 295,104 bytes (~0.28 MiB) | pass |
-| Peak RSS (offline `--top` memory benchmark) | <= 20 MB | 8.594–8.715 MB reported medians across `--top` 1..25 (8.684 MB at `--top 1`, 8.715 MB at `--top 25`; quick, minimal `python3 -S` launcher, v1.2); historical live v1.1 reading 18.93 MB came from the older parent-inflated `wait4` method | pass on the offline benchmark; historical live value shown for provenance |
-| Cold start, no network | <= 15 ms median | historical v1.1: 14.27 ms best batch (not in current raw JSON); committed latest v1.1 batch medians 16.59–16.97 ms (CPU median 5.3–5.4 ms; `/bin/true` 11.72 ms); not re-run for v1.2 | borderline on noisy shared host |
-| Live tool overhead vs `curl` | <= +10% median | v1.2 (2026-12-23): -12.7% median (ratio 0.873); historical v1.1: -7.4% (ratio 0.926); v1.0: +6.0% | pass in v1.2 and v1.1 runs |
+| Stripped binary | <= 5 MB | 264,624 bytes stripped copy (~0.25 MiB); installed unstripped 296,664 bytes (~0.28 MiB) | pass |
+| Peak RSS (offline `--top` memory benchmark) | <= 20 MB | v1.3 quick run: 9.984–10.008 MB reported medians across `--top` 1..25 (9.986 MB at `--top` 1, 10.008 MB at `--top` 25; minimal `python3 -S` launcher); v1.2 quick run: 8.594–8.715 MB; historical live v1.1 reading 18.93 MB came from the older parent-inflated `wait4` method | pass on the offline benchmark; historical live value shown for provenance |
+| Cold start, no network | <= 15 ms median | historical v1.1: 14.27 ms best batch (not in current raw JSON); committed latest v1.1 batch medians 16.59–16.97 ms (CPU median 5.3–5.4 ms; `/bin/true` 11.72 ms); not re-run for v1.2 or v1.3 | borderline on noisy shared host |
+| Live tool overhead vs `curl` | <= +10% median | v1.2 (2026-12-23): -12.7% median (ratio 0.873); historical v1.1: -7.4% (ratio 0.926); v1.0: +6.0%; not re-run for v1.3 | pass in v1.2 and v1.1 runs |
 | No API keys / no per-query billing | required | none used | pass |
 | Runtime dependencies | libc/libcurl only | `libm.so.6`, `libc.so.6`; libcurl `.so.4` loaded via `dlopen` | pass |
 
@@ -527,23 +551,23 @@ Direct comparisons against OpenCode's built-in `websearch` and `mcp-searxng` are
 
 The full audit of known limitations, implementation caveats and test gaps is in **[docs/LIMITATIONS.md](docs/LIMITATIONS.md)**. Highlights:
 
-- **Keyless endpoints are not contractual.** DuckDuckGo HTML can return CAPTCHA/blocked pages or change markup; header rotation/cookies/retries improve odds but cannot guarantee availability, and CAPTCHA/block detection are bounded heuristics (valid HTML with changed markup can yield `NO_RESULTS`; CAPTCHA substring false positives are possible; common "Just a moment..." pages may not be detected). SearXNG upstream engines can time out, causing empty/slow results.
-- **Budget and concurrency.** The wall deadline covers network requests and between-backend checks, not post-response parsing/scoring/serialization; `stats.elapsed_ms` is captured before output serialization. Low budgets can be exceeded by fixed overhead. Per-request caps are hardcoded (SearXNG 3400 ms; DDG vqd/HTML 2200 ms; Lite 1800 ms). `--backends all` executes **sequentially**, not concurrently. DNS can outlast nominal timeouts with libcurl's synchronous resolver.
-- **Backend parsing and evidence.** SearXNG considers only the first 80 result items; missing-engine/invalid-URL items are silently dropped; numeric `publishedDate` is ignored; same-family engines on one item deduplicate to one evidence record. DDG parsing is marker/attribute-substring-based, entity support is small/case-sensitive, and DDG result parsing has no count cap beyond the 2 MB body limit. Cookies are per-query and DDG HTML-only; DDG Lite is not query-seeded from the profile hash; SearXNG uses a static UA; retries have no backoff/`Retry-After`.
-- **Domain filter + publisher diversity cap.** Diversity limits selection to at most 2 results per exact host; subdomains/ports can bypass it, while a single-host `--domain github.com` filter caps output at 2 URLs and skipped candidates count in `triangulation.diversity_skipped`. `--domain` also appends `site:domain` to backend queries and post-filters; trailing-dot/IDN/IPv6 hosts are not handled well.
+- **Keyless endpoints are not contractual.** DuckDuckGo HTML/Lite and YouTube can return CAPTCHA/blocked pages or change markup/JSON structure; header rotation, persistent cookies, retries and direct-site fallback improve odds but cannot guarantee availability, and CAPTCHA/block detection are bounded heuristics (valid HTML with changed markup can yield `NO_RESULTS`; CAPTCHA substring false positives are possible; common "Just a moment..." pages may not be detected; YouTube parser only recognizes `videoRenderer` in the current nested `ytInitialData` shape and has no pagination). SearXNG upstream engines can time out, causing empty/slow results.
+- **Budget and concurrency.** The wall deadline covers network requests and between-backend checks, not post-response parsing/scoring/serialization; `stats.elapsed_ms` is captured before output serialization. Low budgets can be exceeded by fixed overhead. Per-request caps are hardcoded (SearXNG 3400 ms; DDG vqd/HTML 2200 ms; Lite 1800 ms; YouTube 3000 ms). `--backends all` executes **sequentially**, not concurrently. DNS can outlast nominal timeouts with libcurl's synchronous resolver.
+- **Backend parsing and evidence.** SearXNG considers only the first 80 result items; missing-engine/invalid-URL items are silently dropped; numeric `publishedDate` is ignored; same-family engines on one item deduplicate to one evidence record. DDG parsing is marker/attribute-substring-based, entity support is small/case-sensitive, and DDG result parsing has no count cap beyond the 2 MB body limit. v1.3 DDG cookie jars store only printable ASCII (no cookie attributes/expiry/domain/path handling), are plaintext under the cache directory, and are not cleared by TTL/no-cache; DDG HTML, DDG Lite and YouTube share the three profile selection/hash rule; SearXNG uses a static `triweb/1.3` UA; YouTube results are labelled with the Google source family and YouTube ignores `--freshness`, has a 3000 ms request cap, ignores non-`videoRenderer` content and does not paginate; retries have no backoff/`Retry-After`.
+- **Domain filter + publisher diversity cap.** Normally diversity limits selection to at most 2 results per exact host, and subdomains/ports can bypass it. Since v1.3 the cap is disabled for **all** `--domain` searches (not only a single filtered host) and for youtube-only backend selection; skipped candidates are 0 in those modes. `--domain` appends `site:domain` to SearXNG/DDG queries (not YouTube) and post-filters all results; trailing-dot/IDN/IPv6 hosts are not handled well.
 - **URL, encoding and scoring limitations.** Canonicalization forces `https://` in `provenance.canonical_url`, ignores scheme/merges wrong-scheme ports, strips GitHub `/tree/main` suffix blindly, ignores charset/UTF-8 validation (byte truncation can split code points), and caps URLs at 2048 bytes. Queries are capped at 512 **bytes** and 32 unique terms; tokenization/case folding is ASCII/English-centric; punctuation-only queries can look high-confidence. Source prior is a spoofable hostname heuristic; freshness is a hint with crude year extraction; no pagination; language/safesearch are hardcoded (`en`/`us-en`, safesearch 0).
 - **Confidence calibration is synthetic and bounded.** `confidence_raw` is still a heuristic; calibrated `confidence` comes from a lookup table fit on 59 synthetic deterministic fixtures (633 labeled returned rows) with 15 deliberately strong-distractor queries, not live-web labels. The table plateaus at 0.754, labels are thresholded (high ≥0.75, medium ≥0.50, low below), and out-of-fold label ordering is noisy. Recalibrate on live labeled data before treating probabilities as real-world correctness rates; see [bench/CALIBRATION.md](bench/CALIBRATION.md).
 - **No JavaScript/PDF extraction; page fetching has limits.** `--extract N` performs a basic HTML text strip (removes script/style/noscript/template/comments/tags, small entity set, whitespace collapse, 2000-byte text cap, 512 KiB page-body cap, 1800 ms per-page timeout within the wall budget) and rejects NUL-containing/binary pages. It does not execute JavaScript, parse PDFs, follow pagination, summarize, or respect robots.txt; page failures increment `pages_failed`, and extraction hops use backend `"page"`/stage `"extract"`, outside the normal backend enum. Extracted page text is untrusted third-party content (prompt-injection hygiene is the caller's responsibility).
-- **Cache caveats.** Only successful JSON responses are cached (JSONL bypasses; failures are not cached). TTL is wall-clock from write, so results can be stale within TTL. The cache key includes lowercased query text, domain, backends, SearXNG URL, options and `TRIWEB_DDG_*_URL`/`TRIWEB_PROXY` values, but not `max_time_ms`, TTL, cache directory or ambient proxy env; query-case variants share an entry and replay the cached response's original query text/options. Cache hits replay the prior `stats.elapsed_ms`, metadata and hops, replacing only the unique stats marker so `stats.cached` becomes true without changing `page.cached` fields. Cache files under `~/.cache/triweb` (or configured dir) are plain local files that may contain queries, results and extracted page text; treat them as private local data. Directory creation is single-level (with `~/.cache` fallback); corruption/expiry is handled by falling back to a fresh query; there is no locking between concurrent writers.
-- **Source-family mapping is a heuristic alias table.** Expanded aliases improve independence accuracy to 19/19 on the synthetic benchmark, but engine names are matched by lowercase substring (`google` also matches `google cse`, etc.; `ddg` is exact-only), unknown engines hash into a synthetic family (100..799, collisions possible), and new/renamed engines can be misclassified. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md) §10.4.
-- **Security/transport.** SearXNG URLs are not scheme/host-validated and redirects (up to 5) are unrestricted (SSRF risk in untrusted setups); `--extract` fetches result URLs through the same transport and proxy, so extraction of untrusted search results can reach loopback/private endpoints reachable by libcurl. Hidden `TRIWEB_DDG_*_URL` env hooks exist; `TRIWEB_PROXY` sets `CURLOPT_PROXY` for every request but libcurl honors ambient `NO_PROXY`/`no_proxy` (so loopback SearXNG is usually bypassed), and SearXNG's own upstream fetches are not proxied by triweb; ambient proxy env is inherited when `TRIWEB_PROXY` is unset; TLS verification is fixed with no custom CA; body/header caps abort as generic `BACKEND_UNAVAILABLE`; `canonical_url` is not JSON-escaped; snippets and extracted page text are untrusted.
-- **Cold-start wall clock is borderline** on the noisy shared test host (historical v1.1 14.27 ms best; latest v1.1 raw medians 16.59–16.97 ms vs <=15 ms target; not re-run for v1.2). The current minimal-launcher offline memory benchmark reports 8.594–8.715 MB reported median RSS across `--top` 1..25 (historical live v1.1 17.4–18.9 MB used the older parent-inflated `ru_maxrss` method and is not directly comparable).
+- **Cache and cookie-jar caveats.** Only successful JSON responses are cached (JSONL bypasses; failures are not cached). TTL is wall-clock from write, so results can be stale within TTL. The cache key includes lowercased query text, domain, backends, SearXNG URL, options and `TRIWEB_DDG_*_URL`/`TRIWEB_YOUTUBE_URL`/`TRIWEB_PROXY` values, but not `max_time_ms`, TTL, cache directory or ambient proxy env; query-case variants share an entry and replay the cached response's original query text/options. Cache hits replay the prior `stats.elapsed_ms`, metadata and hops, replacing only the unique stats marker so `stats.cached` becomes true without changing `page.cached` fields. Cache files and the six DDG cookie jars under `~/.cache/triweb` (or configured dir) are plain local files that may contain queries, results, extracted page text and session cookies; treat them as private local data. Cookie jars persist regardless of cache TTL/`--no-cache`/JSONL and are deleted only on CAPTCHA/BLOCKED responses or manual removal; cookie attributes (`Domain`/`Path`/`Secure`/`Expires`) are ignored and names are merged case-sensitively (a later value for the same name replaces the earlier one). Directory creation is single-level (with `~/.cache` fallback); corruption/expiry is handled by falling back to a fresh query; there is no locking between concurrent writers.
+- **Source-family mapping is a heuristic alias table.** Expanded aliases improve independence accuracy to 19/19 on the synthetic benchmark, but engine names are matched by lowercase substring (`google` also matches `google cse`, etc.; `ddg` and `youtube` are exact-only and `youtube` maps to the Google family 1), unknown engines hash into a synthetic family (100..799, collisions possible), and new/renamed engines can be misclassified. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md) §10.4.
+- **Security/transport.** SearXNG URLs are not scheme/host-validated and redirects (up to 5) are unrestricted (SSRF risk in untrusted setups); `--extract` fetches result URLs through the same transport and proxy, so extraction of untrusted search results can reach loopback/private endpoints reachable by libcurl. Hidden `TRIWEB_DDG_*_URL` and `TRIWEB_YOUTUBE_URL` env hooks exist; `TRIWEB_PROXY` sets `CURLOPT_PROXY` for every request but libcurl honors ambient `NO_PROXY`/`no_proxy` (so loopback SearXNG is usually bypassed), and SearXNG's own upstream fetches are not proxied by triweb; ambient proxy env is inherited when `TRIWEB_PROXY` is unset; TLS verification is fixed with no custom CA; body/header caps abort as generic `BACKEND_UNAVAILABLE`; `canonical_url` is not JSON-escaped; snippets and extracted page text are untrusted.
+- **Cold-start wall clock is borderline** on the noisy shared test host (historical v1.1 14.27 ms best; latest v1.1 raw medians 16.59–16.97 ms vs <=15 ms target; not re-run for v1.2 or v1.3). The current v1.3 minimal-launcher offline memory benchmark reports 9.984–10.008 MB reported median RSS across `--top` 1..25 (v1.2 quick capture: 8.594–8.715 MB; historical live v1.1 17.4–18.9 MB used the older parent-inflated `ru_maxrss` method and is not directly comparable).
 - **Output/plugin differences.** JSONL is `meta` + `result` lines with no summary; `USAGE` and plugin-local errors have lean envelopes; error `retryable` flags are inconsistent (`BLOCKED`/`TIMEOUT`); plugin uses raw JSON Schema, validates only non-empty query, clamps `max_time_ms`, passes `extract`/`cache_ttl`/`no_cache`/`refresh_cache` without range validation beyond schema, does not expose `cache_dir`, can report `TRIWEB_OUTPUT_INVALID` on timeout, and schema character limit can exceed CLI byte limit.
 - **SearXNG companion is optional and AGPL.** The pin falls back to the default branch if fetch fails; pip installs without a hash lock; `settings.yml` is only written if absent; health checks only probe `/healthz`; fixed default port/PID/log assumptions; custom `TRIWEB_DATA_DIR` is not auto-discovered by the binary; `make install` does not install the script.
-- **Tested on Linux aarch64 only.** Building needs Goose on `PATH`; `make check`/`build`/`test` fail without it (a prebuilt binary can still run). Anti-bot measures are plain HTTP, not a stealth browser; CloakBrowser itself was not executed/benchmarked.
+- **Tested on Linux aarch64 only.** Building needs Goose on `PATH`; `make check`/`build`/`test` fail without it (a prebuilt binary can still run). Anti-bot measures are plain HTTP, not a stealth browser; CloakBrowser and CamoFox themselves were not executed/benchmarked.
 - **OpenCode built-in websearch / `mcp-searxng` comparisons unavailable** in this environment; live `--backends all` multi-success triangulation was not captured; newly created repos may not be indexed upstream (searches report low confidence/`missing_terms` honestly). The offline advanced benchmark suite is loopback/self-test only; separate live captures exist for 2026-12-23 (single UTC day, public proxy egress) but no multi-day or broad-geography claim is made. Calibration uses synthetic fixtures.
 - **Live capture anomalies.** In the 2026-12-23 live suite, two `--extract` page timeouts took 5162.5 ms and 5391.2 ms despite the 1800 ms per-page setting and the 5 s wall cap; two query invocations then exceeded 8 s. The local slow-page test and an immediate extract-only retest did not reproduce this; the cause was not isolated. The live longitudinal capture covers one UTC day (240 rows), not multiple days.
-- **Versioning/benchmark provenance.** Binary reports `triweb 1.2`; SearXNG still sends `triweb/1.0` UA; committed `bench/results/live_reliability.json` is the 2026-12-23 v1.2 capture (generated `2026-12-23T01:05:44Z`, binary hash recorded), while `bench/results/bench.json` remains a v1.1 capture; `bench/results/advanced_bench.json` and `bench/calibration.json` are v1.2 offline captures; live longitudinal/suite/geo results record timestamps and binary metadata where applicable. The old v1.0 raw snapshot is only in git history. Benchmark latencies vary on this noisy host.
+- **Versioning/benchmark provenance.** Binary reports `triweb 1.3`; SearXNG and page extraction send `triweb/1.3` UAs; committed `bench/results/live_reliability.json` remains the 2026-12-23 v1.2 capture (not re-run for v1.3), while `bench/results/bench.json` remains a v1.1 capture; `bench/results/advanced_bench.json` and `bench/calibration.json` are v1.2 offline captures; v1.3 has a two-probe live capture (`bench/results/v13_live_probe.json`, binary SHA-256 recorded) and an offline quick check capture (`bench/results/v13_offline_checks.json`); live longitudinal/suite/geo results record timestamps and binary metadata where applicable. The old v1.0 raw snapshot is only in git history. Benchmark latencies vary on this noisy host.
 
 ---
 
@@ -555,7 +579,7 @@ A full Phase 0 survey is in [docs/REPORT.md](docs/REPORT.md). In short:
 - **mcp-searxng** wraps SearXNG over MCP; it is a different interface and does not implement this fusion/confidence contract in Goose.
 - **OpenCode websearch providers** are cloud/API-key-backed (Exa, Firecrawl, OpenCode Web Search, Parallel, Tavily, TinyFish); `triweb` is keyless and adds independent evidence fusion.
 - **`hec-ovi/websearch-skill`** is the closest conceptual fusion prior art found: it performs de-correlated weighted Reciprocal Rank Fusion over `ddgs` + SearXNG results with provenance. `triweb` does not claim to invent RRF, source-family de-correlation or provenance. Its narrower novelty claim is the specific combination of Goose-native implementation, canonical URL clustering + query-term grounding + corroboration-based confidence + missing-term reporting + per-hop typed error ledger + strict wall-budget retry/cascade + first-class typed OpenCode tool with `triweb.result.v1` contract.
-- **`ddgs` / DuckDuckGo scraping libraries** cover keyless engine access; **CloakBrowser** (`CloakHQ/cloakbrowser`) was consulted as the anti-bot reference for v1.1. Concepts adapted to plain HTTP: coherent browser fingerprint profiles, session-cookie continuity, consistent Origin/Referer, block-page detection and optional proxy support. CloakBrowser itself (source-patched Chromium, license key, ~200 MB binary, humanization, CAPTCHA avoidance) is **not** embedded or executed; `triweb` remains a ~0.25 MiB stripped keyless binary with typed retries.
+- **`ddgs` / DuckDuckGo scraping libraries** cover keyless engine access; **CloakBrowser** (`CloakHQ/cloakbrowser`) was consulted as the anti-bot reference for v1.1, and **CamoFox** (`redf0x1/camofox-browser`) as a v1.3 reference for persistent per-profile cookie jars and direct-site (`@youtube_search`) fallback. Concepts adapted to plain HTTP: coherent browser fingerprint profiles, persistent per-profile session cookies, consistent Origin/Referer, block-page detection, optional proxy support and direct YouTube search parsing. Neither CloakBrowser (source-patched Chromium, license key, ~200 MB binary, humanization, CAPTCHA avoidance) nor CamoFox (browser runtime/macros) is **embedded or executed**; `triweb` remains a ~0.25 MiB stripped keyless binary with typed retries.
 
 No claim is made that the general ideas of RRF, evidence fusion, extraction, caching, calibration or keyless search are new; the novelty gate is met by the non-pass-through fusion/confidence mechanism, the distinct typed output contract, and the typed OpenCode embedding together.
 
@@ -581,11 +605,12 @@ No claim is made that the general ideas of RRF, evidence fusion, extraction, cac
 ├── scripts/
 │   └── searxng.sh             # optional user-space SearXNG companion setup
 ├── tests/
-│   ├── mock_server.py         # deterministic SearXNG/DDG mock server
-│   └── run_tests.py           # 31-test correctness suite
+│   ├── mock_server.py         # deterministic SearXNG/DDG/YouTube mock server
+│   └── run_tests.py           # 34-test correctness suite
 ├── bench/
 │   ├── run_bench.py           # cold start, RSS, binary/source sizes
 │   ├── live_reliability.py    # 20 live queries vs direct curl SearXNG
+│   ├── live_v13_probe.py      # opt-in v1.3 YouTube + cookie-jar live probe
 │   ├── bench_suite.py         # six offline advanced benchmark sections
 │   ├── bench_mock.py          # deterministic mock/fault/proxy fixtures
 │   ├── longitudinal_bench.py  # resumable longitudinal runner/self-test
@@ -602,7 +627,9 @@ No claim is made that the general ideas of RRF, evidence fusion, extraction, cac
 │   └── results/
 │       ├── bench.json
 │       ├── live_reliability.json
-│       └── advanced_bench.json
+│       ├── advanced_bench.json
+│       ├── v13_live_probe.json
+│       └── v13_offline_checks.json
 └── docs/
     ├── LICENSE_REVIEW.md      # license review and redistribution checklist
     ├── LIMITATIONS.md         # full limitations, caveats and test-gap audit
@@ -628,7 +655,7 @@ If you installed the plugin into a project `.opencode/plugins/triweb.ts`, remove
 ## License and third-party notices
 
 - Project code: **MIT** — see [LICENSE](LICENSE). Copyright (c) 2026 ItsMebun.
-- Third-party components and services (Goose, libcurl, SearXNG, DuckDuckGo endpoints, OpenCode, CloakBrowser reference): see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- Third-party components and services (Goose, libcurl, SearXNG, DuckDuckGo/YouTube endpoints, OpenCode, CloakBrowser and CamoFox references): see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Full license review:** [docs/LICENSE_REVIEW.md](docs/LICENSE_REVIEW.md) — component-by-component audit, obligations, redistribution checklist and scope limitations (not legal advice).
 - Attribution texts: [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt) (Goose runtime), [`licenses/curl-LICENSE.txt`](licenses/curl-LICENSE.txt) (libcurl notice); `make install` copies `LICENSE`, `THIRD_PARTY_NOTICES.md` and `licenses/` to `~/.local/share/doc/triweb`.
 - SearXNG is AGPL-3.0-or-later and is not bundled into the `triweb` binary; the optional companion script installs it under your home directory. If you redistribute a SearXNG checkout or expose a modified version over a network, comply with AGPL-3.0-or-later.

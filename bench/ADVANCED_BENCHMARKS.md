@@ -12,27 +12,33 @@ reliability and robustness questions:
 
 The default suite (`bench/bench_suite.py --quick`) performs **no live network
 calls**. It runs the real `triweb` binary against loopback mocks and a loopback
-forward proxy with an isolated temporary `HOME` and cache. The results in
-`bench/results/advanced_bench.json` are from an actual quick run against
-`triweb 1.2`; they are not simulated numbers. Opt-in live scripts
-(`bench/longitudinal_bench.py`, `bench/geo_bench.py`,
-`bench/live_reliability.py`, `bench/live_suite.py`) produced separate live
-captures on 2026-12-23 against the local SearXNG companion, live DuckDuckGo,
-and public proxy egress; those are reported separately in
+forward proxy with an isolated temporary `HOME` and cache. The current
+captured quick run is against `triweb 1.3`: `bench/results/v13_offline_checks.json`
+(generated `2026-12-23T08:00:45Z`). The retained
+`bench/results/advanced_bench.json` is the earlier v1.2 quick run
+(`2026-12-23T00:39:22Z`) and is labeled historical; both are actual captures,
+not simulated numbers. Opt-in live scripts (`bench/longitudinal_bench.py`,
+`bench/geo_bench.py`, `bench/live_reliability.py`, `bench/live_suite.py`,
+`bench/live_v13_probe.py`) produced separate live captures on 2026-12-23
+against the local SearXNG companion, live DuckDuckGo, live YouTube, and public
+proxy egress; those are reported separately in
 [Live captures (2026-12-23)](#live-captures-2026-12-23) and are not mixed into
 the offline suite totals.
 
-The captured results reflect the v1.2 core: 19/19 source-family independence
-cases pass after the expanded engine alias map (`ddg`, Google/Startpage, Bing/
-Yahoo/Ecosia/Qwant, Brave, Mojeek, Wikimedia, Marginalia, Yandex, Baidu,
-Seznam, Naver, Presearch, Kagi, Stract, Wiby/Mwmbl smallweb), and memory is now
-measured through a minimal `python3 -S` launcher so the parent benchmark
+The captured results reflect the v1.3 core: 19/19 source-family independence
+cases pass (same expanded alias map as v1.2: `ddg`, Google/Startpage/exact
+YouTube, Bing/Yahoo/Ecosia/Qwant, Brave, Mojeek, Wikimedia, Marginalia, Yandex,
+Baidu, Seznam, Naver, Presearch, Kagi, Stract, Wiby/Mwmbl smallweb), and memory
+is measured through a minimal `python3 -S` launcher so the parent benchmark
 process's resident set does not inflate child `ru_maxrss`. Persistent search
 cache is disabled/isolated for every benchmark request (`TRIWEB_CACHE_TTL=0`
 and a unique `TRIWEB_CACHE_DIR`), so cache hits do not silently change timing,
-memory or fault-injection behavior. The new `--extract` page retrieval and
-calibrated-confidence features are covered by the deterministic test suite and
-[`CALIBRATION.md`](CALIBRATION.md), not by these six runtime sections.
+memory or fault-injection behavior; v1.3 DDG cookie jars also live in those
+isolated cache dirs. The `--extract` page retrieval and calibrated-confidence
+features are covered by the deterministic test suite and
+[`CALIBRATION.md`](CALIBRATION.md), not by these six runtime sections; the v1.3
+YouTube backend and cookie jars are covered by the deterministic suite and the
+separate live probe.
 
 ## Quick start
 
@@ -70,6 +76,7 @@ or the `TRIWEB` environment variable.
 | `bench/geo_bench.py` | Per-region runner and summary tool (offline loopback self-test or live proxies with optional egress verification). |
 | `bench/live_reliability.py` | Live 20-query alternating comparison of `triweb auto` vs direct SearXNG JSON `curl`; writes `bench/results/live_reliability.json`. |
 | `bench/live_suite.py` | Opt-in live concurrency, memory, injected-failure, and extraction/cache-replay suite; writes `bench/results/live_suite.json`. |
+| `bench/live_v13_probe.py` | Opt-in v1.3 two-probe live script (direct YouTube search; auto cascade with unreachable SearXNG falling back to DDG HTML) that records cookie-jar filenames and sanitizes cache-dir arguments; writes `bench/results/v13_live_probe.json`. |
 | `bench/bench_mock.py` | Stdlib-only SearXNG/DDG mock, fault scripting, and loopback forward proxy. |
 | `bench/queries_120.json` | 120 categorized benchmark queries (`q001`–`q120`) in 12 categories. |
 | `bench/independence_labels.json` | External ground-truth labels for source-family independence cases. |
@@ -79,11 +86,13 @@ or the `TRIWEB` environment variable.
 | `bench/calibration_dataset.json` | 59 synthetic known-answer fixtures (218 fixture results), no live data. |
 | `bench/calibration.json` | Generated calibration metrics, blocks, lookup table and recommended thresholds. |
 | `bench/CALIBRATION.md` | Human-readable calibration methodology, numbers and limitations. |
-| `bench/results/advanced_bench.json` | Real captured offline quick-run output (2026-12-23, `triweb 1.2`), including raw rows and summaries. |
+| `bench/results/v13_offline_checks.json` | Real captured v1.3 offline quick-run output (2026-12-23T08:00:45Z, `triweb 1.3`), including raw rows and summaries. |
+| `bench/results/advanced_bench.json` | Retained v1.2 offline quick-run output (2026-12-23T00:39:22Z, `triweb 1.2`), historical; includes raw rows and summaries. |
+| `bench/results/v13_live_probe.json` | Live v1.3 two-probe capture (2026-12-23T08:00:05Z) with binary SHA-256, sanitized cache-dir placeholders, direct YouTube and auto-fallback-to-DDG details. |
 | `bench/results/longitudinal_live.jsonl` | Live 240-row longitudinal capture (two 120-query batches on 2026-12-23, single UTC day). |
 | `bench/results/longitudinal_live_summary.json` | Summary generated from the live longitudinal JSONL rows. |
-| `bench/results/live_reliability.json` | Live v1.2 20-query triweb-vs-curl capture (2026-12-23). |
-| `bench/results/live_suite.json` | Live concurrency, memory, injected-failure, extraction/cache-replay capture (2026-12-23). |
+| `bench/results/live_reliability.json` | Live v1.2 20-query triweb-vs-curl capture (2026-12-23), historical for v1.3. |
+| `bench/results/live_suite.json` | Live v1.2 concurrency, memory, injected-failure, extraction/cache-replay capture (2026-12-23), historical for v1.3. |
 | `bench/results/live_extract_retest.json` | Follow-up live extraction-only capture (5 queries) after the full-suite extraction outliers. |
 | `bench/results/geo_live.jsonl` + `geo_live_summary.json` | Live per-region proxy capture with observed egress metadata (2026-12-23). |
 
@@ -96,11 +105,13 @@ or the `TRIWEB` environment variable.
 | `geo_bench.py` | `--mock-self-test` uses `local_direct` and `local_proxy` loopback labels. | Runs real queries once per configured region label via `TRIWEB_PROXY` (or direct), probes egress by default, and records only labels actually run. |
 | `live_reliability.py` | Not available (always live). | 20 alternating queries against a running SearXNG companion vs direct JSON `curl`. |
 | `live_suite.py` | Not available (always live). | Concurrent subprocesses, memory by `--top`, injected SearXNG failure with live DDG fallback, and live `--extract` + cache replay. |
+| `live_v13_probe.py` | Not available (always live). | Two v1.3 probes: direct YouTube search (`--domain youtube.com --backends youtube`) and `auto` with an unreachable SearXNG URL to observe DDG HTML fallback and cookie-jar creation. |
 
 Live commands are opt-in. Captured live runs exist for 2026-12-23
-(single-host/single-UTC-day longitudinal and reliability captures, plus public
-proxy egress captures); no claim is made about unobserved days, broader
-geography, or provider behavior beyond the captured rows.
+(single-host/single-UTC-day longitudinal and reliability captures, public
+proxy egress captures, and the v1.3 two-probe capture); no claim is made about
+unobserved days, broader geography, or provider behavior beyond the captured
+rows.
 
 ### Longitudinal tracking (live / scheduled)
 
@@ -206,12 +217,32 @@ URL), never a local SearXNG query attributed to the proxy region.
   baseline, and reported values above that reflect the triweb process plus
   process baseline and mock loopback overhead.
 
-## Captured quick-run summary
+## Captured quick-run summary (v1.3 current)
+
+Run: `python3 bench/bench_suite.py --quick --output
+bench/results/v13_offline_checks.json` on 2026-12-23 against `triweb 1.3
+(Goose triangulated keyless websearch, Goose v2026.6)`, binary SHA-256
+`6f15846090e1b53550b66284f7c7806d06a784b4a0102801c2e01a313258158c`. Detailed
+rows, per-query breakdowns and raw requests are in
+`bench/results/v13_offline_checks.json` (generated `2026-12-23T08:00:45Z`).
+
+| Section | Captured v1.3 quick result |
+| --- | --- |
+| 1. Longitudinal self-test | 12 rows, 11/12 ok (91.7%), 1 `CAPTCHA`; 12 failed hops, 8 retry hops; intra-query recovery 4/5 rows (80.0%), types `fallback: 2`, `retry: 2`. Days observed: 1. Wall p50/p95: 95.47/174.06 ms. |
+| 2. Geo self-test | `local_direct`: 4/4 ok; `local_proxy`: 4/4 ok; loopback proxy forwarded 4 requests, 0 errors. |
+| 3. Reliability faults | 15/15 scenario expectations met; 12/12 recoverable scenarios recovered (100%); hop failure 48.8% (20/41), query failure 25.0% (4/16); fallback 6/15 faulted scenarios (40.0%); retry recovery 5/5 (100%); time-to-recovery median 116.13 ms (min 80.94, max 614.02 ms); median attempts 1.0, median hops 3.0. |
+| 4. Independence | **19/19 cases passed (100.0%)**; family-count, corroboration, exact-label and backend-count accuracy all 100.0%; failed cases: none. |
+| 5. Concurrency | 0 errors at levels 1, 2, 4, 8, 16; p50/p95 wall ms: 1 → 84.48/91.2, 2 → 85.31/97.52, 4 → 137.17/205.55, 8 → 218.25/331.96, 16 → 655.7/1588.53; throughput 11.61/22.96/26.38/30.25/9.49 req/s. Shared-host jitter affects these low-sample latencies. |
+| 6. Memory | RSS median **9.986 MB** at `--top 1` and **10.008 MB** at `--top 25` (reported medians 9.984–10.008 MB across `--top` 1..25; min/max across repeats 9.984–10.008 MB; 2 repeats each; measured via the minimal `python3 -S` launcher); all runs returned the requested count (1, 2, 5, 8, 15, 25 results from a 30-result fixture). |
+
+## Captured quick-run summary (v1.2, historical)
 
 Run: `python3 bench/bench_suite.py --quick` on 2026-12-23 against `triweb 1.2
 (Goose triangulated keyless websearch, Goose v2026.6)`. The detailed rows,
 per-query breakdowns and raw requests are in
 `bench/results/advanced_bench.json` (generated `2026-12-23T00:39:22Z`).
+This capture is retained for provenance and was not re-run for v1.3 beyond the
+fresh v1.3 quick run above.
 
 | Section | Captured quick result |
 | --- | --- |
@@ -220,15 +251,36 @@ per-query breakdowns and raw requests are in
 | 3. Reliability faults | 15/15 scenario expectations met; 12/12 recoverable scenarios recovered (100%); hop failure 48.8% (20/41), query failure 25.0% (4/16); fallback 6/15 faulted scenarios (40.0%); retry recovery 5/5 (100%); time-to-recovery median 123.58 ms (min 72.3, max 728.11 ms); median attempts 1.0, median hops 3.0. |
 | 4. Independence | **19/19 cases passed (100.0%)**; family-count, corroboration, exact-label and backend-count accuracy all 100.0%; failed cases: none. The previous v1.1 case `single_searxng_ddg_abbreviation_alias` now passes with the expanded alias map (`ddg` → DuckDuckGo family). |
 | 5. Concurrency | 0 errors at levels 1, 2, 4, 8, 16; p50/p95 wall ms: 1 → 168.09/505.1, 2 → 342.79/586.14, 4 → 340.94/745.84, 8 → 241.84/363.48, 16 → 606.46/1424.31; throughput 4.71/5.25/9.3/27.43/9.52 req/s. Shared-host jitter affects these low-sample latencies. |
-| 6. Memory | RSS median **8.684 MB** at `--top 1` and **8.715 MB** at `--top 25` (reported medians 8.594–8.715 MB across `--top` 1..25; min/max across repeats 8.5–8.715 MB; 2 repeats each; measured via the minimal `python3 -S` launcher); all runs returned the requested count (1, 2, 5, 8, 15, 25 results from a 30-result fixture). Earlier 10–23+ MB readings varied with host state/parent-RSS inflation and are superseded by this captured run. |
+| 6. Memory | RSS median **8.684 MB** at `--top 1` and **8.715 MB** at `--top 25` (reported medians 8.594–8.715 MB across `--top` 1..25; min/max across repeats 8.5–8.715 MB; 2 repeats each; measured via the minimal `python3 -S` launcher); all runs returned the requested count (1, 2, 5, 8, 15, 25 results from a 30-result fixture). Earlier 10–23+ MB historical readings varied with host state/parent-RSS inflation and are not directly comparable. |
 
 ## Live captures (2026-12-23)
 
-All captures below were produced by the opt-in scripts in this repository
+### v1.3 live probe (current)
+
+Run: `python3 bench/live_v13_probe.py --output bench/results/v13_live_probe.json`
+against the compiled `triweb 1.3` binary (SHA-256
+`6f15846090e1b53550b66284f7c7806d06a784b4a0102801c2e01a313258158c`,
+296,664 bytes). Generated `2026-12-23T08:00:05Z`; two opt-in live probes using
+isolated temporary cache dirs (the recorded `--cache-dir` argument is
+sanitized to `<temporary cache dir>`):
+
+| Probe | Args (key flags) | Result |
+| --- | --- | --- |
+| `youtube_direct` | `query "anime recaps 5 hours" --domain youtube.com --backends youtube --top 5 --retries 0 --max-time 5000 --no-cache` | ok, 5 results from 18 candidate evidence entries, 18 clusters, 1 YouTube hop HTTP 200 (2142.7 ms), total wall 2423.24 ms, binary elapsed 2357.98 ms, mean confidence 0.1491, no cookie files created. Results canonicalize to `https://youtube.com/watch?v=...` with `backends:["youtube"]` and `source_families:["google"]`. |
+| `auto_with_closed_searxng` | `query ... --searxng-url http://127.0.0.1:1 --backends auto --top 5 --retries 1 --max-time 5000 --no-cache` | ok, 5 results via `ddg_html`, 10 candidate evidence entries, total wall 2411.67 ms, binary elapsed 2362.56 ms, mean confidence 0.1493. Two SearXNG attempts failed `BACKEND_UNAVAILABLE` (`curl` error 7, 95.9 ms and 2.6 ms); DDG HTML `vqd` HTTP 200 (769.9 ms) and `html` HTTP 200 (1464.0 ms, 10 results). One cookie jar persisted: `ddg_html_cookie_1.txt`. |
+
+These are two smoke probes, not a 20-query/240-row reliability study; there is
+no live YouTube pagination/freshness/CAPTCHA-recovery study or live
+multi-invocation DDG cookie-reuse capture.
+
+### v1.2 live captures (historical)
+
+The captures below were produced by the opt-in scripts in this repository
 against the compiled `triweb 1.2` binary (SHA-256
 `d46ca8fc416250ce2db2d28f640e76b8227697800c0983d009b18db367e2a304`) on a
-shared Linux/aarch64 host. They are single-run observations on 2026-12-23 and
-do not establish multi-day stability or broad geographic coverage.
+shared Linux/aarch64 host. They are retained as v1.2 historical single-run
+observations on 2026-12-23 and were not re-run for v1.3; they do not establish
+multi-day stability or broad geographic coverage.
 
 ### Live longitudinal: 240 queries, one UTC day
 
@@ -402,8 +454,15 @@ host's region (PH).
   values measure this offline process, not live page extraction or
   whole-system memory.
 - **Feature coverage boundary**: the six runtime sections disable the
-  persistent cache and do not exercise `--extract` page fetching or calibrated
-  confidence. Those features are tested deterministically in
-  `tests/run_tests.py` and evaluated in [`CALIBRATION.md`](CALIBRATION.md).
+  persistent cache and do not exercise `--extract` page fetching, calibrated
+  confidence, the v1.3 YouTube backend or real DDG cookie persistence. Those
+  features are tested deterministically in `tests/run_tests.py`, evaluated in
+  [`CALIBRATION.md`](CALIBRATION.md), and (for v1.3) probed only by the
+  two-query `bench/results/v13_live_probe.json` capture.
+- **Version provenance**: `v13_offline_checks.json` records the `triweb 1.3`
+  version string but not the binary SHA-256; the v1.3 live probe records the
+  binary SHA-256 and sanitizes cache paths. Offline numbers can drift on this
+  noisy host. Earlier v1.2 `advanced_bench.json` and v1.2 live captures are
+  historical and separately labeled.
 - **No private paths**: generated results and docs use relative repository
   paths and no private absolute paths or proxy URLs.

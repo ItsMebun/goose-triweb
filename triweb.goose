@@ -6,7 +6,7 @@ import json;
 extern fn triweb_net_http(method: const u8[:], url: const u8[:], headers: const u8[:], body: const u8[:], timeout_ms: i64, max_bytes: i64, follow: i32, resp: u8[>..]&, resp_headers: u8[>..]&, status_out: i32&, transport_out: i32&,
 err: u8[>..]&) -> i32;
 let SCHEMA = "triweb.result.v1";
-let VERSION = "triweb 1.2 (Goose triangulated keyless websearch, Goose v2026.6)";
+let VERSION = "triweb 1.3 (Goose triangulated keyless websearch, Goose v2026.6)";
 let MAX_EXTRACT = 2000;
 let MAX_PAGE_BODY = 524288;
 let DEFAULT_CACHE_TTL = 300;
@@ -23,6 +23,7 @@ let BACK_SEARXNG = 0;
 let BACK_DDG_HTML = 1;
 // small byte/string helpers
 let BACK_DDG_LITE = 2;
+let BACK_YOUTUBE = 4;
 fn is_ws_byte(b: u8) -> bool { return b == ' ' || b == '\t' || b == '\n' || b == '\r'; }
 fn is_digit(b: u8) -> bool { return b >= '0' && b <= '9'; }
 fn is_alpha(b: u8) -> bool { return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z'); }
@@ -97,11 +98,11 @@ else if b == '\n' { out.push('\\'); out.push('n'); } else if b == '\r' { out.pus
 out.push(hexd[((b >> 4) & 15) as i64] as u8); out.push(hexd[(b & 15) as i64] as u8); } else { out.push(b); } } out.push('"'); }
 fn json_num(out: u8[>..]&, v: f64, dec: i64) { var scale: i64 = 1; for i in 0..dec { scale *= 10; } var scaled = (v * (scale as f64) + 0.5) as i64; if scaled < 0 { out.push('-'); scaled = -scaled; } format_int(out, scaled / scale);
 if dec > 0 { out.push('.'); var fr = scaled % scale; var div = scale / 10; while div > 0 { out.push((48 + (fr / div) % 10) as u8); div /= 10; } } }
-fn backend_name(b: i32) -> const u8[:] { if b == 0 { return "searxng"; } if b == 1 { return "ddg_html"; } if b == 2 { return "ddg_lite"; } if b == 3 { return "page"; } return "unknown"; }
-fn stage_name(s: i32) -> const u8[:] { if s == 0 { return "vqd"; } if s == 1 { return "fetch"; } if s == 2 { return "html"; } if s == 3 { return "lite"; } if s == 4 { return "json"; } if s == 5 { return "cache"; } if s == 6 { return "extract"; } return "other"; }
+fn backend_name(b: i32) -> const u8[:] { if b == 0 { return "searxng"; } if b == 1 { return "ddg_html"; } if b == 2 { return "ddg_lite"; } if b == 3 { return "page"; } if b == 4 { return "youtube"; } return "unknown"; }
+fn stage_name(s: i32) -> const u8[:] { if s == 0 { return "vqd"; } if s == 1 { return "fetch"; } if s == 2 { return "html"; } if s == 3 { return "lite"; } if s == 4 { return "json"; } if s == 5 { return "cache"; } if s == 6 { return "extract"; } if s == 7 { return "youtube"; } return "other"; }
 fn engine_has(low: const u8[:], lit: const u8[:]) -> bool { return find_sub_b(low, lit, 0) >= 0; }
 fn family_of(engine: const u8[:]) -> i32 { var low: u8[>..] = []; for b in engine { low.push(lower_b(b)); } if low.len == 0 { return 99; }
-if engine_has(low, "duckduckgo") || eq_lit(low, "ddg") { return 0; } if engine_has(low, "google") || engine_has(low, "startpage") { return 1; }
+if engine_has(low, "duckduckgo") || eq_lit(low, "ddg") { return 0; } if engine_has(low, "google") || engine_has(low, "startpage") || eq_lit(low, "youtube") { return 1; }
 if engine_has(low, "bing") || engine_has(low, "yahoo") || engine_has(low, "ecosia") || engine_has(low, "qwant") { return 2; }
 if engine_has(low, "brave") { return 3; } if engine_has(low, "mojeek") { return 4; } if engine_has(low, "wikipedia") || engine_has(low, "wikidata") || engine_has(low, "wikimedia") { return 5; }
 if engine_has(low, "marginalia") { return 7; } if engine_has(low, "yandex") { return 8; } if engine_has(low, "baidu") { return 9; }
@@ -196,10 +197,11 @@ ctx.clusters[ci].sprior = sprior; ctx.clusters[ci].score = score; ctx.clusters[c
 ctx.clusters[ci].fresh_known = known; } }
 fn host_selected_count(ctx: Work&, host_o: i32, host_l: i32) -> i64 { var hc: i64 = 0; for si in 0..ctx.selected.len { let k = ctx.selected[si] as i64; if blob_eq(ctx, ctx.clusters[k].host_o, ctx.clusters[k].host_l, host_o, host_l) { hc++; } } return hc; }
 // transport wrapper, hop ledger and error mapping
-fn select_results(ctx: Work&) { ctx.selected.clear(); var used: bool[>..] = []; for i in 0..ctx.clusters.len { used.push(false); } while ctx.selected.len < ctx.top { var best_i: i64 = -1; var best_score: f64 = -1.0;
-var best_rank: i32 = 1000000; for ci in 0..ctx.clusters.len { if used[ci] { continue; } let hc = host_selected_count(ctx, ctx.clusters[ci].host_o, ctx.clusters[ci].host_l); if hc >= 2 { continue; } let sc = ctx.clusters[ci].score;
+fn single_site_mode(ctx: Work&) -> bool { if ctx.domain.len > 0 { return true; } return ctx.backends.len == 1 && ctx.backends[0] == 4; }
+fn select_results(ctx: Work&) { ctx.selected.clear(); let pressure = !single_site_mode(ctx); var used: bool[>..] = []; for i in 0..ctx.clusters.len { used.push(false); } while ctx.selected.len < ctx.top { var best_i: i64 = -1; var best_score: f64 = -1.0;
+var best_rank: i32 = 1000000; for ci in 0..ctx.clusters.len { if used[ci] { continue; } if pressure { let hc = host_selected_count(ctx, ctx.clusters[ci].host_o, ctx.clusters[ci].host_l); if hc >= 2 { continue; } } let sc = ctx.clusters[ci].score;
 let br = ctx.clusters[ci].best_rank; if sc > best_score || (sc == best_score && br < best_rank) { best_i = ci; best_score = sc; best_rank = br; } } if best_i < 0 { break; } used[best_i] = true; ctx.selected.push(best_i as i32); }
-var skipped: i64 = 0; for ci in 0..ctx.clusters.len { if used[ci] { continue; } if host_selected_count(ctx, ctx.clusters[ci].host_o, ctx.clusters[ci].host_l) >= 2 { skipped++; } } ctx.diversity_skipped = skipped; }
+var skipped: i64 = 0; if pressure { for ci in 0..ctx.clusters.len { if used[ci] { continue; } if host_selected_count(ctx, ctx.clusters[ci].host_o, ctx.clusters[ci].host_l) >= 2 { skipped++; } } } ctx.diversity_skipped = skipped; }
 let E_OK: i32 = 0;
 let E_TIMEOUT: i32 = 1;
 let E_RATE: i32 = 2;
@@ -213,6 +215,7 @@ let S_HTML: i32 = 2;
 let S_LITE: i32 = 3;
 let S_JSON: i32 = 4;
 let S_CACHE: i32 = 5;
+let S_YOUTUBE: i32 = 7;
 fn err_name(e: i32) -> const u8[:] { if e == E_TIMEOUT { return "TIMEOUT"; } if e == E_RATE { return "RATE_LIMITED"; } if e == E_BLOCKED { return "BLOCKED"; } if e == E_CAPTCHA { return "CAPTCHA"; }
 if e == E_NO_RESULTS { return "NO_RESULTS"; } if e == E_UNAVAILABLE { return "BACKEND_UNAVAILABLE"; } return "OK"; }
 fn outcome_name(o: i32) -> const u8[:] { if o == 0 { return "ok"; } if o == 2 { return "skipped"; } if o == 3 { return "empty"; } return "error"; }
@@ -242,9 +245,18 @@ out.append("Sec-CH-UA-Mobile: ?0\n"); out.append("Sec-CH-UA-Platform: \"Linux\"\
 out.append("Accept-Language: en-US,en;q=0.9\n"); } out.append("Upgrade-Insecure-Requests: 1\n"); if post { out.append("Content-Type: application/x-www-form-urlencoded\n"); out.append("Origin: https://html.duckduckgo.com\n");
 out.append("Referer: https://html.duckduckgo.com/\n"); out.append("Sec-Fetch-Dest: document\n"); out.append("Sec-Fetch-Mode: navigate\n"); out.append("Sec-Fetch-Site: same-origin\n"); out.append("Sec-Fetch-User: ?1\n"); } else {
 out.append("Sec-Fetch-Dest: document\n"); out.append("Sec-Fetch-Mode: navigate\n"); out.append("Sec-Fetch-Site: none\n"); out.append("Sec-Fetch-User: ?1\n"); } out.append("Cache-Control: no-cache\n"); out.append("Pragma: no-cache\n"); }
+fn cookie_file_path(ctx: Work&, kind: i32, profile: i32) -> u8[>..] { var dir = cache_dir_path(ctx); var out: u8[>..] = []; if dir.len == 0 { return out; } for b in dir { out.push(b); } out.append("/"); if kind == 0 { out.append("ddg_html_cookie_"); } else { out.append("ddg_lite_cookie_"); } out.push((48 + (profile % 3)) as u8); out.append(".txt"); return out; }
+fn load_profile_cookies(ctx: Work&, kind: i32, profile: i32) { ctx.cookie.clear(); let path = cookie_file_path(ctx, kind, profile); if path.len == 0 || !file_exists(path) { return; } var data: u8[>..] = []; if !read_file(path, data) { return; } for b in data { if b >= 0x20 && b < 0x7f && ctx.cookie.len < 4096 { ctx.cookie.push(b); } } }
+fn save_profile_cookies(ctx: Work&, kind: i32, profile: i32) { if ctx.cookie.len == 0 { return; } var dir = cache_dir_path(ctx); if dir.len == 0 { return; } if !is_dir(dir) { make_dir(dir); } if !is_dir(dir) { return; } let path = cookie_file_path(ctx, kind, profile); if path.len == 0 { return; } write_file_atomic(path, ctx.cookie); }
+fn clear_profile_cookies(ctx: Work&, kind: i32, profile: i32) { let path = cookie_file_path(ctx, kind, profile); if path.len > 0 && file_exists(path) { delete_file(path); } ctx.cookie.clear(); }
+fn cookie_set(ctx: Work&, pair: const u8[:]) { if pair.len < 2 || pair.len > 1024 { return; } var name_end = 0; while name_end < pair.len && pair[name_end] != '=' { name_end++; } if name_end <= 0 || name_end >= pair.len { return; } var rebuilt: u8[>..] = []; var i = 0;
+while i < ctx.cookie.len { var e = i; while e < ctx.cookie.len && ctx.cookie[e] != ';' { e++; } var a = i; while a < e && is_ws_byte(ctx.cookie[a]) { a++; } var b = e; while b > a && is_ws_byte(ctx.cookie[b - 1]) { b--; }
+var key_end = a; while key_end < b && ctx.cookie[key_end] != '=' { key_end++; } var same = false; if key_end > a && key_end - a == name_end { same = true; var k = 0; while k < name_end { if ctx.cookie[a + k] != pair[k] { same = false; break; } k++; } }
+if !same && b > a { if rebuilt.len > 0 { rebuilt.push(';'); rebuilt.push(' '); } for k in a..b { rebuilt.push(ctx.cookie[k]); } } i = e + 1; }
+if rebuilt.len > 0 { rebuilt.push(';'); rebuilt.push(' '); } for b in pair { rebuilt.push(b); } ctx.cookie.clear(); if rebuilt.len <= 4096 { for b in rebuilt { ctx.cookie.push(b); } } else { for b in pair { if ctx.cookie.len < 4096 { ctx.cookie.push(b); } } } }
 fn remember_cookies(ctx: Work&, rh: const u8[:]) { var i = 0; while i < rh.len { var e = i; while e < rh.len && rh[e] != '\n' { e++; } let line = rh[i..e]; let p0 = find_ci(line, "set-cookie:", 0); if p0 >= 0 {
-var p = p0 + 11; while p < line.len && is_ws_byte(line[p]) { p++; } var end = p; while end < line.len && line[end] != ';' { end++; } var eq = p; var has_eq = false; while eq < end { if line[eq] == '=' { has_eq = true; break; } eq++; }
-if has_eq && end > p && end - p < 200 { if ctx.cookie.len > 0 { ctx.cookie.append("; "); } for k in p..end { ctx.cookie.push(line[k]); } } } i = e + 1; } }
+var p = p0 + 11; while p < line.len && is_ws_byte(line[p]) { p++; } var end = p; while end < line.len && line[end] != ';' { end++; } while end > p && is_ws_byte(line[end - 1]) { end--; } var eq = p; var has_eq = false; while eq < end { if line[eq] == '=' { has_eq = true; break; } eq++; }
+if has_eq && end > p && end - p < 1024 { var pair: u8[>..] = []; for k in p..end { pair.push(line[k]); } cookie_set(ctx, pair); } } i = e + 1; } }
 fn append_cookie_header(out: u8[>..]&, ctx: Work&) { if ctx.cookie.len > 0 { out.append("Cookie: "); for b in ctx.cookie { out.push(b); } out.push('\n'); } }
 fn join_query(base: const u8[:], suffix: const u8[:]) -> u8[>..] { var out: u8[>..] = []; var en = base.len; while en > 0 && is_ws_byte(base[en - 1]) { en--; } for k in 0..en { out.push(base[k]); }
 if out.len > 0 && (out[out.len - 1] == '?' || out[out.len - 1] == '&') { } else if find_sub_b(base[..en], "?", 0) >= 0 { out.push('&'); } else { out.push('?'); } for b in suffix { out.push(b); } return out; }
@@ -281,7 +293,7 @@ if ctx.searx_url.len == 0 { log_hop(ctx, 0, attempt, S_FETCH, "", 0, 0, E_UNAVAI
 var blen = ctx.searx_url.len; while blen > 0 && is_ws_byte(ctx.searx_url[blen - 1]) { blen--; } for k in 0..blen { base.push(ctx.searx_url[k]); } while base.len > 0 && base[base.len - 1] == '/' { base.pop(); }
 if bytes_ends_with(base, "/search") { base.push('?'); } else { base.append("/search?"); } var qq: u8[>..] = []; build_query_with_domain(ctx, qq); var qe: u8[>..] = []; url_encode(qe, qq, true);
 base.append("q="); for b in qe { base.push(b); } base.append("&format=json&language=en&safesearch=0"); let fr = freshness_searx(ctx.freshness); if fr.len > 0 { base.append("&time_range="); for b in fr { base.push(b); } }
-var headers: u8[>..] = []; headers.append("User-Agent: triweb/1.0 (Goose keyless triangulated search)\nAccept: application/json\n"); var resp: u8[>..] = []; var rh: u8[>..] = []; var errm: u8[>..] = []; var status: i32 = 0;
+var headers: u8[>..] = []; headers.append("User-Agent: triweb/1.3 (Goose keyless triangulated search)\nAccept: application/json\n"); var resp: u8[>..] = []; var rh: u8[>..] = []; var errm: u8[>..] = []; var status: i32 = 0;
 var transport: i32 = 0; var elapsed: f64 = 0.0; let hc = http_call(ctx, "GET", base, headers, "", 1, MAX_BODY, 3400, resp, rh, status, transport, errm, elapsed);
 if hc != 0 { log_hop(ctx, 0, attempt, S_JSON, base, status, transport, hc, 0, errm, elapsed, 1); return hc; } let se = status_error(status);
 if se != 0 { log_hop(ctx, 0, attempt, S_JSON, base, status, 0, se, 0, errm, elapsed, 1); return se; } var doc: json::Node[>..] = []; var decoded: u8[>..] = []; let root, perr = json::parse(resp, doc, decoded);
@@ -293,32 +305,32 @@ let engines = json::member(item, "engines"); if engines { json::each(engines) { 
 if !added_any && engine.len > 0 { if add_raw(ctx, 0, idx as i32, title, url, content, engine, py) { added_any = true; } } } } }; let added = (ctx.raw.len - before) as i32; ctx.last_count = added;
 if added > 0 { log_hop(ctx, 0, attempt, S_JSON, base, status, 0, E_OK, added, "", elapsed, 0); return E_OK; } log_hop(ctx, 0, attempt, S_JSON, base, status, 0, E_NO_RESULTS, 0, "valid SearXNG JSON with no matching results", elapsed, 3);
 return E_NO_RESULTS; }
-fn run_ddg_html(ctx: Work&, attempt: i32) -> i32 { let profile = (attempt - 1 + ((ctx.qhash % 3) as i32)) % 3; ctx.cookie.clear(); var qq: u8[>..] = []; build_query_with_domain(ctx, qq); var qe: u8[>..] = []; url_encode(qe, qq, true);
+fn run_ddg_html(ctx: Work&, attempt: i32) -> i32 { let profile = (attempt - 1 + ((ctx.qhash % 3) as i32)) % 3; load_profile_cookies(ctx, 0, profile); var qq: u8[>..] = []; build_query_with_domain(ctx, qq); var qe: u8[>..] = []; url_encode(qe, qq, true);
 var vbase = env_or("TRIWEB_DDG_VQD_URL", "https://duckduckgo.com/"); var vsuffix: u8[>..] = []; vsuffix.append("q="); for b in qe { vsuffix.push(b); } vsuffix.append("&ia=web"); let vurl = join_query(vbase, vsuffix);
-var headers: u8[>..] = []; build_browser_headers(headers, profile, false); var resp: u8[>..] = []; var rh: u8[>..] = []; var errm: u8[>..] = []; var status: i32 = 0; var transport: i32 = 0; var elapsed: f64 = 0.0;
+var headers: u8[>..] = []; build_browser_headers(headers, profile, false); append_cookie_header(headers, ctx); var resp: u8[>..] = []; var rh: u8[>..] = []; var errm: u8[>..] = []; var status: i32 = 0; var transport: i32 = 0; var elapsed: f64 = 0.0;
 let hc = http_call(ctx, "GET", vurl, headers, "", 1, MAX_BODY, 2200, resp, rh, status, transport, errm, elapsed); if hc != 0 { log_hop(ctx, 1, attempt, S_VQD, vurl, status, transport, hc, 0, errm, elapsed, 1); return hc; }
-let se = status_error(status); if se != 0 { log_hop(ctx, 1, attempt, S_VQD, vurl, status, 0, se, 0, errm, elapsed, 1); return se; }
-if body_is_captcha(resp) { log_hop(ctx, 1, attempt, S_VQD, vurl, status, 0, E_CAPTCHA, 0, "CAPTCHA on vqd page", elapsed, 1); return E_CAPTCHA; } var vqd: u8[>..] = [];
-if !extract_vqd(resp, vqd) { log_hop(ctx, 1, attempt, S_VQD, vurl, status, 0, E_UNAVAILABLE, 0, "vqd token not found", elapsed, 1); return E_UNAVAILABLE; } remember_cookies(ctx, rh);
+let se = status_error(status); if se != 0 { if se == E_CAPTCHA || se == E_BLOCKED { clear_profile_cookies(ctx, 0, profile); } log_hop(ctx, 1, attempt, S_VQD, vurl, status, 0, se, 0, errm, elapsed, 1); return se; }
+if body_is_captcha(resp) { clear_profile_cookies(ctx, 0, profile); log_hop(ctx, 1, attempt, S_VQD, vurl, status, 0, E_CAPTCHA, 0, "CAPTCHA on vqd page", elapsed, 1); return E_CAPTCHA; } var vqd: u8[>..] = [];
+if !extract_vqd(resp, vqd) { log_hop(ctx, 1, attempt, S_VQD, vurl, status, 0, E_UNAVAILABLE, 0, "vqd token not found", elapsed, 1); return E_UNAVAILABLE; } remember_cookies(ctx, rh); save_profile_cookies(ctx, 0, profile);
 log_hop(ctx, 1, attempt, S_VQD, vurl, status, 0, E_OK, 0, "", elapsed, 0); var ve: u8[>..] = []; url_encode(ve, vqd, true); var form: u8[>..] = []; form.append("q="); for b in qe { form.push(b); }
 form.append("&vqd="); for b in ve { form.push(b); } form.append("&kl=us-en&b="); let df = freshness_ddg(ctx.freshness); if df.len > 0 { form.append("&df="); for b in df { form.push(b); } }
 let hurl = env_or("TRIWEB_DDG_HTML_URL", "https://html.duckduckgo.com/html/"); var post_headers: u8[>..] = []; build_browser_headers(post_headers, profile, true); append_cookie_header(post_headers, ctx); var resp2: u8[>..] = [];
 var rh2: u8[>..] = []; var errm2: u8[>..] = []; status = 0; transport = 0; elapsed = 0.0; let hc2 = http_call(ctx, "POST", hurl, post_headers, form, 1, MAX_BODY, 2200, resp2, rh2, status, transport, errm2, elapsed);
 if hc2 != 0 { log_hop(ctx, 1, attempt, S_HTML, hurl, status, transport, hc2, 0, errm2, elapsed, 1); return hc2; } let se2 = status_error(status);
-if se2 != 0 { log_hop(ctx, 1, attempt, S_HTML, hurl, status, 0, se2, 0, errm2, elapsed, 1); return se2; } let pc = parse_ddg_html(ctx, resp2, 1); let cnt = ctx.last_count; if pc == 0 {
-log_hop(ctx, 1, attempt, S_HTML, hurl, status, 0, E_OK, cnt, "", elapsed, 0); } else if pc == E_NO_RESULTS { log_hop(ctx, 1, attempt, S_HTML, hurl, status, 0, pc, 0, "valid HTML with no results", elapsed, 3); } else if pc == E_CAPTCHA {
-log_hop(ctx, 1, attempt, S_HTML, hurl, status, 0, pc, 0, "CAPTCHA / human verification marker in HTML", elapsed, 1); } else if pc == E_BLOCKED {
-log_hop(ctx, 1, attempt, S_HTML, hurl, status, 0, pc, 0, "blocked / access denied page in HTML", elapsed, 1); } else { log_hop(ctx, 1, attempt, S_HTML, hurl, status, 0, pc, 0, "malformed or unrecognised HTML body", elapsed, 1); } return pc;
+if se2 != 0 { if se2 == E_CAPTCHA || se2 == E_BLOCKED { clear_profile_cookies(ctx, 0, profile); } log_hop(ctx, 1, attempt, S_HTML, hurl, status, 0, se2, 0, errm2, elapsed, 1); return se2; } let pc = parse_ddg_html(ctx, resp2, 1); let cnt = ctx.last_count; if pc == 0 {
+remember_cookies(ctx, rh2); save_profile_cookies(ctx, 0, profile); log_hop(ctx, 1, attempt, S_HTML, hurl, status, 0, E_OK, cnt, "", elapsed, 0); } else if pc == E_NO_RESULTS { log_hop(ctx, 1, attempt, S_HTML, hurl, status, 0, pc, 0, "valid HTML with no results", elapsed, 3); } else if pc == E_CAPTCHA {
+clear_profile_cookies(ctx, 0, profile); log_hop(ctx, 1, attempt, S_HTML, hurl, status, 0, pc, 0, "CAPTCHA / human verification marker in HTML", elapsed, 1); } else if pc == E_BLOCKED {
+clear_profile_cookies(ctx, 0, profile); log_hop(ctx, 1, attempt, S_HTML, hurl, status, 0, pc, 0, "blocked / access denied page in HTML", elapsed, 1); } else { log_hop(ctx, 1, attempt, S_HTML, hurl, status, 0, pc, 0, "malformed or unrecognised HTML body", elapsed, 1); } return pc;
 }
-fn run_ddg_lite(ctx: Work&, attempt: i32) -> i32 { let profile = attempt - 1; var qq: u8[>..] = []; build_query_with_domain(ctx, qq); var qe: u8[>..] = []; url_encode(qe, qq, true); var suffix: u8[>..] = [];
+fn run_ddg_lite(ctx: Work&, attempt: i32) -> i32 { let profile = (attempt - 1 + ((ctx.qhash % 3) as i32)) % 3; load_profile_cookies(ctx, 1, profile); var qq: u8[>..] = []; build_query_with_domain(ctx, qq); var qe: u8[>..] = []; url_encode(qe, qq, true); var suffix: u8[>..] = [];
 suffix.append("q="); for b in qe { suffix.push(b); } suffix.append("&kl=us-en"); let df = freshness_ddg(ctx.freshness); if df.len > 0 { suffix.append("&df="); for b in df { suffix.push(b); } }
-let base = env_or("TRIWEB_DDG_LITE_URL", "https://lite.duckduckgo.com/lite/"); let lurl = join_query(base, suffix); var headers: u8[>..] = []; build_browser_headers(headers, profile, false);
+let base = env_or("TRIWEB_DDG_LITE_URL", "https://lite.duckduckgo.com/lite/"); let lurl = join_query(base, suffix); var headers: u8[>..] = []; build_browser_headers(headers, profile, false); append_cookie_header(headers, ctx);
 headers.append("Referer: https://lite.duckduckgo.com/\n"); var resp: u8[>..] = []; var rh: u8[>..] = []; var errm: u8[>..] = []; var status: i32 = 0; var transport: i32 = 0; var elapsed: f64 = 0.0;
 let hc = http_call(ctx, "GET", lurl, headers, "", 1, MAX_BODY, 1800, resp, rh, status, transport, errm, elapsed); if hc != 0 { log_hop(ctx, 2, attempt, S_LITE, lurl, status, transport, hc, 0, errm, elapsed, 1); return hc; }
-let se = status_error(status); if se != 0 { log_hop(ctx, 2, attempt, S_LITE, lurl, status, 0, se, 0, errm, elapsed, 1); return se; } let pc = parse_ddg_lite(ctx, resp, 2); let cnt = ctx.last_count; if pc == 0 {
-log_hop(ctx, 2, attempt, S_LITE, lurl, status, 0, E_OK, cnt, "", elapsed, 0); } else if pc == E_NO_RESULTS { log_hop(ctx, 2, attempt, S_LITE, lurl, status, 0, pc, 0, "valid Lite HTML with no results", elapsed, 3);
-} else if pc == E_CAPTCHA { log_hop(ctx, 2, attempt, S_LITE, lurl, status, 0, pc, 0, "CAPTCHA / human verification marker in Lite HTML", elapsed, 1); } else if pc == E_BLOCKED {
-log_hop(ctx, 2, attempt, S_LITE, lurl, status, 0, pc, 0, "blocked / access denied page in Lite HTML", elapsed, 1); } else { log_hop(ctx, 2, attempt, S_LITE, lurl, status, 0, pc, 0, "malformed or unrecognised Lite HTML body", elapsed, 1); }
+let se = status_error(status); if se != 0 { if se == E_CAPTCHA || se == E_BLOCKED { clear_profile_cookies(ctx, 1, profile); } log_hop(ctx, 2, attempt, S_LITE, lurl, status, 0, se, 0, errm, elapsed, 1); return se; } let pc = parse_ddg_lite(ctx, resp, 2); let cnt = ctx.last_count; if pc == 0 {
+remember_cookies(ctx, rh); save_profile_cookies(ctx, 1, profile); log_hop(ctx, 2, attempt, S_LITE, lurl, status, 0, E_OK, cnt, "", elapsed, 0); } else if pc == E_NO_RESULTS { log_hop(ctx, 2, attempt, S_LITE, lurl, status, 0, pc, 0, "valid Lite HTML with no results", elapsed, 3);
+} else if pc == E_CAPTCHA { clear_profile_cookies(ctx, 1, profile); log_hop(ctx, 2, attempt, S_LITE, lurl, status, 0, pc, 0, "CAPTCHA / human verification marker in Lite HTML", elapsed, 1); } else if pc == E_BLOCKED {
+clear_profile_cookies(ctx, 1, profile); log_hop(ctx, 2, attempt, S_LITE, lurl, status, 0, pc, 0, "blocked / access denied page in Lite HTML", elapsed, 1); } else { log_hop(ctx, 2, attempt, S_LITE, lurl, status, 0, pc, 0, "malformed or unrecognised Lite HTML body", elapsed, 1); }
 return pc; }
 // persistent search cache + full-page extraction helpers
 fn fnv1a(s: const u8[:]) -> u64 { var h: u64 = 1469598103934665603; for b in s { h = h ^ (b as u64); h = h * 1099511628211; } return h; }
@@ -328,6 +340,7 @@ for b in ctx.backend_sel { k.push(lower_b(b)); } k.push(31); for b in ctx.searx_
 k.push(31); var n2: u8[>..] = []; format_int(n2, ctx.retries); for b in n2 { k.push(b); } k.push(31); var n3: u8[>..] = []; format_int(n3, ctx.extract_n); for b in n3 { k.push(b); }
 k.push(31); k.push((48 + ctx.freshness) as u8); k.push((48 + ctx.mode) as u8); k.push(31); var vd = env_or("TRIWEB_DDG_VQD_URL", ""); for b in vd { k.push(b); } k.push(31);
 var vh = env_or("TRIWEB_DDG_HTML_URL", ""); for b in vh { k.push(b); } k.push(31); var vl = env_or("TRIWEB_DDG_LITE_URL", ""); for b in vl { k.push(b); } k.push(31);
+var vy = env_or("TRIWEB_YOUTUBE_URL", ""); for b in vy { k.push(b); } k.push(31);
 var px: u8[>..] = []; if env("TRIWEB_PROXY", px) { for b in px { k.push(b); } } return fnv1a(k); }
 fn cache_dir_path(ctx: Work&) -> u8[>..] { var dir: u8[>..] = []; if ctx.cache_dir.len > 0 { for b in ctx.cache_dir { dir.push(b); } return dir; }
 var v: u8[>..] = []; if env("TRIWEB_CACHE_DIR", v) && v.len > 0 { for b in v { dir.push(b); } return dir; }
@@ -360,7 +373,7 @@ fn trim_utf8_head(s: const u8[:], max: i64) -> u8[>..] { var n = min(s.len, max)
 fn count_words(s: const u8[:]) -> i64 { var n: i64 = 0; var inw = false; for b in s { if is_ws_byte(b) { inw = false; } else if !inw { n++; inw = true; } } return n; }
 fn find_page(ctx: Work&, ci: i32) -> i64 { for pi in 0..ctx.pages.len { if ctx.pages[pi].ci == ci { return pi as i64; } } return -1; }
 fn extract_pages(ctx: Work&) { let want = min(ctx.extract_n, ctx.selected.len as i64); for si in 0..want { let ci = ctx.selected[si] as i64; let uo = ctx.clusters[ci].url_o; let ul = ctx.clusters[ci].url_l; var url: u8[>..] = []; for k in 0..ul { url.push(ctx.blob[uo + k]); }
-var headers: u8[>..] = []; headers.append("User-Agent: triweb/1.2 (Goose page extractor)\nAccept: text/html,text/plain;q=0.9,*/*;q=0.5\nAccept-Language: en\n"); var resp: u8[>..] = []; var rh: u8[>..] = []; var errm: u8[>..] = [];
+var headers: u8[>..] = []; headers.append("User-Agent: triweb/1.3 (Goose page extractor)\nAccept: text/html,text/plain;q=0.9,*/*;q=0.5\nAccept-Language: en\n"); var resp: u8[>..] = []; var rh: u8[>..] = []; var errm: u8[>..] = [];
 var status: i32 = 0; var transport: i32 = 0; var elapsed: f64 = 0.0; let hc = http_call(ctx, "GET", url, headers, "", 1, MAX_PAGE_BODY, 1800, resp, rh, status, transport, errm, elapsed); var code = if hc != 0 { hc } else { status_error(status) };
 var text: u8[>..] = []; var ok = false; var truncated = false; if code == 0 { var binary = false; for b in resp { if b == 0 { binary = true; break; } } if binary { code = E_UNAVAILABLE; errm.clear(); errm.append("binary page content"); }
 else { let stripped = strip_noncontent(resp); let cleaned = normalize_text(stripped); truncated = cleaned.len > MAX_EXTRACT; text = trim_utf8_head(cleaned, MAX_EXTRACT); if text.len == 0 { code = E_NO_RESULTS; errm.clear(); errm.append("no extractable text"); } else { ok = true; } } }
@@ -371,10 +384,37 @@ fn append_page_field(out: u8[>..]&, ctx: Work&, ci: i32) { let pi = find_page(ct
 out.append(",\"url\":"); json_str(out, ctx.blob[p.url_o..p.url_o + p.url_l]); out.append(",\"text\":"); json_str(out, ctx.blob[p.text_o..p.text_o + p.text_l]); out.append(",\"truncated\":"); out.append(if p.truncated { "true" } else { "false" });
 out.append(",\"words\":"); format_int(out, p.words); out.append(",\"content_type\":\"text/html\""); out.append(",\"cached\":"); out.append(if p.cached { "true" } else { "false" }); out.append(",\"elapsed_ms\":"); json_num(out, p.elapsed, 1);
 out.append(",\"error\":"); let el = p.err_l; if el == 0 { out.append("null"); } else { json_str(out, ctx.blob[p.err_o..p.err_o + el]); } out.push('}'); }
+// direct YouTube HTML search (CamoFox @youtube_search macro concept; keyless site search)
+fn yt_extract_json(body: const u8[:], out: u8[>..]&) -> bool { out.clear(); var marker = find_sub_b(body, "\"ytInitialData\"", 0); if marker < 0 { marker = find_sub_b(body, "ytInitialData", 0); } if marker < 0 { return false; }
+var i = marker + 1; var steps = 0; while i < body.len && body[i] != '=' { i++; steps++; if steps > 96 { return false; } } if i >= body.len { return false; } i++; while i < body.len && is_ws_byte(body[i]) { i++; }
+if i >= body.len || body[i] != '{' { return false; } let start = i; var depth = 0; var in_str = false; var esc = false;
+while i < body.len { let b = body[i]; if in_str { if esc { esc = false; } else if b == '\\' { esc = true; } else if b == '"' { in_str = false; } } else { if b == '"' { in_str = true; } else if b == '{' { depth++; } else if b == '}' { depth--; if depth == 0 { let end = i + 1; for k in start..end { out.push(body[k]); } return true; } } } i++; } return false; }
+fn yt_text_node(node: json::Node?, out: u8[>..]&) { out.clear(); if !node { return; } let runs = json::member(node, "runs"); if runs { json::each(runs) { r => let t, ok = json::as_string(json::member(r, "text")); if ok { out.append(t); } } } else { let t, ok = json::as_string(json::member(node, "simpleText")); if ok { out.append(t); } } }
+fn run_youtube(ctx: Work&, attempt: i32) -> i32 { let profile = (attempt - 1 + ((ctx.qhash % 3) as i32)) % 3; var qe: u8[>..] = []; url_encode(qe, ctx.qtext, true);
+let base = env_or("TRIWEB_YOUTUBE_URL", "https://www.youtube.com/results"); var suffix: u8[>..] = []; suffix.append("search_query="); for b in qe { suffix.push(b); } let url = join_query(base, suffix);
+var headers: u8[>..] = []; build_browser_headers(headers, profile, false); headers.append("Referer: https://www.youtube.com/\n");
+var resp: u8[>..] = []; var rh: u8[>..] = []; var errm: u8[>..] = []; var status: i32 = 0; var transport: i32 = 0; var elapsed: f64 = 0.0;
+let hc = http_call(ctx, "GET", url, headers, "", 1, MAX_BODY, 3000, resp, rh, status, transport, errm, elapsed); if hc != 0 { log_hop(ctx, 4, attempt, S_YOUTUBE, url, status, transport, hc, 0, errm, elapsed, 1); return hc; }
+let se = status_error(status); if se != 0 { log_hop(ctx, 4, attempt, S_YOUTUBE, url, status, 0, se, 0, errm, elapsed, 1); return se; }
+if body_is_captcha(resp) { log_hop(ctx, 4, attempt, S_YOUTUBE, url, status, 0, E_CAPTCHA, 0, "CAPTCHA / human verification marker in YouTube HTML", elapsed, 1); return E_CAPTCHA; }
+var jbody: u8[>..] = []; if !yt_extract_json(resp, jbody) { if body_is_blocked(resp) { log_hop(ctx, 4, attempt, S_YOUTUBE, url, status, 0, E_BLOCKED, 0, "blocked page or missing YouTube ytInitialData", elapsed, 1); return E_BLOCKED; } log_hop(ctx, 4, attempt, S_YOUTUBE, url, status, 0, E_UNAVAILABLE, 0, "ytInitialData not found in YouTube HTML", elapsed, 1); return E_UNAVAILABLE; }
+var ydoc: json::Node[>..] = []; var ydec: u8[>..] = []; let yroot, yerr = json::parse(jbody, ydoc, ydec); if !yroot { log_hop(ctx, 4, attempt, S_YOUTUBE, url, status, 0, E_UNAVAILABLE, 0, "malformed YouTube ytInitialData JSON", elapsed, 1); return E_UNAVAILABLE; }
+let conts = json::member(json::member(json::member(json::member(json::member(yroot, "contents"), "twoColumnSearchResultsRenderer"), "primaryContents"), "sectionListRenderer"), "contents");
+if !conts { log_hop(ctx, 4, attempt, S_YOUTUBE, url, status, 0, E_UNAVAILABLE, 0, "unexpected YouTube result structure", elapsed, 1); return E_UNAVAILABLE; }
+var count: i32 = 0; var saw_section = false;
+json::each(conts) { sec => let isr = json::member(sec, "itemSectionRenderer"); if isr { let items = json::member(isr, "contents"); if items { saw_section = true; json::each(items) { cell =>
+let v = json::member(cell, "videoRenderer"); if v { let vid, vok = json::as_string(json::member(v, "videoId")); if vok && vid.len > 0 { var title: u8[>..] = []; yt_text_node(json::member(v, "title"), title);
+if title.len > 0 { var vurl: u8[>..] = []; vurl.append("https://www.youtube.com/watch?v="); for bb in vid { vurl.push(bb); } var snip: u8[>..] = []; var part: u8[>..] = [];
+yt_text_node(json::member(v, "ownerText"), part); if part.len > 0 { snip.append(part); } yt_text_node(json::member(v, "lengthText"), part); if part.len > 0 { if snip.len > 0 { snip.append(" | "); } snip.append(part); }
+yt_text_node(json::member(v, "viewCountText"), part); if part.len > 0 { if snip.len > 0 { snip.append(" | "); } snip.append(part); } yt_text_node(json::member(v, "publishedTimeText"), part); if part.len > 0 { if snip.len > 0 { snip.append(" | "); } snip.append(part); }
+if add_raw(ctx, 4, count + 1, title, vurl, snip, "youtube", 0) { count++; } } } } } } } };
+ctx.last_count = count; if count > 0 { log_hop(ctx, 4, attempt, S_YOUTUBE, url, status, 0, E_OK, count, "", elapsed, 0); return E_OK; }
+if saw_section { log_hop(ctx, 4, attempt, S_YOUTUBE, url, status, 0, E_NO_RESULTS, 0, "valid YouTube results page with no videos", elapsed, 3); return E_NO_RESULTS; }
+log_hop(ctx, 4, attempt, S_YOUTUBE, url, status, 0, E_UNAVAILABLE, 0, "no videoRenderer entries in YouTube JSON", elapsed, 1); return E_UNAVAILABLE; }
 // output: JSON and JSONL contracts
 fn run_with_retries(ctx: Work&, backend: i32) -> i32 { if backend == 0 && ctx.searx_url.len == 0 { return run_searxng(ctx, 1); } var last = E_UNAVAILABLE; let max_attempts = ctx.retries + 1; var attempt: i64 = 1;
 while attempt <= max_attempts { if attempt > 1 && remaining_ms(ctx) < 250 { break; } var code = E_UNAVAILABLE; if backend == 0 { code = run_searxng(ctx, attempt as i32); } else if backend == 1 { code = run_ddg_html(ctx, attempt as i32); }
-else { code = run_ddg_lite(ctx, attempt as i32); } if code == 0 { return 0; } last = code; if code == E_NO_RESULTS || code == E_TIMEOUT { return code; } attempt++; } return last; }
+else if backend == 2 { code = run_ddg_lite(ctx, attempt as i32); } else { code = run_youtube(ctx, attempt as i32); } if code == 0 { return 0; } last = code; if code == E_NO_RESULTS || code == E_TIMEOUT { return code; } attempt++; } return last; }
 fn mode_name(m: i32) -> const u8[:] { if m == 1 { return "primary"; } if m == 2 { return "recent"; } return "balanced"; }
 fn freshness_name(f: i32) -> const u8[:] { if f == 1 { return "day"; } if f == 2 { return "week"; } if f == 3 { return "month"; } if f == 4 { return "year"; } return "any"; }
 fn conf_label(l: i32) -> const u8[:] { if l == 2 { return "high"; } if l == 1 { return "medium"; } return "low"; }
@@ -412,9 +452,9 @@ out.append(",\"freshness\":"); json_num(out, c.fresh, 4); out.append(",\"freshne
 out.append(",\"anchor_missing\":"); out.append(if c.anchor_missing { "true" } else { "false" }); out.append(",\"confidence_raw\":"); json_num(out, c.conf_raw, 4); out.push('}'); }
 fn backend_has_raw(ctx: Work&, b: i32) -> bool { for ri in 0..ctx.raw.len { if ctx.raw[ri].backend == b { return true; } } return false; }
 fn backend_has_error(ctx: Work&, b: i32) -> bool { for hi in 0..ctx.hops.len { let h = ctx.hops[hi]; if h.backend == b && h.outcome == 1 && h.err != E_OK { return true; } } return false; }
-fn append_backends_used(out: u8[>..]&, ctx: Work&) { out.push('['); var first = true; for bi in 0..3 { let b = bi as i32; if backend_has_raw(ctx, b) { if !first { out.push(','); } json_str(out, backend_name(b)); first = false; } } out.push(']'); }
+fn append_backends_used(out: u8[>..]&, ctx: Work&) { out.push('['); var first = true; for bi in 0..5 { let b = bi as i32; if backend_has_raw(ctx, b) { if !first { out.push(','); } json_str(out, backend_name(b)); first = false; } } out.push(']'); }
 fn append_backends_failed(out: u8[>..]&, ctx: Work&) { out.push('['); var first = true;
-for bi in 0..3 { let b = bi as i32; if backend_has_error(ctx, b) && !backend_has_raw(ctx, b) { if !first { out.push(','); } json_str(out, backend_name(b)); first = false; } } out.push(']'); }
+for bi in 0..5 { let b = bi as i32; if backend_has_error(ctx, b) && !backend_has_raw(ctx, b) { if !first { out.push(','); } json_str(out, backend_name(b)); first = false; } } out.push(']'); }
 fn append_triangulation(out: u8[>..]&, ctx: Work&) { var corr: i64 = 0; var multi: i64 = 0; var confsum: f64 = 0.0;
 for si in 0..ctx.selected.len { let c = ctx.clusters[ctx.selected[si] as i64]; if c.n_fam >= 2 { corr++; } if c.n_back >= 2 { multi++; } confsum += c.confidence; }
 let mean = if ctx.selected.len > 0 { confsum / (ctx.selected.len as f64) } else { 0.0 }; out.append("{\"candidate_evidence\":"); format_int(out, ctx.raw.len); out.append(",\"cluster_count\":"); format_int(out, ctx.clusters.len);
@@ -446,8 +486,8 @@ if ok { for si in 0..ctx.selected.len { out.append("{\"type\":\"result\",\"schem
 fn write_output(ctx: Work&, ok: bool, code: i32) { if ctx.jsonl { write_jsonl_output(ctx, ok, code); } else { write_json_output(ctx, ok, code); } }
 fn write_help() { print("triweb - keyless, provenance-aware, triangulated web search (Goose)"); print(""); print("Usage:"); print("  triweb query <query words...> [options]"); print("  triweb query --query \"<query>\" [options]");
 print("  triweb version"); print(""); print("Options:"); print("  --top N                 results to return, 1..25 (default 8)"); print("  --domain D              restrict results to D and its subdomains");
-print("  --freshness any|day|week|month|year   freshness hint (default any)"); print("  --mode balanced|primary|recent        scoring weights (default balanced)"); print("  --backends auto|all|searxng,ddg_html,ddg_lite");
-print("                          auto = cascade SearXNG -> DDG HTML -> DDG Lite (default);"); print("                          all / explicit list = merge evidence from listed backends");
+print("  --freshness any|day|week|month|year   freshness hint (default any)"); print("  --mode balanced|primary|recent        scoring weights (default balanced)"); print("  --backends auto|all|searxng,ddg_html,ddg_lite,youtube");
+print("                          auto = cascade SearXNG -> YouTube (for youtube.com only) -> DDG HTML -> DDG Lite (default);"); print("                          all / explicit list = merge evidence from listed backends");
 print("  --searxng-url URL       SearXNG base URL (else SEARXNG_URL, then companion url file)"); print("  --retries N             extra attempts per backend on retryable errors, 0..3 (default 1)");
 print("  env TRIWEB_PROXY=http://host:port   optional HTTP(S)/SOCKS proxy for transport"); print("  --max-time MS           wall-clock budget, 100..5000 (default 5000, hard cap 5000)");
 print("  --format json|jsonl     output format (default json); --jsonl is an alias"); print("  --extract N             fetch/extract readable text for top N results, 0..25 (default 0)"); print("  --cache-ttl SECONDS     persistent JSON search cache TTL, 0..86400 (default 300; 0 disables)"); print("  --no-cache              disable cache read/write for this call; --refresh-cache bypasses reads"); print("  --cache-dir DIR         cache directory (default TRIWEB_CACHE_DIR or ~/.cache/triweb)"); print("  --                      end of options; remaining arguments are query words"); print("");
@@ -455,11 +495,12 @@ print("Exit: 0 when ok=true, 2 on error. Errors are typed JSON on stdout."); }
 fn emit_usage(msg: const u8[:]) { var out: u8[>..] = []; out.append("{\"schema\":\"triweb.result.v1\",\"ok\":false,\"error\":{\"code\":\"USAGE\",\"message\":"); json_str(out, msg); out.append("},\"results\":[]}\n"); write_stdout(out); exit(2); }
 fn set_str(dst: u8[>..]&, src: const u8[:]) { dst.clear(); for b in src { dst.push(b); } }
 fn copy_trim(dst: u8[>..]&, src: const u8[:]) { var st = 0; var en = src.len; while st < en && is_ws_byte(src[st]) { st++; } while en > st && is_ws_byte(src[en - 1]) { en--; } dst.clear(); for k in st..en { dst.push(src[k]); } }
+fn youtube_domain(ctx: Work&) -> bool { return eq_lit(ctx.domain, "youtube.com") || eq_lit(ctx.domain, "www.youtube.com") || eq_lit(ctx.domain, "m.youtube.com"); }
 fn parse_backends(ctx: Work&) -> bool { ctx.backends.clear(); var sel: u8[>..] = []; if ctx.backend_sel.len == 0 { sel.append("auto"); ctx.backend_sel.append("auto"); } else { for b in ctx.backend_sel { sel.push(lower_b(b)); } }
-if eq_lit(sel, "auto") { ctx.cascade = true; ctx.backends.push(0); ctx.backends.push(1); ctx.backends.push(2); return true; }
-if eq_lit(sel, "all") { ctx.cascade = false; ctx.backends.push(0); ctx.backends.push(1); ctx.backends.push(2); return true; } ctx.cascade = false; var start = 0; var i = 0; while i <= sel.len { if i == sel.len || sel[i] == ',' {
+if eq_lit(sel, "auto") { ctx.cascade = true; ctx.backends.push(0); if youtube_domain(ctx) { ctx.backends.push(4); } ctx.backends.push(1); ctx.backends.push(2); return true; }
+if eq_lit(sel, "all") { ctx.cascade = false; ctx.backends.push(0); if youtube_domain(ctx) { ctx.backends.push(4); } ctx.backends.push(1); ctx.backends.push(2); return true; } ctx.cascade = false; var start = 0; var i = 0; while i <= sel.len { if i == sel.len || sel[i] == ',' {
 var tok: u8[>..] = []; var a = start; var b = i; while a < b && is_ws_byte(sel[a]) { a++; } while b > a && is_ws_byte(sel[b - 1]) { b--; } for k in a..b { tok.push(sel[k]); } if tok.len == 0 { return false; } var id: i32 = -1;
-if eq_lit(tok, "searxng") { id = 0; } else if eq_lit(tok, "ddg_html") { id = 1; } else if eq_lit(tok, "ddg_lite") { id = 2; } else { return false; } var dup = false;
+if eq_lit(tok, "searxng") { id = 0; } else if eq_lit(tok, "ddg_html") { id = 1; } else if eq_lit(tok, "ddg_lite") { id = 2; } else if eq_lit(tok, "youtube") { id = 4; } else { return false; } var dup = false;
 for bi in 0..ctx.backends.len { if ctx.backends[bi] == id { dup = true; } } if !dup { ctx.backends.push(id); } start = i + 1; } i++; } return ctx.backends.len > 0; }
 fn load_searxng_url(ctx: Work&) { if ctx.searx_url.len > 0 { return; } var tmp: u8[>..] = []; tmp.clear(); if env("SEARXNG_URL", tmp) && tmp.len > 0 { copy_trim(ctx.searx_url, tmp); if ctx.searx_url.len > 0 { return; } } tmp.clear();
 if env("TRIWEB_SEARXNG_URL", tmp) && tmp.len > 0 { copy_trim(ctx.searx_url, tmp); if ctx.searx_url.len > 0 { return; } } var home: u8[>..] = [];
@@ -481,7 +522,7 @@ let n, ok = parse_int(a[i]); if !ok || n < 100 || n > 5000 { emit_usage("--max-t
 if i >= a.len { emit_usage("--format requires json or jsonl"); } if eq_lit(a[i], "json") { ctx.jsonl = false; } else if eq_lit(a[i], "jsonl") { ctx.jsonl = true; } else { emit_usage("--format expects json or jsonl"); }
 } else if eq_lit(arg, "--query") || eq_lit(arg, "-q") { i++; if i >= a.len { emit_usage("--query requires a value"); } if ctx.qtext.len > 0 { ctx.qtext.push(' '); } for b in a[i] { ctx.qtext.push(b); } } else {
 emit_usage("unknown option; try 'triweb help'"); } } else { append_query_arg(ctx, arg); } i++; } if ctx.qtext.len == 0 { emit_usage("missing query; provide words after 'query' or use --query"); }
-if ctx.qtext.len > 512 { emit_usage("query is longer than 512 bytes"); } if !parse_backends(ctx) { emit_usage("--backends expects auto, all, or comma-separated searxng, ddg_html, ddg_lite"); } load_searxng_url(ctx);
+if ctx.qtext.len > 512 { emit_usage("query is longer than 512 bytes"); } if !parse_backends(ctx) { emit_usage("--backends expects auto, all, or comma-separated searxng, ddg_html, ddg_lite, youtube"); } load_searxng_url(ctx);
 let safety = min(80, ctx.max_ms / 10); ctx.deadline = t0 + (ctx.max_ms - safety) * 1000000; var qcopy: u8[>..] = []; for b in ctx.qtext { qcopy.push(b); } analyze_query(ctx, qcopy); if cache_try_load(ctx) { return; }
 for bi in 0..ctx.backends.len { let b = ctx.backends[bi]; let code = run_with_retries(ctx, b); if ctx.cascade && code == E_OK { break; } } if ctx.raw.len == 0 { let ec = aggregate_error(ctx); write_output(ctx, false, ec); exit(2); }
 build_clusters(ctx); score_clusters(ctx); select_results(ctx); if ctx.extract_n > 0 { extract_pages(ctx); } write_output(ctx, true, E_OK); }

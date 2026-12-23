@@ -299,6 +299,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/search":
             self._handle_searx(qs)
             return
+        if path == "/youtube":
+            self._handle_youtube(qs)
+            return
         if path == "/page":
             self._send(200, "<!doctype html><html><head><title>Extract Me</title><style>.hidden{color:red}</style>"
                             "<script>var secret='script-side';</script></head><body><h1>Goose page extraction works</h1>"
@@ -379,7 +382,8 @@ class Handler(BaseHTTPRequestHandler):
     def _handle_vqd(self, qs: dict[str, list[str]]) -> None:
         q = (qs.get("q") or [""])[0]
         ua = self.headers.get("User-Agent", "")
-        self.state.record({"backend": "ddg_vqd", "q": q, "path": "/vqd", "ua": ua})
+        cookie = self.headers.get("Cookie", "")
+        self.state.record({"backend": "ddg_vqd", "q": q, "path": "/vqd", "ua": ua, "cookie": cookie})
         if "__vqd_fail__" in q:
             self._send(202, "<html><body>Human verification required on vqd</body></html>")
             return
@@ -474,6 +478,63 @@ class Handler(BaseHTTPRequestHandler):
             )
         parts.append("</table></body></html>")
         return "".join(parts)
+
+    def _handle_youtube(self, qs: dict[str, list[str]]) -> None:
+        q = (qs.get("search_query") or [""])[0]
+        ua = self.headers.get("User-Agent", "")
+        cookie = self.headers.get("Cookie", "")
+        referer = self.headers.get("Referer", "")
+        self.state.record({"backend": "youtube", "q": q, "path": "/youtube", "ua": ua,
+                           "cookie": cookie, "referer": referer})
+        if "__slow__" in q:
+            time.sleep(6.0)
+        if "__yt_fail__" in q:
+            self._send(202, "<html><body>Human verification required</body></html>")
+            return
+        if "__yt_rotate__" in q:
+            key = "yt-rotate:" + clean_query(q)
+            if self.state.bump(key) == 0:
+                self._send(202, "<html><body>Human verification required</body></html>")
+                return
+        if "__yt_blocked__" in q:
+            self._send(200, "<html><head><title>Attention Required! | Cloudflare</title></head><body>cf-error-details</body></html>")
+            return
+        if "__yt_captcha200__" in q:
+            self._send(200, '<!doctype html><html><body><div class="anomaly-modal">Human verification</div></body></html>')
+            return
+        if "__yt_malformed__" in q:
+            self._send(200, "<!doctype html><html><body>no initial data here</body></html>")
+            return
+        cq = clean_query(q) or "query"
+        videos = []
+        if "__yt_empty__" not in q:
+            for i in range(5):
+                videos.append({
+                    "videoRenderer": {
+                        "videoId": f"vid{i + 1}",
+                        "title": {"runs": [{"text": f"{cq} video {i + 1}"}]},
+                        "ownerText": {"runs": [{"text": f"Channel {i + 1}"}]},
+                        "lengthText": {"simpleText": f"{i + 1}:00"},
+                        "viewCountText": {"simpleText": f"{1000 * (i + 1):,} views"},
+                        "publishedTimeText": {"simpleText": f"{i + 1} day ago"},
+                    }
+                })
+        data = {
+            "contents": {
+                "twoColumnSearchResultsRenderer": {
+                    "primaryContents": {
+                        "sectionListRenderer": {
+                            "contents": [
+                                {"itemSectionRenderer": {"contents": videos}}
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+        body = ("<!doctype html><html><body><script>var ytInitialData = "
+                + json.dumps(data) + ";</script></body></html>")
+        self._send(200, body)
 
     def _handle_lite(self, qs: dict[str, list[str]]) -> None:
         q = (qs.get("q") or [""])[0]

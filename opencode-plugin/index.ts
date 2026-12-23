@@ -143,7 +143,7 @@ export default Plugin.define({
         name: "search",
         description:
           "Keyless, no API key, provenance-aware web search for public internet results. " +
-          "triweb fuses independent search backends (SearXNG if configured, DuckDuckGo HTML, DuckDuckGo Lite), " +
+          "triweb fuses independent search backends (SearXNG if configured, DuckDuckGo HTML, DuckDuckGo Lite, and direct YouTube search when domain=youtube.com), " +
           "clusters duplicate URLs, and scores each result with query-term grounding, distinct-source corroboration, " +
           "rank, freshness and source prior. Use this tool when you need public web results with explicit provenance, " +
           "confidence, missing terms, per-backend error/hop ledger, and typed errors (RATE_LIMITED, BLOCKED, CAPTCHA, " +
@@ -155,9 +155,9 @@ export default Plugin.define({
           "provenance.evidence, optional extracted page text, triangulation, hops and stats. " +
           "Successful JSON results are persisted in a local cache (TTL 300s by default; set cache_ttl=0 or no_cache to disable) " +
           "and can optionally fetch/extract top result pages with extract=N. " +
-          "By default it cascades SearXNG -> DDG HTML -> DDG Lite and returns the first backend with results; " +
+          "By default it cascades SearXNG -> YouTube (youtube.com only) -> DDG HTML -> DDG Lite and returns the first backend with results; " +
           "set backends to 'all' to fan out and merge cross-backend evidence. " +
-          "Transport uses coherent browser profiles, vqd session-cookie continuity, block/challenge detection and optional TRIWEB_PROXY.",
+          "Transport uses coherent browser profiles, persistent per-profile DDG cookie jars (cleared on CAPTCHA/block), block/challenge detection and optional TRIWEB_PROXY.",
         input: {
           type: "object",
           properties: {
@@ -175,7 +175,7 @@ export default Plugin.define({
             },
             domain: {
               type: "string",
-              description: "Optional domain filter such as example.com; matches the domain and its subdomains.",
+              description: "Optional domain filter such as example.com; matches the domain and its subdomains. For youtube.com domains, auto/all also enable direct YouTube search; domain-filtered searches bypass the 2-per-host publisher diversity cap.",
             },
             freshness: {
               type: "string",
@@ -190,8 +190,8 @@ export default Plugin.define({
             backends: {
               type: "string",
               description:
-                "Backend selection: 'auto' (default cascade searxng -> ddg_html -> ddg_lite), 'all' (merge all evidence), " +
-                "or a comma list of searxng,ddg_html,ddg_lite.",
+                "Backend selection: 'auto' (default cascade searxng -> youtube for youtube.com -> ddg_html -> ddg_lite), " +
+                "'all' (merge all evidence), or a comma list of searxng,ddg_html,ddg_lite,youtube.",
             },
             searxng_url: {
               type: "string",

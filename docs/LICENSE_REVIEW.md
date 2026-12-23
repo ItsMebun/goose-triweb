@@ -1,8 +1,9 @@
 # License review — `ItsMebun/goose-triweb`
 
-**Review date:** 2026-12-22
+**Review date:** 2026-12-22; **v1.3 update:** 2026-12-23
 **Repository:** `https://github.com/ItsMebun/goose-triweb` (public, MIT)
-**Scope:** repository contents at the reviewed commit; installed/runtime
+**Scope:** repository contents at the reviewed commit plus the v1.2/v1.3
+working-tree changes (cookie jars, YouTube backend, docs); installed/runtime
 dependencies observed in the verification environment; optional SearXNG
 companion; live web endpoints used by `triweb`.
 **Reviewer note:** this is a good-faith engineering license review based on
@@ -22,9 +23,11 @@ commercial, or regulated use.
 | glibc (`libc`, `libm`) | Dynamic `DT_NEEDED` only (`libm.so.6`, `libc.so.6`, loader). glibc is LGPL-2.1; system-library dynamic linking only, no glibc files vendored. | OK; avoid static glibc linking without LGPL review |
 | SearXNG companion | Optional script fetches pinned upstream `3d7dbb6a...` into the user's home, unmodified. AGPL-3.0-or-later; separate process over HTTP; not vendored or linked. | OK if unmodified/local; AGPL obligations apply if redistributed or modified + offered over network |
 | SearXNG Python deps | Installed on demand with `pip --target`; not in repo/binary. Local environment had 35 distributions with MIT/BSD/Apache/PSF/ISC/MPL-2.0/MIT-0/dual/unknown metadata. | OK for local setup; redistributors must preserve each package's notices |
-| DuckDuckGo endpoints | Public HTML/Lite HTTP endpoints; no code bundled. Use subject to DuckDuckGo terms and law. | User responsibility |
+| DuckDuckGo endpoints | Public HTML/Lite HTTP endpoints; no code bundled. Use subject to DuckDuckGo terms and law. v1.3 persistent profile cookie jars are plaintext user runtime data under the cache directory, not distributed. | User responsibility |
+| YouTube endpoint | Public HTML results page (`youtube.com/results`) with embedded `ytInitialData`; no code/API bundled and no API key. Use subject to YouTube/Google terms and law. | User responsibility |
 | OpenCode plugin | Our plugin file is MIT; imports host-provided `@opencode/plugin`. OpenCode host is MIT, not bundled. | OK |
-| CloakBrowser | MIT design reference only; no code, binary, license key or runtime copied, bundled or executed. | OK |
+| CloakBrowser | MIT design reference only (v1.1); no code, binary, license key or runtime copied, bundled or executed. | OK |
+| CamoFox Browser | MIT license (Copyright (c) 2025 Jo, Inc), inspected as a v1.3 design reference for persistent profile cookies and a direct-site YouTube search concept; no code, browser runtime, license key, CAPTCHA solver or behavioral humanization copied, bundled or executed. | OK |
 | Live-output snippets in docs | Third-party snippets/article summaries captured for verification remain property of their sources; not covered by project MIT license. | Noted; attribution/source URLs present |
 
 **Overall finding:** the repository's licensing is internally consistent and
@@ -50,7 +53,9 @@ No license conflict was found in the reviewed scope.
 5. Inspected installed SearXNG dependency `*.dist-info/METADATA` license
    metadata in the local companion installation (`~/.local/share/triweb/searxng-deps`).
 6. Checked upstream repository license metadata for Goose, OpenCode, SearXNG
-   and CloakBrowser via the GitHub API.
+   and CloakBrowser via the GitHub API; inspected the cloned CamoFox repo's
+   `LICENSE` (MIT, Copyright (c) 2025 Jo, Inc) and `package.json` (`MIT`) for
+   the v1.3 design-reference review.
 7. Added license texts for Apache-2.0 and curl under `licenses/` and linked
    them from `THIRD_PARTY_NOTICES.md`.
 
@@ -152,8 +157,14 @@ No license conflict was found in the reviewed scope.
   DuckDuckGo HTML/Lite endpoints over HTTPS.
 - Use is subject to DuckDuckGo's service terms and applicable law. The v1.1
   transport hardening (consistent browser profiles, vqd session-cookie
-  continuity, retries, typed block/CAPTCHA errors, optional proxy) is not a
-  CAPTCHA solver or a guarantee of access.
+  continuity, retries, typed block/CAPTCHA errors, optional proxy) and the
+  v1.3 persistent per-profile cookie jars (plaintext user runtime data under
+  the cache directory) are not a CAPTCHA solver or a guarantee of access.
+- No YouTube/Google code or API is bundled. The v1.3 direct YouTube backend
+  fetches the public search results HTML page and parses embedded JSON without
+  an API key; use is subject to YouTube/Google service terms, robots/rate-limit
+  rules and applicable law. `triweb` does not download videos, bypass consent
+  or CAPTCHA pages, or guarantee access.
 
 ### 3.8 CloakBrowser reference (MIT)
 
@@ -164,7 +175,20 @@ No license conflict was found in the reviewed scope.
 - No CloakBrowser source code, C++ patches, Chromium binaries, license keys or
   runtime are present in this repository or binary.
 
-### 3.9 Documentation captures and third-party content
+### 3.9 CamoFox Browser reference (MIT)
+
+- `redf0x1/camofox-browser` is MIT-licensed (Copyright (c) 2025 Jo, Inc) as
+  observed in its repository `LICENSE` and `package.json` on 2026-12-23.
+- This project consulted its documented design ideas as a reference for v1.3
+  plain-HTTP hardening: persistent per-profile cookie/session jars, rotating
+  profiles by attempt/query, and direct-site YouTube search (`@youtube_search`
+  macro concept).
+- No CamoFox source code, CamoFox/Chromium binary, license key, CAPTCHA solver,
+  behavioral humanization, browser patch or runtime is present in this
+  repository or binary. All v1.3 implementation code is original Goose/C in
+  this repository.
+
+### 3.10 Documentation captures and third-party content
 
 - README/report contain captured search result titles, URLs and snippets from
   live queries and a third-party article summary. Those remain third-party
@@ -184,8 +208,8 @@ No license conflict was found in the reviewed scope.
   [`LIMITATIONS.md`](LIMITATIONS.md) and [`licenses/`](../licenses/) for
   informational attribution and accuracy. `make install` copies the license
   notices to `~/.local/share/doc/triweb`.
-- Do not state that third-party services (DuckDuckGo, SearXNG, OpenCode,
-  CloakBrowser, Goose) endorse this project.
+- Do not state that third-party services or projects (DuckDuckGo, YouTube,
+  SearXNG, OpenCode, CloakBrowser, CamoFox, Goose) endorse this project.
 
 ### If you redistribute a compiled `triweb` binary
 
@@ -219,5 +243,10 @@ No license conflict was found in the reviewed scope.
 - The Goose compiler's own `third_party/` dependencies (e.g. TinyCC for
   building Goose) are outside this repo's distribution scope and were not
   audited in detail; review them if you redistribute Goose itself.
-- Upstream licenses/terms can change; re-check before redistribution.
+- Upstream licenses/terms can change; re-check before redistribution. This
+  v1.3 update added YouTube endpoint terms and the CamoFox (MIT) design
+  reference to the reviewed scope; no dependency or vendored code was added.
+- Persistent cache files and DDG cookie jars are runtime user data under the
+  cache directory, not distributed with the repository or install, but they
+  can contain sensitive query/result/session data and are not encrypted.
 - This document is not legal advice.

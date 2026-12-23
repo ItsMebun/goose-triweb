@@ -102,7 +102,7 @@ def assert_result_contract(doc, cap: int | None = None):
         assert pv["host"] and pv["publisher"] and pv["evidence"], pv
         assert pv["canonical_url"].startswith("https://")
         for ev in pv["evidence"]:
-            assert ev["backend"] in ("searxng", "ddg_html", "ddg_lite")
+            assert ev["backend"] in ("searxng", "ddg_html", "ddg_lite", "youtube")
             assert ev["engine"] and ev["family"] and ev["rank"] >= 1
         comp = r["components"]
         for k in ("rank_signal", "coverage", "title_coverage", "corroboration", "freshness", "source_prior"):
@@ -124,6 +124,7 @@ def main() -> int:
         "TRIWEB_DDG_HTML_URL": f"{sx}/html/",
         "TRIWEB_DDG_LITE_URL": f"{sx}/lite/",
     }
+    yt_env = {"TRIWEB_YOUTUBE_URL": f"{sx}/youtube"}
     passed = 0
     failed = 0
     failures: list[str] = []
@@ -343,6 +344,11 @@ def main() -> int:
         doc2, _ = ok_doc(["query", "python official documentation", "--backends", "searxng", "--searxng-url", sx,
                           "--domain", "docs.python.org", "--top", "10", "--retries", "0"])
         assert [r["provenance"]["host"] for r in doc2["results"]] == ["docs.python.org"]
+        # Explicit single-domain searches bypass the 2-per-host diversity cap.
+        doc3, _ = ok_doc(["query", "diversity test", "--backends", "searxng", "--searxng-url", sx,
+                          "--domain", "one.example.com", "--top", "5", "--retries", "0", "--cache-ttl", "0"])
+        assert [r["provenance"]["host"] for r in doc3["results"]] == ["one.example.com"] * 3, doc3["results"]
+        assert doc3["triangulation"]["diversity_skipped"] == 0
 
     @test("publisher diversity cap (at most 2 per host)")
     def _():
@@ -519,12 +525,84 @@ def main() -> int:
             assert r["confidence_label"] == label, (r["confidence_label"], label, exp)
         assert any(r["corroborated"] and r["confidence_label"] == "high" for r in doc["results"]), doc["results"]
 
+    @test("DDG profile cookie jar persists, reloads and clears on CAPTCHA")
+    def _():
+        cdir = tempfile.mkdtemp(prefix="triweb-cookie-test-", dir=TMP_HOME)
+        for p in range(3):
+            (Path(cdir) / f"ddg_html_cookie_{p}.txt").write_text(f"tw_session=ok; jar=probe{p}", encoding="utf-8")
+        before = len(srv.state.requests)
+        ok_doc(["query", "goose programming language aardappel", "--backends", "ddg_html", "--retries", "0",
+                "--top", "1", "--cache-dir", cdir, "--cache-ttl", "0"], ddg_env)
+        vqds = [r for r in srv.state.requests[before:] if r.get("backend") == "ddg_vqd"]
+        assert vqds and "jar=probe" in vqds[0]["cookie"] and "tw_session=ok" in vqds[0]["cookie"], vqds
+        files = sorted(p.name for p in Path(cdir).iterdir())
+        assert files == ["ddg_html_cookie_0.txt", "ddg_html_cookie_1.txt", "ddg_html_cookie_2.txt"], files
+        assert all("tw_session=ok" in (Path(cdir) / f).read_text(encoding="utf-8") for f in files)
+        cdir2 = tempfile.mkdtemp(prefix="triweb-cookie-clear-test-", dir=TMP_HOME)
+        for p in range(3):
+            (Path(cdir2) / f"ddg_html_cookie_{p}.txt").write_text(f"tw_session=ok; jar=gone{p}", encoding="utf-8")
+        err_doc(["query", "__202__", "--backends", "ddg_html", "--retries", "0",
+                 "--cache-dir", cdir2, "--cache-ttl", "0"], "CAPTCHA", ddg_env)
+        left = sorted(p.name for p in Path(cdir2).iterdir())
+        assert len(left) == 2, left
+        assert all("jar=gone" in (Path(cdir2) / f).read_text(encoding="utf-8") for f in left)
+
+    @test("YouTube backend parses ytInitialData, maps errors and bypasses host cap")
+    def _():
+        args = ["query", "goose programming language aardappel", "--domain", "youtube.com",
+                "--backends", "youtube", "--top", "4", "--retries", "0", "--cache-ttl", "0"]
+        doc, _ = ok_doc(args, yt_env)
+        assert_result_contract(doc, 4)
+        assert len(doc["results"]) == 4, len(doc["results"])
+        top = doc["results"][0]
+        assert top["title"] == "goose programming language aardappel video 1", top["title"]
+        assert top["url"] == "https://youtube.com/watch?v=vid1", top["url"]
+        assert "Channel 1" in top["snippet"] and "1:00" in top["snippet"] and "1,000 views" in top["snippet"], top["snippet"]
+        assert top["source_families"] == ["google"] and top["backends"] == ["youtube"], top
+        hop = doc["hops"][0]
+        assert hop["backend"] == "youtube" and hop["stage"] == "youtube" and hop["status"] == 200 and hop["outcome"] == "ok", hop
+        assert doc["triangulation"]["backends_used"] == ["youtube"]
+        assert [r["provenance"]["host"] for r in doc["results"]] == ["youtube.com"] * 4
+        yt_reqs = [r for r in srv.state.requests if r.get("backend") == "youtube"]
+        assert yt_reqs[-1]["referer"] == "https://www.youtube.com/", yt_reqs[-1]
+        assert "search_query=goose+programming+language+aardappel" in doc["hops"][0]["url"], doc["hops"][0]["url"]
+        err_doc(["query", "x __yt_fail__", "--domain", "youtube.com", "--backends", "youtube", "--retries", "0"],
+                "CAPTCHA", yt_env)
+        err_doc(["query", "x __yt_blocked__", "--domain", "youtube.com", "--backends", "youtube", "--retries", "0"],
+                "BLOCKED", yt_env)
+        err_doc(["query", "x __yt_captcha200__", "--domain", "youtube.com", "--backends", "youtube", "--retries", "0"],
+                "CAPTCHA", yt_env)
+        err_doc(["query", "x __yt_malformed__", "--domain", "youtube.com", "--backends", "youtube", "--retries", "0"],
+                "BACKEND_UNAVAILABLE", yt_env)
+        err_doc(["query", "x __yt_empty__", "--domain", "youtube.com", "--backends", "youtube", "--retries", "0"],
+                "NO_RESULTS", yt_env)
+
+    @test("YouTube cascade: SearXNG failure -> direct YouTube, retry rotates profile")
+    def _():
+        env = dict(ddg_env)
+        env.update(yt_env)
+        doc, _ = ok_doc(["query", "goose programming language aardappel __searx_fail__", "--domain", "youtube.com",
+                         "--backends", "auto", "--searxng-url", sx, "--top", "2", "--retries", "0", "--cache-ttl", "0"], env)
+        assert doc["hops"][0]["backend"] == "searxng" and doc["hops"][0]["error"] == "RATE_LIMITED"
+        assert doc["hops"][-1]["backend"] == "youtube" and doc["hops"][-1]["outcome"] == "ok"
+        assert not any(h["backend"] in ("ddg_html", "ddg_lite") for h in doc["hops"]), doc["hops"]
+        assert doc["triangulation"]["backends_used"] == ["youtube"]
+        assert doc["triangulation"]["backends_failed"] == ["searxng"]
+        before = len(srv.state.requests)
+        doc2, _ = ok_doc(["query", "goose programming language aardappel __yt_rotate__", "--domain", "youtube.com",
+                          "--backends", "youtube", "--top", "1", "--retries", "1", "--cache-ttl", "0"], yt_env)
+        uas = [r["ua"] for r in srv.state.requests[before:] if r.get("backend") == "youtube"]
+        assert len(uas) >= 2 and len(set(uas)) >= 2, uas
+        yh = [h for h in doc2["hops"] if h["backend"] == "youtube"]
+        assert [h["attempt"] for h in yh] == [1, 2], yh
+        assert yh[0]["status"] == 202 and yh[0]["error"] == "CAPTCHA" and yh[-1]["outcome"] == "ok", yh
+
     @test("version and help do not require network")
     def _():
         rc, out, err, wall = run_raw(["version"])
         assert rc == 0 and "triweb" in out, (rc, out)
         rc, out, err, wall = run_raw(["help"])
-        assert rc == 0 and "--backends" in out and "--max-time" in out
+        assert rc == 0 and "--backends" in out and "--max-time" in out and "youtube" in out
 
     srv.shutdown()
     shutil.rmtree(TMP_HOME, ignore_errors=True)
