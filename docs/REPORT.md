@@ -1,5 +1,7 @@
 # triweb — Keyless, Provenance-Aware Triangulated Web Search in Goose
 
+> **Historical document (v1.3).** This report was written for the 2026-12-23 v1.3 release; v1.4 additions (DDG Lite warmup+POST, Mwmbl/Wikipedia fallbacks, health cooldown, retry backoff, split challenge/block classification, browser-like extraction, body-cap truncation) are documented in [`../README.md`](../README.md) and [`LIMITATIONS.md`](LIMITATIONS.md). Version strings, line counts, test counts and live captures in the sections below describe v1.3, not the current binary.
+
 **Deliverable:** native Goose tool `triweb` (binary reports `triweb 1.3`) + 273-line C transport shim + typed OpenCode V2 tool + optional self-hosted SearXNG companion
 **Date:** 2026-12-23 (v1.3 additions; v1.0/v1.1/v1.2 history retained)
 **Source tree:** repository root (this report is `docs/REPORT.md`)

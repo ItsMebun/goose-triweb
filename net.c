@@ -116,7 +116,7 @@ static size_t write_cb(char *ptr, size_t size, size_t nmemb, void *ud) {
     if (n == 0) return 0;
     if (b->len + n > b->limit) {
         b->overflow = 1;
-        return 0; /* abort transfer; caller reports body too large */
+        return 0; /* stop transfer at cap; caller keeps the capped prefix */
     }
     if (b->len + n > b->cap) {
         size_t cap = b->cap ? b->cap * 2 : 8192;
@@ -152,7 +152,9 @@ static void append_err(gs_rref err, const char *s) {
  * including 202/403/429/5xx).  Nonzero means transport failed:
  *   1 timeout, 2 dns/connect, 3 tls, 4 response too large,
  *   5 libcurl unavailable, 6 other.
- * `headers` is newline-separated "Name: value" lines from Goose. */
+ * Body byte caps truncate: a capped body still returns 0 with status and the
+ * prefix; a header-cap overflow returns 4.  `headers` is newline-separated
+ * "Name: value" lines from Goose. */
 int32_t triweb_net_http(const gtri_sl method, const gtri_sl url,
                       const gtri_sl headers, const gtri_sl body,
                       int64_t timeout_ms, int64_t max_bytes, int32_t follow,
@@ -251,6 +253,11 @@ int32_t triweb_net_http(const gtri_sl method, const gtri_sl url,
     CURLcode rc = p_easy_perform(curl);
     long status = 0;
     p_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &status);
+    /* A byte cap is a truncation limit, not a failure: when the body write
+     * callback aborts after filling the cap, keep the partial body/headers
+     * and status so callers can parse or extract from the capped prefix. */
+    int capped = (rc == 23 && rb.overflow && rb.len > 0);
+    if (capped) rc = 0;
     if (rc == 0) {
         if (rb.len > 0) gs_bld_append(resp, rb.data, (int64_t)rb.len);
         if (hb.len > 0) gs_bld_append(resp_headers, hb.data, (int64_t)hb.len);
@@ -261,7 +268,7 @@ int32_t triweb_net_http(const gtri_sl method, const gtri_sl url,
         snprintf(msg, sizeof msg, "curl error %d: %s", (int)rc, es ? es : "unknown");
         append_err(err, msg);
     }
-    int32_t tr = classify(rc, rb.overflow);
+    int32_t tr = classify(rc, rb.overflow || hb.overflow);
     if (transport_out) *transport_out = tr;
 
     if (slist) p_slist_free_all(slist);

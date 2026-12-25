@@ -6,9 +6,13 @@ Runs the compiled Goose binary against tests/mock_server.py.  The suite covers:
 - 12 queries with known expected top results (including non-ASCII queries)
 - empty results, malformed bodies, timeout, HTTP 202, 403, 429, 500
 - hard wall-clock cap, retries with header-profile rotation
-- DDG HTML vqd flow, DDG Lite flow, redirect/tracking canonicalisation
-- cascade order SearXNG -> DDG HTML -> DDG Lite and exhausted-cascade typing
-- triangulation across source families and backends, domain filter, JSONL, caps
+- DDG HTML vqd flow, DDG Lite warmup+POST flow, redirect/tracking canonicalisation
+- cascade order SearXNG -> DDG HTML -> DDG Lite -> Mwmbl -> Wikipedia
+- Mwmbl/Wikipedia parsing, errors, families and all-backends evidence
+- persistent health cooldown (skip/expiry/TRIWEB_HEALTH=0) and stale-file clearing
+- challenge/block classification with parsed-results-win and challenge-aware extraction
+- extraction headers/article preference, persistent cache, JSONL, CLI validation
+- triangulation across source families and backends, domain filter, diversity caps
 """
 from __future__ import annotations
 
@@ -102,7 +106,7 @@ def assert_result_contract(doc, cap: int | None = None):
         assert pv["host"] and pv["publisher"] and pv["evidence"], pv
         assert pv["canonical_url"].startswith("https://")
         for ev in pv["evidence"]:
-            assert ev["backend"] in ("searxng", "ddg_html", "ddg_lite", "youtube")
+            assert ev["backend"] in ("searxng", "ddg_html", "ddg_lite", "youtube", "mwmbl", "wikipedia")
             assert ev["engine"] and ev["family"] and ev["rank"] >= 1
         comp = r["components"]
         for k in ("rank_signal", "coverage", "title_coverage", "corroboration", "freshness", "source_prior"):
@@ -123,6 +127,8 @@ def main() -> int:
         "TRIWEB_DDG_VQD_URL": f"{sx}/vqd",
         "TRIWEB_DDG_HTML_URL": f"{sx}/html/",
         "TRIWEB_DDG_LITE_URL": f"{sx}/lite/",
+        "TRIWEB_MWMBL_URL": f"{sx}/mwmbl",
+        "TRIWEB_WIKIPEDIA_URL": f"{sx}/wikipedia",
     }
     yt_env = {"TRIWEB_YOUTUBE_URL": f"{sx}/youtube"}
     passed = 0
@@ -239,8 +245,16 @@ def main() -> int:
         doc, _ = ok_doc(["query", "goose programming language aardappel", "--backends", "ddg_lite", "--retries", "0", "--top", "3"], ddg_env)
         assert_result_contract(doc, 3)
         assert doc["results"][0]["url"] == "https://github.com/aardappel/goose", doc["results"][0]["url"]
-        assert doc["hops"][0]["stage"] == "lite" and doc["hops"][0]["status"] == 200
+        stages = [(h["stage"], h["status"], h["outcome"]) for h in doc["hops"]]
+        assert stages == [("warmup", 200, "ok"), ("lite", 200, "ok")], stages
         assert doc["triangulation"]["backends_used"] == ["ddg_lite"]
+        lite_reqs = [r for r in srv.state.requests if r.get("backend") == "ddg_lite"]
+        assert lite_reqs and lite_reqs[-1]["method"] == "POST", lite_reqs[-1] if lite_reqs else None
+        assert "tw_lite=ok" in lite_reqs[-1]["cookie"], lite_reqs[-1]
+        assert lite_reqs[-1]["origin"] == "https://lite.duckduckgo.com"
+        assert lite_reqs[-1]["referer"] == "https://lite.duckduckgo.com/lite/"
+        warm = [r for r in srv.state.requests if r.get("backend") == "ddg_lite_warmup"]
+        assert warm and warm[-1]["method"] == "GET", warm[-1] if warm else None
 
     @test("DDG HTML 202, 200 CAPTCHA, empty, malformed, vqd CAPTCHA")
     def _():
@@ -257,10 +271,18 @@ def main() -> int:
         err_doc(["query", "goose programming language aardappel __blocked200__", "--backends", "ddg_lite", "--retries", "0"], "BLOCKED", ddg_env)
         err_doc(["query", "__empty__", "--backends", "ddg_lite", "--retries", "0"], "NO_RESULTS", ddg_env)
         err_doc(["query", "__malformed__", "--backends", "ddg_lite", "--retries", "0"], "BACKEND_UNAVAILABLE", ddg_env)
+        for be in ("ddg_html", "ddg_lite"):
+            err_doc(["query", "goose programming language aardappel __cf200__", "--backends", be, "--retries", "0"], "CAPTCHA", ddg_env)
+            err_doc(["query", "goose programming language aardappel __headerchallenge__", "--backends", be, "--retries", "0"], "CAPTCHA", ddg_env)
+            doc, _ = ok_doc(["query", "goose programming language aardappel __captcha_content__", "--backends", be,
+                             "--retries", "0", "--top", "1"], ddg_env)
+            assert doc["results"][0]["url"] == "https://github.com/aardappel/goose", (be, doc["results"][0])
 
     @test("cascade: no SearXNG -> DDG HTML")
     def _():
-        doc, _ = ok_doc(["query", "goose programming language aardappel", "--backends", "auto", "--retries", "0", "--top", "2"], ddg_env)
+        cdir = tempfile.mkdtemp(prefix="triweb-cascade-test-", dir=TMP_HOME)
+        doc, _ = ok_doc(["query", "goose programming language aardappel", "--backends", "auto", "--retries", "0", "--top", "2",
+                         "--cache-dir", cdir, "--cache-ttl", "0"], ddg_env)
         assert doc["results"][0]["url"] == "https://github.com/aardappel/goose"
         hops = [(h["backend"], h["outcome"]) for h in doc["hops"]]
         assert hops[0] == ("searxng", "skipped"), hops
@@ -269,9 +291,10 @@ def main() -> int:
 
     @test("cascade: SearXNG 429 -> DDG HTML succeeds")
     def _():
-        env = dict(ddg_env)
+        cdir = tempfile.mkdtemp(prefix="triweb-cascade-test-", dir=TMP_HOME)
         doc, _ = ok_doc(["query", "goose programming language aardappel __searx_fail__", "--backends", "auto",
-                         "--searxng-url", sx, "--retries", "0", "--top", "2"], env)
+                         "--searxng-url", sx, "--retries", "0", "--top", "2",
+                         "--cache-dir", cdir, "--cache-ttl", "0"], ddg_env)
         assert doc["results"][0]["url"] == "https://github.com/aardappel/goose"
         assert doc["hops"][0]["backend"] == "searxng" and doc["hops"][0]["error"] == "RATE_LIMITED"
         assert any(h["backend"] == "ddg_html" and h["outcome"] == "ok" for h in doc["hops"])
@@ -280,19 +303,120 @@ def main() -> int:
 
     @test("cascade: SearXNG 429 -> DDG HTML 202 -> DDG Lite succeeds")
     def _():
+        cdir = tempfile.mkdtemp(prefix="triweb-cascade-test-", dir=TMP_HOME)
         doc, _ = ok_doc(["query", "goose programming language aardappel __searx_fail__ __html_fail__", "--backends", "auto",
-                         "--searxng-url", sx, "--retries", "0", "--top", "2"], ddg_env)
+                         "--searxng-url", sx, "--retries", "0", "--top", "2",
+                         "--cache-dir", cdir, "--cache-ttl", "0"], ddg_env)
         assert doc["results"][0]["url"] == "https://github.com/aardappel/goose"
         assert doc["triangulation"]["backends_used"] == ["ddg_lite"]
-        errs = [h for h in doc["hops"] if h["outcome"] != "ok" and h["outcome"] != "skipped"]
+        errs = [h for h in doc["hops"] if h["outcome"] == "error"]
         assert len(errs) >= 2 and any(h["error"] == "CAPTCHA" for h in errs)
 
     @test("cascade exhausted => typed aggregate error (CAPTCHA priority)")
     def _():
-        doc, _ = err_doc(["query", "goose programming language aardappel __searx_fail__ __html_fail__ __lite_fail__",
-                          "--backends", "auto", "--searxng-url", sx, "--retries", "0"], "CAPTCHA", ddg_env)
-        backends = [h["backend"] for h in doc["hops"]]
-        assert "searxng" in backends and "ddg_html" in backends and "ddg_lite" in backends
+        cdir = tempfile.mkdtemp(prefix="triweb-cascade-test-", dir=TMP_HOME)
+        doc, _ = err_doc(["query", "goose programming language aardappel __searx_fail__ __html_fail__ __lite_fail__ __mwmbl_fail__ __wiki_fail__",
+                          "--backends", "auto", "--searxng-url", sx, "--retries", "0",
+                          "--cache-dir", cdir, "--cache-ttl", "0"], "CAPTCHA", ddg_env)
+        backends = {h["backend"] for h in doc["hops"]}
+        assert {"searxng", "ddg_html", "ddg_lite", "mwmbl", "wikipedia"} <= backends, doc["hops"]
+
+    @test("cascade falls back to Mwmbl then Wikipedia keyless backends")
+    def _():
+        cdir = tempfile.mkdtemp(prefix="triweb-cascade-test-", dir=TMP_HOME)
+        q1 = "goose programming language aardappel __searx_fail__ __html_fail__ __lite_fail__ __mwmbl_ok__ __wiki_ok__"
+        doc, _ = ok_doc(["query", q1, "--backends", "auto", "--searxng-url", sx, "--retries", "0",
+                         "--top", "2", "--cache-dir", cdir, "--cache-ttl", "0"], ddg_env)
+        assert doc["triangulation"]["backends_used"] == ["mwmbl"], doc["triangulation"]
+        assert doc["triangulation"]["backends_failed"] == ["searxng", "ddg_html", "ddg_lite"], doc["triangulation"]
+        assert doc["results"][0]["backends"] == ["mwmbl"]
+        assert doc["results"][0]["source_families"] == ["smallweb"]
+        assert any(h["backend"] == "mwmbl" and h["stage"] == "mwmbl" and h["outcome"] == "ok" for h in doc["hops"])
+        assert not any(h["backend"] == "wikipedia" for h in doc["hops"])
+        q2 = "goose programming language aardappel __searx_fail__ __html_fail__ __lite_fail__ __mwmbl_fail__ __wiki_ok__"
+        cdir2 = tempfile.mkdtemp(prefix="triweb-cascade-test-", dir=TMP_HOME)
+        doc2, _ = ok_doc(["query", q2, "--backends", "auto", "--searxng-url", sx, "--retries", "0",
+                          "--top", "2", "--cache-dir", cdir2, "--cache-ttl", "0"], ddg_env)
+        assert doc2["triangulation"]["backends_used"] == ["wikipedia"], doc2["triangulation"]
+        assert doc2["triangulation"]["backends_failed"] == ["searxng", "ddg_html", "ddg_lite", "mwmbl"], doc2["triangulation"]
+        assert doc2["results"][0]["source_families"] == ["wikimedia"]
+        assert any(h["backend"] == "wikipedia" and h["stage"] == "wikipedia" and h["outcome"] == "ok" for h in doc2["hops"])
+
+    @test("persistent backend health: cooldown skip, expiry and TRIWEB_HEALTH=0")
+    def _():
+        cdir = tempfile.mkdtemp(prefix="triweb-health-test-", dir=TMP_HOME)
+        doc, _ = ok_doc(["query", "goose programming language aardappel __searx_fail__", "--backends", "auto",
+                         "--searxng-url", sx, "--retries", "0", "--top", "1",
+                         "--cache-dir", cdir, "--cache-ttl", "0"], ddg_env)
+        assert any(h["backend"] == "searxng" and h["error"] == "RATE_LIMITED" for h in doc["hops"])
+        hfile = Path(cdir) / "health_searxng.txt"
+        assert hfile.exists(), list(Path(cdir).iterdir())
+        before = len(srv.state.requests)
+        doc2, _ = ok_doc(["query", "python official documentation", "--backends", "auto",
+                          "--searxng-url", sx, "--retries", "0", "--top", "1",
+                          "--cache-dir", cdir, "--cache-ttl", "0"], ddg_env)
+        se_hops = [h for h in doc2["hops"] if h["backend"] == "searxng"]
+        assert len(se_hops) == 1 and se_hops[0]["stage"] == "health" and se_hops[0]["outcome"] == "skipped", se_hops
+        assert se_hops[0]["error"] == "RATE_LIMITED" and "cooling down" in se_hops[0]["message"], se_hops
+        assert not any(r.get("backend") == "searxng" for r in srv.state.requests[before:]), "cooling-down backend must not be called"
+        env_off = dict(ddg_env)
+        env_off["TRIWEB_HEALTH"] = "0"
+        doc3, _ = ok_doc(["query", "python official documentation", "--backends", "auto",
+                          "--searxng-url", sx, "--retries", "0", "--top", "1",
+                          "--cache-dir", cdir, "--cache-ttl", "0"], env_off)
+        se3 = [h for h in doc3["hops"] if h["backend"] == "searxng"]
+        assert se3 and se3[0]["outcome"] == "ok" and se3[0]["stage"] == "json", se3
+        hfile.write_text("1", encoding="utf-8")
+        doc4, _ = ok_doc(["query", "rust ownership borrow checker", "--backends", "auto",
+                          "--searxng-url", sx, "--retries", "0", "--top", "1",
+                          "--cache-dir", cdir, "--cache-ttl", "0"], ddg_env)
+        assert doc4["triangulation"]["backends_used"] == ["searxng"], doc4["triangulation"]
+        assert not hfile.exists(), "successful backend must clear health cooldown"
+
+    @test("Mwmbl keyless JSON backend parses results and maps errors")
+    def _():
+        doc, _ = ok_doc(["query", "goose programming language aardappel __mwmbl_ok__", "--backends", "mwmbl",
+                         "--retries", "0", "--top", "3", "--cache-ttl", "0"], ddg_env)
+        assert_result_contract(doc, 3)
+        assert doc["results"][0]["url"] == "https://github.com/aardappel/goose", doc["results"][0]
+        assert doc["results"][0]["backends"] == ["mwmbl"]
+        assert doc["results"][0]["source_families"] == ["smallweb"]
+        hop = doc["hops"][0]
+        assert hop["backend"] == "mwmbl" and hop["stage"] == "mwmbl" and hop["status"] == 200 and hop["outcome"] == "ok", hop
+        assert doc["triangulation"]["backends_used"] == ["mwmbl"]
+        reqs = [r for r in srv.state.requests if r.get("backend") == "mwmbl"]
+        assert reqs and "Mozilla/5.0" in reqs[-1]["ua"] and "application/json" in reqs[-1]["accept"], reqs[-1]
+        err_doc(["query", "goose programming language aardappel __mwmbl_fail__", "--backends", "mwmbl",
+                 "--retries", "0", "--cache-ttl", "0"], "BLOCKED", ddg_env)
+        err_doc(["query", "goose programming language aardappel __mwmbl_captcha__", "--backends", "mwmbl",
+                 "--retries", "0", "--cache-ttl", "0"], "CAPTCHA", ddg_env)
+        err_doc(["query", "goose programming language aardappel __mwmbl_empty__", "--backends", "mwmbl",
+                 "--retries", "0", "--cache-ttl", "0"], "NO_RESULTS", ddg_env)
+        err_doc(["query", "goose programming language aardappel __mwmbl_bad__", "--backends", "mwmbl",
+                 "--retries", "0", "--cache-ttl", "0"], "BACKEND_UNAVAILABLE", ddg_env)
+
+    @test("Wikipedia MediaWiki API backend parses results and maps errors")
+    def _():
+        doc, _ = ok_doc(["query", "goose programming language aardappel __wiki_ok__", "--backends", "wikipedia",
+                         "--retries", "0", "--top", "3", "--cache-ttl", "0"], ddg_env)
+        assert_result_contract(doc, 3)
+        top = doc["results"][0]
+        assert top["title"] == "aardappel/goose: The Goose Programming Language - GitHub", top
+        assert top["url"].startswith("https://en.wikipedia.org/wiki/"), top["url"]
+        assert top["backends"] == ["wikipedia"] and top["source_families"] == ["wikimedia"], top
+        hop = doc["hops"][0]
+        assert hop["backend"] == "wikipedia" and hop["stage"] == "wikipedia" and hop["status"] == 200 and hop["outcome"] == "ok", hop
+        assert doc["triangulation"]["backends_used"] == ["wikipedia"]
+        reqs = [r for r in srv.state.requests if r.get("backend") == "wikipedia"]
+        assert reqs and "Mozilla/5.0" in reqs[-1]["ua"] and "application/json" in reqs[-1]["accept"], reqs[-1]
+        err_doc(["query", "goose programming language aardappel __wiki_fail__", "--backends", "wikipedia",
+                 "--retries", "0", "--cache-ttl", "0"], "BLOCKED", ddg_env)
+        err_doc(["query", "goose programming language aardappel __wiki_captcha__", "--backends", "wikipedia",
+                 "--retries", "0", "--cache-ttl", "0"], "CAPTCHA", ddg_env)
+        err_doc(["query", "goose programming language aardappel __wiki_empty__", "--backends", "wikipedia",
+                 "--retries", "0", "--cache-ttl", "0"], "NO_RESULTS", ddg_env)
+        err_doc(["query", "goose programming language aardappel __wiki_bad__", "--backends", "wikipedia",
+                 "--retries", "0", "--cache-ttl", "0"], "BACKEND_UNAVAILABLE", ddg_env)
 
     @test("retry with header-profile rotation on DDG HTML 202 then 200")
     def _():
@@ -333,6 +457,21 @@ def main() -> int:
         assert set(tri["backends_used"]) == {"searxng", "ddg_html", "ddg_lite"}
         assert tri["multi_backend_results"] >= 1 and tri["corroborated_results"] >= 1
         assert tri["cluster_count"] < tri["candidate_evidence"]
+
+    @test("all backends include Mwmbl and Wikipedia evidence")
+    def _():
+        doc, _ = ok_doc(["query", "goose programming language aardappel __mwmbl_ok__ __wiki_ok__",
+                         "--backends", "all", "--searxng-url", sx, "--retries", "0", "--top", "8",
+                         "--cache-ttl", "0"], ddg_env)
+        assert_result_contract(doc, 8)
+        tri = doc["triangulation"]
+        assert set(tri["backends_used"]) == {"searxng", "ddg_html", "ddg_lite", "mwmbl", "wikipedia"}, tri
+        assert tri["backends_failed"] == [], tri
+        top = doc["results"][0]
+        assert top["url"] == "https://github.com/aardappel/goose", top
+        assert set(top["backends"]) == {"searxng", "ddg_html", "ddg_lite", "mwmbl"}, top["backends"]
+        assert "smallweb" in top["source_families"], top["source_families"]
+        assert any("wikipedia" in r["backends"] and "wikimedia" in r["source_families"] for r in doc["results"]), doc["results"]
 
     @test("domain filter respects subdomain boundary")
     def _():
@@ -423,6 +562,9 @@ def main() -> int:
         assert "Real content & entities for readers." in page["text"], page["text"]
         assert "script-side" not in page["text"] and "hidden" not in page["text"], page["text"]
         assert page["words"] >= 6 and page["truncated"] is False and page["cached"] is False, page
+        page_reqs = [r for r in srv.state.requests if r.get("backend") == "page"]
+        assert page_reqs and "Mozilla/5.0" in page_reqs[-1]["ua"] and "triweb/" not in page_reqs[-1]["ua"], page_reqs[-1]
+        assert page_reqs[-1]["accept_language"].startswith("en-US"), page_reqs[-1]
         missing_url = sx.replace("://127.0.0.1", "://localhost") + "/missing"
         bad = by_url[missing_url]["page"]
         assert bad["ok"] is False and bad["status"] == 404 and bad["error"].startswith("BACKEND_UNAVAILABLE"), bad
@@ -441,6 +583,17 @@ def main() -> int:
         assert lp["ok"] is True and lp["truncated"] is True, lp
         assert "LongStart" in lp["text"] and "LongEnd" not in lp["text"], lp["text"][:80]
         assert len(lp["text"].encode("utf-8")) <= 2000 and lp["words"] > 100, lp["words"]
+
+    @test("extraction rejects Cloudflare challenge pages with CAPTCHA")
+    def _():
+        doc, _ = ok_doc(["query", "challenge page extraction test", "--backends", "searxng", "--searxng-url", sx,
+                         "--top", "1", "--retries", "0", "--extract", "1", "--cache-ttl", "0"])
+        page = doc["results"][0]["page"]
+        assert page["ok"] is False and page["status"] == 200, page
+        assert page["error"].startswith("CAPTCHA"), page
+        assert "Just a moment" not in page["text"] and "Checking your browser" not in page["text"], page["text"]
+        assert doc["stats"]["pages_failed"] == 1 and doc["stats"]["pages_ok"] == 0, doc["stats"]
+        assert any(h["stage"] == "extract" and h["outcome"] == "error" and h["error"] == "CAPTCHA" for h in doc["hops"]), doc["hops"]
 
     @test("persistent search cache (hit, no-cache, refresh-cache, expiry)")
     def _():
@@ -600,9 +753,10 @@ def main() -> int:
     @test("version and help do not require network")
     def _():
         rc, out, err, wall = run_raw(["version"])
-        assert rc == 0 and "triweb" in out, (rc, out)
+        assert rc == 0 and "triweb 1.4" in out, (rc, out)
         rc, out, err, wall = run_raw(["help"])
         assert rc == 0 and "--backends" in out and "--max-time" in out and "youtube" in out
+        assert "mwmbl" in out and "wikipedia" in out, out
 
     srv.shutdown()
     shutil.rmtree(TMP_HOME, ignore_errors=True)

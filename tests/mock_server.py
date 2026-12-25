@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Deterministic local mock for SearXNG JSON, DDG vqd+HTML and DDG Lite.
+"""Deterministic local mock for SearXNG JSON, DDG vqd+HTML, DDG Lite, YouTube,
+Mwmbl and Wikipedia search endpoints.
 
 Used by tests/run_tests.py to exercise parsing, error mapping, retries,
 canonicalisation, cascade order and triangulation without the public internet.
 The tool points at this server through --searxng-url and the documented
-TRIWEB_DDG_*_URL endpoint overrides.
+TRIWEB_*_URL endpoint overrides.
 """
 from __future__ import annotations
 
@@ -232,6 +233,15 @@ def fixture_for(q: str, base: str = "http://127.0.0.1") -> dict:
                  "content": "gone unavailable placeholder", "engines": ["bing"]},
             ],
         }
+    if cq == "challenge page extraction test":
+        return {
+            "top": base + "/cloudflare",
+            "top_title": "Challenge Page Extraction Test",
+            "results": [
+                {"title": "Challenge Page Extraction Test", "url": base + "/cloudflare",
+                 "content": "challenge page extraction test", "engines": ["duckduckgo"]},
+            ],
+        }
     if cq in FIXTURES:
         return FIXTURES[cq]
     # Case-insensitive fallback for a few fixtures.
@@ -294,7 +304,7 @@ class Handler(BaseHTTPRequestHandler):
             self._handle_vqd(qs)
             return
         if path == "/lite" or path == "/lite/":
-            self._handle_lite(qs)
+            self._handle_lite_warmup(qs)
             return
         if path == "/search":
             self._handle_searx(qs)
@@ -302,13 +312,25 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/youtube":
             self._handle_youtube(qs)
             return
+        if path == "/mwmbl":
+            self._handle_mwmbl(qs)
+            return
+        if path == "/wikipedia":
+            self._handle_wikipedia(qs)
+            return
         if path == "/page":
+            self.state.record({"backend": "page", "path": "/page", "ua": self.headers.get("User-Agent", ""),
+                               "accept_language": self.headers.get("Accept-Language", "")})
             self._send(200, "<!doctype html><html><head><title>Extract Me</title><style>.hidden{color:red}</style>"
-                            "<script>var secret='script-side';</script></head><body><h1>Goose page extraction works</h1>"
+                            "<script>var secret='script-side';</script></head><body><nav>navigation junk</nav><h1>Goose page extraction works</h1>"
                             "<p>Real content &amp; entities for readers.</p><!-- hidden comment --></body></html>")
             return
         if path == "/page2":
             self._send(200, "<html><body><p>Second page body text for extraction tests.</p></body></html>")
+            return
+        if path == "/cloudflare":
+            self._send(200, "<!doctype html><html><head><title>Just a moment...</title></head>"
+                            "<body>Checking your browser before accessing the site.</body></html>")
             return
         if path == "/long":
             body = "<html><body><p>LongStart " + ("extraction word " * 400) + "LongEnd</p></body></html>"
@@ -326,6 +348,9 @@ class Handler(BaseHTTPRequestHandler):
         form = urllib.parse.parse_qs(raw)
         if parsed.path == "/html" or parsed.path == "/html/":
             self._handle_html(form)
+            return
+        if parsed.path == "/lite" or parsed.path == "/lite/":
+            self._handle_lite(form)
             return
         self._send(404, "not found", "text/plain")
 
@@ -392,6 +417,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _html_fixture(self, q: str) -> str:
         fx = fixture_for(q, self.base_url())
+        extra = " captcha mention in a real snippet" if "__captcha_content__" in q else ""
         parts = ["<!doctype html><html><body>"]
         for i, r in enumerate(fx["results"]):
             url = r["url"]
@@ -404,7 +430,7 @@ class Handler(BaseHTTPRequestHandler):
             title = html.escape(r["title"], quote=True)
             if i == 0:
                 title = "<b>" + title + "</b>"
-            snippet = html.escape(r["content"], quote=True) + " &amp; more"
+            snippet = html.escape(r["content"], quote=True) + " &amp; more" + extra
             parts.append(
                 f'<div class="result"><h2 class="result__title">'
                 f'<a rel="nofollow" class="result__a" href="{html.escape(href, quote=True)}">{title}</a>'
@@ -458,10 +484,18 @@ class Handler(BaseHTTPRequestHandler):
         if "__blocked200__" in q:
             self._send(200, '<!doctype html><html><head><title>Attention Required! | Cloudflare</title></head><body>cf-error-details</body></html>')
             return
+        if "__cf200__" in q:
+            self._send(200, '<!doctype html><html><head><title>Just a moment...</title></head><body>Checking your browser before accessing the site.</body></html>')
+            return
+        if "__headerchallenge__" in q:
+            self._send(200, '<!doctype html><html><body>Please wait while we verify your request.</body></html>',
+                       extra_headers=[("cf-mitigated", "challenge")])
+            return
         self._send(200, self._html_fixture(q))
 
     def _lite_fixture(self, q: str) -> str:
         fx = fixture_for(q, self.base_url())
+        extra = " captcha mention in a real snippet" if "__captcha_content__" in q else ""
         parts = ["<!doctype html><html><body><table>"]
         for i, r in enumerate(fx["results"]):
             url = r["url"]
@@ -470,7 +504,7 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 href = url
             title = html.escape(r["title"], quote=True)
-            snip = html.escape(r["content"], quote=True)
+            snip = html.escape(r["content"], quote=True) + extra
             parts.append(
                 f"<tr><td>{i + 1}.</td><td><a rel=\"nofollow\" href=\"{html.escape(href, quote=True)}\" "
                 f"class='result-link'>{title}</a></td></tr>"
@@ -536,12 +570,33 @@ class Handler(BaseHTTPRequestHandler):
                 + json.dumps(data) + ";</script></body></html>")
         self._send(200, body)
 
-    def _handle_lite(self, qs: dict[str, list[str]]) -> None:
-        q = (qs.get("q") or [""])[0]
+    def _handle_lite_warmup(self, qs: dict[str, list[str]]) -> None:
         ua = self.headers.get("User-Agent", "")
-        self.state.record({"backend": "ddg_lite", "q": q, "path": "/lite", "ua": ua})
+        cookie = self.headers.get("Cookie", "")
+        self.state.record({"backend": "ddg_lite_warmup", "path": "/lite", "method": "GET",
+                           "ua": ua, "cookie": cookie})
+        self._send(200, "<!doctype html><html><body><form method='post' action='/lite/'>"
+                        "<input name='q'></form></body></html>",
+                   extra_headers=[("Set-Cookie", "tw_lite=ok; Path=/; HttpOnly")])
+
+    def _handle_lite(self, form: dict[str, list[str]]) -> None:
+        q = (form.get("q") or [""])[0]
+        ua = self.headers.get("User-Agent", "")
+        cookie = self.headers.get("Cookie", "")
+        origin = self.headers.get("Origin", "")
+        referer = self.headers.get("Referer", "")
+        self.state.record({"backend": "ddg_lite", "q": q, "path": "/lite", "method": "POST", "ua": ua,
+                           "cookie": cookie, "origin": origin, "referer": referer})
+        if "tw_lite=ok" not in cookie or origin != "https://lite.duckduckgo.com" or referer != "https://lite.duckduckgo.com/lite/":
+            self._send(403, "missing lite warmup cookie or inconsistent browser origin", "text/plain")
+            return
         if "__slow__" in q:
             time.sleep(6.0)
+        if "__rotate__" in q:
+            key = "lite-rotate:" + clean_query(q)
+            if self.state.bump(key) == 0:
+                self._send(202, "<html><body>Human verification required</body></html>")
+                return
         if "__lite_fail__" in q:
             self._send(202, "<html><body>Human verification required</body></html>")
             return
@@ -557,7 +612,69 @@ class Handler(BaseHTTPRequestHandler):
         if "__blocked200__" in q:
             self._send(200, '<!doctype html><html><head><title>Attention Required! | Cloudflare</title></head><body>cf-error-details</body></html>')
             return
+        if "__cf200__" in q:
+            self._send(200, '<!doctype html><html><head><title>Just a moment...</title></head><body>Checking your browser before accessing the site.</body></html>')
+            return
+        if "__headerchallenge__" in q:
+            self._send(200, '<!doctype html><html><body>Please wait while we verify your request.</body></html>',
+                       extra_headers=[("cf-mitigated", "challenge")])
+            return
         self._send(200, self._lite_fixture(q))
+
+    def _handle_mwmbl(self, qs: dict[str, list[str]]) -> None:
+        q = (qs.get("s") or [""])[0]
+        ua = self.headers.get("User-Agent", "")
+        self.state.record({"backend": "mwmbl", "q": q, "path": "/mwmbl", "ua": ua,
+                           "accept": self.headers.get("Accept", "")})
+        if "__mwmbl_fail__" in q:
+            self._send(403, "Forbidden", "text/plain")
+            return
+        if "__mwmbl_captcha__" in q:
+            self._send(202, "<html><body>Human verification required</body></html>")
+            return
+        if "__mwmbl_bad__" in q:
+            self._send(200, "{not valid json", "application/json")
+            return
+        if "__mwmbl_empty__" in q or "__mwmbl_ok__" not in q:
+            self._send(200, "[]", "application/json")
+            return
+        fx = fixture_for(q, self.base_url())
+        items = []
+        for r in fx["results"]:
+            items.append({
+                "url": r["url"],
+                "title": [{"value": r["title"], "is_bold": False}],
+                "extract": [{"value": r["content"], "is_bold": False}],
+                "source": "mock",
+            })
+        self._send(200, json.dumps(items), "application/json")
+
+    def _handle_wikipedia(self, qs: dict[str, list[str]]) -> None:
+        q = (qs.get("srsearch") or [""])[0]
+        ua = self.headers.get("User-Agent", "")
+        self.state.record({"backend": "wikipedia", "q": q, "path": "/wikipedia", "ua": ua,
+                           "accept": self.headers.get("Accept", "")})
+        if "__wiki_fail__" in q:
+            self._send(403, "Forbidden", "text/plain")
+            return
+        if "__wiki_captcha__" in q:
+            self._send(202, "<html><body>Human verification required</body></html>")
+            return
+        if "__wiki_bad__" in q:
+            self._send(200, "{not valid json", "application/json")
+            return
+        if "__wiki_empty__" in q or "__wiki_ok__" not in q:
+            self._send(200, json.dumps({"query": {"search": []}}), "application/json")
+            return
+        fx = fixture_for(q, self.base_url())
+        search = []
+        for r in fx["results"]:
+            title = r["title"]
+            search.append({
+                "title": title,
+                "snippet": r["content"],
+            })
+        self._send(200, json.dumps({"query": {"search": search}}), "application/json")
 
 
 def start_server(port: int = 0) -> ThreadingHTTPServer:

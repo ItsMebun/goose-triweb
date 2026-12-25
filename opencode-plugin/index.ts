@@ -18,7 +18,7 @@ type Freshness = "any" | "day" | "week" | "month" | "year"
 type Mode = "balanced" | "primary" | "recent"
 
 interface TriwebEvidence {
-  backend: "searxng" | "ddg_html" | "ddg_lite"
+  backend: "searxng" | "ddg_html" | "ddg_lite" | "youtube" | "mwmbl" | "wikipedia"
   engine: string
   family: string
   rank: number
@@ -143,7 +143,8 @@ export default Plugin.define({
         name: "search",
         description:
           "Keyless, no API key, provenance-aware web search for public internet results. " +
-          "triweb fuses independent search backends (SearXNG if configured, DuckDuckGo HTML, DuckDuckGo Lite, and direct YouTube search when domain=youtube.com), " +
+          "triweb fuses independent search backends (SearXNG if configured, DuckDuckGo HTML, DuckDuckGo Lite, direct YouTube search when domain=youtube.com, " +
+          "Mwmbl small-web JSON and Wikipedia MediaWiki API fallbacks), " +
           "clusters duplicate URLs, and scores each result with query-term grounding, distinct-source corroboration, " +
           "rank, freshness and source prior. Use this tool when you need public web results with explicit provenance, " +
           "confidence, missing terms, per-backend error/hop ledger, and typed errors (RATE_LIMITED, BLOCKED, CAPTCHA, " +
@@ -155,9 +156,11 @@ export default Plugin.define({
           "provenance.evidence, optional extracted page text, triangulation, hops and stats. " +
           "Successful JSON results are persisted in a local cache (TTL 300s by default; set cache_ttl=0 or no_cache to disable) " +
           "and can optionally fetch/extract top result pages with extract=N. " +
-          "By default it cascades SearXNG -> YouTube (youtube.com only) -> DDG HTML -> DDG Lite and returns the first backend with results; " +
+          "By default it cascades SearXNG -> YouTube (youtube.com only) -> DDG HTML -> DDG Lite -> Mwmbl -> Wikipedia and returns the first backend with results; " +
           "set backends to 'all' to fan out and merge cross-backend evidence. " +
-          "Transport uses coherent browser profiles, persistent per-profile DDG cookie jars (cleared on CAPTCHA/block), block/challenge detection and optional TRIWEB_PROXY.",
+          "Transport uses coherent browser profiles, persistent per-profile DDG cookie jars (cleared on CAPTCHA/block), DDG Lite warmup+POST session flow, " +
+          "challenge/block detection with content-wins precedence, persistent per-backend health cooldown (disable with TRIWEB_HEALTH=0), " +
+          "bounded retry backoff and optional TRIWEB_PROXY.",
         input: {
           type: "object",
           properties: {
@@ -190,8 +193,8 @@ export default Plugin.define({
             backends: {
               type: "string",
               description:
-                "Backend selection: 'auto' (default cascade searxng -> youtube for youtube.com -> ddg_html -> ddg_lite), " +
-                "'all' (merge all evidence), or a comma list of searxng,ddg_html,ddg_lite,youtube.",
+                "Backend selection: 'auto' (default cascade searxng -> youtube for youtube.com -> ddg_html -> ddg_lite -> mwmbl -> wikipedia), " +
+                "'all' (merge all evidence), or a comma list of searxng,ddg_html,ddg_lite,youtube,mwmbl,wikipedia.",
             },
             searxng_url: {
               type: "string",
@@ -202,7 +205,7 @@ export default Plugin.define({
               type: "integer",
               minimum: 0,
               maximum: 3,
-              description: "Extra attempts per backend on retryable errors with header-profile rotation (default 1).",
+              description: "Extra attempts per backend on retryable errors with header-profile rotation and bounded backoff (default 1).",
             },
             max_time_ms: {
               type: "integer",
