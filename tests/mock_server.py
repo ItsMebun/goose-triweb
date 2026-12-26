@@ -360,9 +360,26 @@ class Handler(BaseHTTPRequestHandler):
 
     def _handle_searx(self, qs: dict[str, list[str]]) -> None:
         q = (qs.get("q") or [""])[0]
-        self.state.record({"backend": "searxng", "q": q, "path": "/search", "status": None})
+        ua = self.headers.get("User-Agent", "")
+        cookie = self.headers.get("Cookie", "")
+        self.state.record({"backend": "searxng", "q": q, "path": "/search", "status": None,
+                           "ua": ua, "cookie": cookie})
         if "__slow__" in q:
             time.sleep(6.0)
+        if "__solve_me__" in q:
+            key = "solve-me:" + clean_query(q)
+            seen = self.state.bump(key)
+            if seen == 0 or "tw_clear=ok" not in cookie or ua != "Mozilla/5.0 SolverUA":
+                self._send(202, "<html><body>Human verification required</body></html>")
+                return
+        if "__arvan__" in q:
+            if "__arcsjs=2" not in cookie or "__arcsjsc=ab" not in cookie:
+                e1 = "[!+[]+!+[]]+[]"
+                e2 = "([]+[])['constructor']['fromCharCode'](97)+([]+[])['constructor']['fromCharCode'](98)"
+                html = ('<html><body>__arcsjs<script>function values(){eval("' + e1 +
+                        '");eval("' + e2 + '");}</script></body></html>')
+                self._send(202, html)
+                return
         if "__searx_fail__" in q:
             self._send(429, "Too Many Requests", "text/plain")
             return
@@ -446,8 +463,9 @@ class Handler(BaseHTTPRequestHandler):
         cookie = self.headers.get("Cookie", "")
         origin = self.headers.get("Origin", "")
         referer = self.headers.get("Referer", "")
+        token = (form.get("g-recaptcha-response") or [""])[0]
         self.state.record({"backend": "ddg_html", "q": q, "path": "/html", "ua": ua, "vqd": vqd,
-                           "cookie": cookie, "origin": origin, "referer": referer})
+                           "cookie": cookie, "origin": origin, "referer": referer, "token": token})
         if vqd != VQD:
             self._send(400, "missing or invalid vqd", "text/plain")
             return
@@ -463,6 +481,9 @@ class Handler(BaseHTTPRequestHandler):
             if self.state.bump(key) == 0:
                 self._send(202, "<html><body>Human verification required</body></html>")
                 return
+        if "__solve_token__" in q and token != "tok123":
+            self._send(202, "<html><body>Human verification required</body></html>")
+            return
         if "__202__" in q or "__html_fail__" in q:
             self._send(202, "<html><body>Human verification required</body></html>")
             return

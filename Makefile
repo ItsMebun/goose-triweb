@@ -23,14 +23,15 @@ install: build
 	install -m 644 opencode-plugin/index.ts $(PLUGIN_DIR)/triweb.ts
 	install -d $(DOC_DIR)/licenses
 	install -m 644 LICENSE THIRD_PARTY_NOTICES.md $(DOC_DIR)/
-	install -m 644 licenses/Apache-2.0.txt licenses/curl-LICENSE.txt licenses/README.md $(DOC_DIR)/licenses/
+	install -m 644 licenses/Apache-2.0.txt licenses/curl-LICENSE.txt licenses/PyPasser-LICENSE.txt licenses/libcurl-impersonate-LICENSE.txt licenses/README.md $(DOC_DIR)/licenses/
 	install -d $(DATA_DIR)
+	install -m 755 triweb_captcha.py $(DATA_DIR)/triweb_captcha.py
 
 searxng:
 	scripts/searxng.sh ensure
 
 uninstall:
-	rm -f $(PREFIX)/bin/triweb $(PLUGIN_DIR)/triweb.ts
+	rm -f $(PREFIX)/bin/triweb $(PLUGIN_DIR)/triweb.ts $(DATA_DIR)/triweb_captcha.py
 	rm -rf $(DOC_DIR)
 	@echo "Companion SearXNG files under $(DATA_DIR) were not removed; run scripts/searxng.sh stop and delete that directory to remove them."
 

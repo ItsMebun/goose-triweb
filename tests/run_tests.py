@@ -37,6 +37,10 @@ BASE_ENV = {
     "HOME": TMP_HOME,
     "LANG": "C.UTF-8",
     "LC_ALL": "C.UTF-8",
+    # Keep the default suite independent of any system-installed helper or
+    # libcurl-impersonate; v1.5 tests opt in explicitly below.
+    "TRIWEB_IMPERSONATE": "0",
+    "TRIWEB_CAPTCHA_HELPER": "/nonexistent/triweb_captcha.py",
 }
 
 
@@ -750,13 +754,157 @@ def main() -> int:
         assert [h["attempt"] for h in yh] == [1, 2], yh
         assert yh[0]["status"] == 202 and yh[0]["error"] == "CAPTCHA" and yh[-1]["outcome"] == "ok", yh
 
+    def make_helper(name: str, body: str) -> str:
+        path = Path(TMP_HOME) / name
+        path.write_text("#!/usr/bin/env python3\n" + body, encoding="utf-8")
+        path.chmod(0o755)
+        return str(path)
+
+    @test("TLS/HTTP2 profile options, env validation and transport stats")
+    def _():
+        base = ["query", "goose programming language aardappel", "--backends", "searxng",
+                "--searxng-url", sx, "--retries", "0", "--top", "1", "--cache-ttl", "0"]
+        # Default auto + explicit off: stock libcurl fallback is reported.
+        doc, _ = ok_doc(base + ["--tls-profile", "off"], {"TRIWEB_IMPERSONATE": ""})
+        st = doc["stats"]
+        assert st["tls_profile"] == "off", st
+        assert st["captcha_mode"] == "auto" and st["captcha_solved"] == 0 and st["captcha_timeout_ms"] == 12000, st
+        assert st["transport"].startswith("system "), st["transport"]
+        # Explicit target and env-selected profile are reported; impersonation may
+        # be loaded (if libcurl-impersonate is installed) or transparently fall back.
+        doc2, _ = ok_doc(base + ["--tls-profile", "chrome116"], {"TRIWEB_IMPERSONATE": ""})
+        st2 = doc2["stats"]
+        assert st2["tls_profile"] == "chrome116", st2
+        assert st2["transport"].startswith(("libcurl-impersonate ", "system ")), st2["transport"]
+        doc3, _ = ok_doc(base, {"TRIWEB_IMPERSONATE": "", "TRIWEB_TLS_PROFILE": "safari",
+                                "TRIWEB_CAPTCHA": "http", "TRIWEB_CAPTCHA_TIMEOUT": "4321"})
+        st3 = doc3["stats"]
+        assert st3["tls_profile"] == "safari", st3
+        assert st3["captcha_mode"] == "http" and st3["captcha_timeout_ms"] == 4321, st3
+        # Invalid values are rejected as typed USAGE errors.
+        for args in (["query", "x", "--tls-profile", "netscape"],
+                     ["query", "x", "--captcha", "sometimes"],
+                     ["query", "x", "--captcha-timeout", "50"],
+                     ["query", "x", "--captcha-timeout", "999999"]):
+            rc, doc, wall, out, err = run(args)
+            assert rc == 2 and doc["ok"] is False and doc["error"]["code"] == "USAGE", (args, rc, doc)
+        for env in ({"TRIWEB_TLS_PROFILE": "bogus"}, {"TRIWEB_CAPTCHA": "bogus"},
+                    {"TRIWEB_CAPTCHA_TIMEOUT": "999999"}):
+            rc, out, err, wall = run_raw(["query", "x"], env)
+            doc = json.loads(out)
+            assert rc == 2 and doc["error"]["code"] == "USAGE", (env, rc, doc)
+
+    @test("CAPTCHA helper success on SearXNG 202 (cookie/UA replay, http mode)")
+    def _():
+        helper = make_helper("helper_success.py", """
+import json, os, sys
+data = json.load(sys.stdin)
+log = os.environ.get("TRIWEB_TEST_HELPER_LOG")
+if log:
+    with open(log, "w", encoding="utf-8") as f:
+        json.dump(data, f)
+print(json.dumps({"ok": True, "solver": "fake-helper", "cookie": "tw_clear=ok",
+                  "user_agent": "Mozilla/5.0 SolverUA", "token": "", "error": ""}))
+""")
+        logpath = str(Path(TMP_HOME) / "helper_success_input.json")
+        q = "goose programming language aardappel __solve_me__"
+        doc, _ = ok_doc(["query", q, "--backends", "searxng", "--searxng-url", sx,
+                         "--top", "1", "--retries", "0", "--cache-ttl", "0",
+                         "--captcha", "http", "--captcha-timeout", "3000"],
+                        {"TRIWEB_CAPTCHA_HELPER": helper, "TRIWEB_TEST_HELPER_LOG": logpath})
+        assert doc["results"][0]["url"] == "https://github.com/aardappel/goose", doc["results"][0]
+        st = doc["stats"]
+        assert st["captcha_mode"] == "http" and st["captcha_solved"] == 1 and st["captcha_timeout_ms"] == 3000, st
+        hops = [(h["stage"], h["status"], h["outcome"], h["error"]) for h in doc["hops"] if h["backend"] == "searxng"]
+        assert hops[0] == ("json", 202, "error", "CAPTCHA"), hops
+        assert ("captcha", 202, "ok", None) in hops, hops
+        assert hops[-1] == ("json", 200, "ok", None), hops
+        reqs = [r for r in srv.state.requests if r.get("backend") == "searxng" and "__solve_me__" in r["q"]]
+        assert reqs[-1]["ua"] == "Mozilla/5.0 SolverUA" and "tw_clear=ok" in reqs[-1]["cookie"], reqs[-1]
+        inp = json.loads(Path(logpath).read_text(encoding="utf-8"))
+        assert inp["status"] == 202 and inp["mode"] == "http" and inp["timeout_ms"] == 3000, inp
+        assert "Human verification" in inp["html"] and inp["user_agent"], inp
+
+    @test("built-in ArvanCloud pure-HTTP CAPTCHA helper decodes and replays cookies")
+    def _():
+        helper = str(ROOT / "triweb_captcha.py")
+        q = "goose programming language aardappel __arvan__"
+        doc, _ = ok_doc(["query", q, "--backends", "searxng", "--searxng-url", sx,
+                         "--top", "1", "--retries", "0", "--cache-ttl", "0"],
+                        {"TRIWEB_CAPTCHA_HELPER": helper, "TRIWEB_PYTHON": sys.executable})
+        assert doc["results"][0]["url"] == "https://github.com/aardappel/goose", doc["results"][0]
+        assert doc["stats"]["captcha_solved"] == 1 and doc["stats"]["captcha_mode"] == "auto", doc["stats"]
+        ch = [h for h in doc["hops"] if h["stage"] == "captcha"]
+        assert len(ch) == 1 and ch[0]["outcome"] == "ok" and "arvancloud-http" in ch[0]["message"], ch
+        reqs = [r for r in srv.state.requests if r.get("backend") == "searxng" and "__arvan__" in r["q"]]
+        assert "__arcsjs=2" in reqs[-1]["cookie"] and "__arcsjsc=ab" in reqs[-1]["cookie"], reqs[-1]
+
+    @test("CAPTCHA token replay into DDG HTML form (recaptcha response)")
+    def _():
+        helper = make_helper("helper_token.py", """
+import json, sys
+json.load(sys.stdin)
+print(json.dumps({"ok": True, "solver": "fake-token", "cookie": "", "user_agent": "",
+                  "token": "tok123", "error": ""}))
+""")
+        env = dict(ddg_env)
+        env["TRIWEB_CAPTCHA_HELPER"] = helper
+        q = "goose programming language aardappel __solve_token__"
+        doc, _ = ok_doc(["query", q, "--backends", "ddg_html", "--retries", "0", "--top", "1",
+                         "--cache-ttl", "0"], env)
+        assert doc["results"][0]["url"] == "https://github.com/aardappel/goose", doc["results"][0]
+        assert doc["stats"]["captcha_solved"] == 1, doc["stats"]
+        reqs = [r for r in srv.state.requests if r.get("backend") == "ddg_html" and "__solve_token__" in r["q"]]
+        assert reqs[-1]["token"] == "tok123", reqs[-1]
+        html_hops = [h for h in doc["hops"] if h["stage"] == "html"]
+        assert html_hops[0]["status"] == 202 and html_hops[-1]["status"] == 200 and html_hops[-1]["outcome"] == "ok", html_hops
+        assert any(h["stage"] == "captcha" and h["outcome"] == "ok" for h in doc["hops"]), doc["hops"]
+
+    @test("CAPTCHA helper failure, timeout and --captcha off are bounded and typed")
+    def _():
+        failing = make_helper("helper_fail.py", """
+import json, sys
+json.load(sys.stdin)
+print(json.dumps({"ok": False, "solver": "", "cookie": "", "user_agent": "",
+                  "token": "", "error": "no solver configured"}))
+""")
+        doc, _ = err_doc(["query", "__202__", "--backends", "searxng", "--searxng-url", sx,
+                          "--retries", "0", "--cache-ttl", "0", "--captcha", "auto",
+                          "--captcha-timeout", "2000"], "CAPTCHA",
+                         {"TRIWEB_CAPTCHA_HELPER": failing})
+        assert doc["stats"]["captcha_solved"] == 0, doc["stats"]
+        ch = [h for h in doc["hops"] if h["stage"] == "captcha"]
+        assert len(ch) == 1 and ch[0]["outcome"] == "error" and "captcha solver failed: no solver configured" in ch[0]["message"], ch
+        sleeping = make_helper("helper_sleep.py", """
+import json, sys, time
+json.load(sys.stdin)
+time.sleep(5)
+print(json.dumps({"ok": True, "solver": "late", "cookie": "x=1", "user_agent": "", "token": "", "error": ""}))
+""")
+        doc2, wall = err_doc(["query", "__202__", "--backends", "searxng", "--searxng-url", sx,
+                              "--retries", "0", "--cache-ttl", "0", "--captcha", "auto",
+                              "--captcha-timeout", "300", "--max-time", "3000"], "CAPTCHA",
+                             {"TRIWEB_CAPTCHA_HELPER": sleeping}, timeout=8)
+        assert wall < 2.0, f"captcha timeout should be bounded, took {wall:.2f}s"
+        assert doc2["stats"]["captcha_solved"] == 0, doc2["stats"]
+        ch2 = [h for h in doc2["hops"] if h["stage"] == "captcha"]
+        assert len(ch2) == 1 and ch2[0]["outcome"] == "error" and "captcha helper timed out" in ch2[0]["message"], ch2
+        logpath = str(Path(TMP_HOME) / "helper_off_log.json")
+        offenv = {"TRIWEB_CAPTCHA_HELPER": failing, "TRIWEB_TEST_HELPER_LOG": logpath}
+        doc3, _ = err_doc(["query", "__202__", "--backends", "searxng", "--searxng-url", sx,
+                           "--retries", "0", "--cache-ttl", "0", "--captcha", "off"], "CAPTCHA", offenv)
+        assert doc3["stats"]["captcha_mode"] == "off" and doc3["stats"]["captcha_solved"] == 0, doc3["stats"]
+        assert not any(h["stage"] == "captcha" for h in doc3["hops"]), doc3["hops"]
+        assert not Path(logpath).exists(), "helper must not be invoked with --captcha off"
+
     @test("version and help do not require network")
     def _():
         rc, out, err, wall = run_raw(["version"])
-        assert rc == 0 and "triweb 1.4" in out, (rc, out)
+        assert rc == 0 and "triweb 1.5" in out, (rc, out)
         rc, out, err, wall = run_raw(["help"])
         assert rc == 0 and "--backends" in out and "--max-time" in out and "youtube" in out
         assert "mwmbl" in out and "wikipedia" in out, out
+        assert "--tls-profile" in out and "--captcha" in out and "--captcha-timeout" in out, out
 
     srv.shutdown()
     shutil.rmtree(TMP_HOME, ignore_errors=True)

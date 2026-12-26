@@ -7,6 +7,8 @@ relevant when redistributing `triweb` or compiled `triweb` binaries:
 | --- | --- | --- |
 | [`Apache-2.0.txt`](Apache-2.0.txt) | Goose language/toolchain and generated Goose runtime | A compiled `triweb` binary contains Goose runtime support code (`goose_runtime.c`); distributing the binary should include a copy of Apache-2.0. |
 | [`curl-LICENSE.txt`](curl-LICENSE.txt) | libcurl (`libcurl.so.4`) | `net.c` loads libcurl dynamically at runtime. The library itself is not bundled, but this notice is included for completeness and for environments that repackage the binary with libcurl. |
+| [`PyPasser-LICENSE.txt`](PyPasser-LICENSE.txt) | PyPasser (MIT, Copyright (c) 2021 xHossein) | `triweb_captcha.py` adapts PyPasser's ArvanCloud JSFuck `values()` decoder; the full MIT notice is included with the helper and installed notices. PyPasser itself is not bundled. |
+| [`libcurl-impersonate-LICENSE.txt`](libcurl-impersonate-LICENSE.txt) | libcurl-impersonate (MIT, Copyright (c) 2022 lwthiker) | Optional runtime shared libraries are downloaded on demand by `scripts/install-curl-impersonate.sh`, not bundled. Upstream release binaries also contain/statically link other components (curl, BoringSSL, nghttp2, etc.) whose notices must be reviewed when redistributing those binaries. |
 
 The project's own license is [`../LICENSE`](../LICENSE) (MIT).
 

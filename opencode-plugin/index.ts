@@ -92,6 +92,9 @@ interface SearchInput {
   cache_ttl?: number
   no_cache?: boolean
   refresh_cache?: boolean
+  tls_profile?: string
+  captcha?: "off" | "auto" | "http"
+  captcha_timeout_ms?: number
 }
 
 interface RunOutcome {
@@ -158,9 +161,10 @@ export default Plugin.define({
           "and can optionally fetch/extract top result pages with extract=N. " +
           "By default it cascades SearXNG -> YouTube (youtube.com only) -> DDG HTML -> DDG Lite -> Mwmbl -> Wikipedia and returns the first backend with results; " +
           "set backends to 'all' to fan out and merge cross-backend evidence. " +
-          "Transport uses coherent browser profiles, persistent per-profile DDG cookie jars (cleared on CAPTCHA/block), DDG Lite warmup+POST session flow, " +
+          "Transport uses coherent browser profiles aligned with TLS/HTTP2 impersonation, persistent per-profile DDG cookie jars (cleared on CAPTCHA/block), DDG Lite warmup+POST session flow, " +
           "challenge/block detection with content-wins precedence, persistent per-backend health cooldown (disable with TRIWEB_HEALTH=0), " +
-          "bounded retry backoff and optional TRIWEB_PROXY.",
+          "bounded retry backoff, optional TRIWEB_PROXY, optional libcurl-impersonate TLS/HTTP2 fingerprint impersonation (tls_profile), " +
+          "and an optional local CAPTCHA/challenge companion (captcha off|auto|http, built-in ArvanCloud decoder plus optional PyPasser HTTP/browser solvers).",
         input: {
           type: "object",
           properties: {
@@ -237,6 +241,26 @@ export default Plugin.define({
               type: "boolean",
               description: "Ignore any cached response for this query and overwrite the cache entry with fresh results.",
             },
+            tls_profile: {
+              type: "string",
+              description:
+                "TLS/HTTP2 fingerprint profile: auto (default, aligns with rotating browser profile), off (stock libcurl), " +
+                "chrome, safari, firefox, or an explicit libcurl-impersonate target such as chrome116/safari15_5/ff117. " +
+                "Requires optional libcurl-impersonate under ~/.local/share/triweb/tls or the system library path; otherwise transparently falls back to stock libcurl.",
+            },
+            captcha: {
+              type: "string",
+              enum: ["off", "auto", "http"],
+              description:
+                "Automatic CAPTCHA/challenge solving mode (default auto): off disables the helper, auto allows pure-HTTP and optional browser solvers, " +
+                "http restricts to pure-HTTP solvers. Requires the optional local triweb_captcha.py helper and, for non-ArvanCloud challenges, optional PyPasser/browser packages.",
+            },
+            captcha_timeout_ms: {
+              type: "integer",
+              minimum: 100,
+              maximum: 60000,
+              description: "Maximum time for one CAPTCHA helper solve in milliseconds (default 12000, clamped to the remaining query budget).",
+            },
           },
           required: ["query"],
           additionalProperties: false,
@@ -269,6 +293,12 @@ export default Plugin.define({
           if (typeof input.cache_ttl === "number") args.push("--cache-ttl", String(Math.trunc(input.cache_ttl)))
           if (input.no_cache === true) args.push("--no-cache")
           if (input.refresh_cache === true) args.push("--refresh-cache")
+          if (typeof input.tls_profile === "string" && input.tls_profile.length > 0) args.push("--tls-profile", input.tls_profile)
+          if (input.captcha) args.push("--captcha", input.captcha)
+          if (typeof input.captcha_timeout_ms === "number") {
+            const captchaTimeout = Math.max(100, Math.min(60000, Math.trunc(input.captcha_timeout_ms)))
+            args.push("--captcha-timeout", String(captchaTimeout))
+          }
 
           const outcome = await runTriweb(binary, args, context.signal, maxTime + 3000)
           if (outcome.spawnError) {
