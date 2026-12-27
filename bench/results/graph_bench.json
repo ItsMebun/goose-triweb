@@ -1,0 +1,138 @@
+{
+  "binary": {
+    "path": "/home/.local/src/goose-websearch/triweb",
+    "sha256": "0c440f5d6aa986d729397994850cccd241080853e01ec1704a122820d7b0e4a6",
+    "version": "triweb 1.6 (Goose triangulated keyless websearch + headless graph, Goose v2026.6)"
+  },
+  "captured_at_utc": "2026-12-27T10:30:37Z",
+  "cases": {
+    "flat_negative_refetch": {
+      "http_requests_per_call": 1,
+      "mean_ms": 178.37,
+      "median_ms": 161.27,
+      "min_ms": 119.87,
+      "negative_evidence": false,
+      "output_bytes": 1942,
+      "p95_ms": 264.93,
+      "rounds": 15,
+      "warmup_per_case": 2
+    },
+    "flat_two_query_refetch": {
+      "http_requests_per_call": 2,
+      "mean_ms": 334.21,
+      "median_ms": 298.4,
+      "min_ms": 266.22,
+      "note": "Fresh flat queries return source snippets but no persistent cross-query path or per-edge receipt graph.",
+      "output_bytes": 4810,
+      "p95_ms": 489.5,
+      "proof_carrying_edges": 0,
+      "rounds": 15,
+      "warmup_per_case": 2
+    },
+    "graph_connect_local": {
+      "hops": 2,
+      "http_requests_per_call": 0,
+      "mean_ms": 43.5,
+      "median_ms": 42.79,
+      "min_ms": 25.12,
+      "output_bytes": 2673,
+      "p95_ms": 62.38,
+      "rounds": 15,
+      "warmup_per_case": 2
+    },
+    "graph_connect_negative_cached": {
+      "http_requests_per_call": 0,
+      "mean_ms": 36.0,
+      "median_ms": 33.23,
+      "min_ms": 25.94,
+      "negative_evidence": true,
+      "output_bytes": 254,
+      "p95_ms": 50.95,
+      "rounds": 15,
+      "warmup_per_case": 2
+    },
+    "graph_path_multihop": {
+      "hops": 2,
+      "http_requests_per_call": 0,
+      "mean_ms": 56.24,
+      "median_ms": 49.96,
+      "min_ms": 39.89,
+      "output_bytes": 2606,
+      "p95_ms": 69.41,
+      "proof_carrying_edges": 2,
+      "rounds": 15,
+      "warmup_per_case": 2
+    }
+  },
+  "checks": {
+    "all_path_edges_have_receipts": true,
+    "expected_bench_graph_shape": true,
+    "ingest_events_added_matches": true,
+    "local_graph_connect_zero_http": true,
+    "local_graph_path_zero_http": true,
+    "negative_evidence_replayed_without_http": true
+  },
+  "comparisons": {
+    "negative_http_requests_saved_per_call": 1,
+    "negative_speedup_flat_over_graph": 4.853,
+    "path_http_requests_saved_per_call": 2,
+    "path_speedup_flat_over_graph": 5.973
+  },
+  "environment": {
+    "captcha_helper": "nonexistent",
+    "host": "aarch64",
+    "impersonation": "disabled",
+    "method": "deterministic loopback mock (tests/mock_server.py), isolated HOME/cache, no internet",
+    "note": "Absolute milliseconds are process-spawn and host dependent; HTTP request counts and proof checks are deterministic."
+  },
+  "ingest": {
+    "queries": [
+      {
+        "edges": 1,
+        "events_added": 4,
+        "http_requests": 1,
+        "new_edges": 1,
+        "nodes": 2,
+        "output_bytes": 3187,
+        "query": "alpha beta acquisition",
+        "wall_ms": 295.51
+      },
+      {
+        "edges": 2,
+        "events_added": 1,
+        "http_requests": 1,
+        "new_edges": 1,
+        "nodes": 3,
+        "output_bytes": 2269,
+        "query": "beta epsilon partnership",
+        "wall_ms": 253.26
+      },
+      {
+        "edges": 4,
+        "events_added": 2,
+        "http_requests": 1,
+        "new_edges": 2,
+        "nodes": 6,
+        "output_bytes": 3377,
+        "query": "gamma holdings alias acquisition",
+        "wall_ms": 434.01
+      }
+    ],
+    "stats": {
+      "active_events": 7,
+      "contradictions": 0,
+      "corroborated_edges": 1,
+      "corrupt_lines": 0,
+      "edges": 4,
+      "expired_negative_evidence": 0,
+      "negative_evidence": 0,
+      "nodes": 6,
+      "queries": 3,
+      "relation_observations": 7,
+      "single_source_edges": 3,
+      "sources": 5,
+      "total_events": 7
+    }
+  },
+  "schema": "triweb.graph_bench.v1"
+}

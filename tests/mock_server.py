@@ -185,6 +185,70 @@ FIXTURES: dict[str, dict] = {
             {"title": "Diversity Five", "url": "https://three.example.net/e", "content": "Diversity test result five.", "engines": ["googLe cse"]},
         ],
     },
+    # Headless evidence graph fixtures: exact sentences with relation cues.
+    "alpha beta acquisition": {
+        "top": "https://news1.example.com/alpha-beta",
+        "top_title": "Alpha Corp acquires Beta Inc.",
+        "results": [
+            {"title": "Alpha Corp acquires Beta Inc.", "url": "https://news1.example.com/alpha-beta",
+             "content": "Alpha Corp acquired Beta Inc. in a 2025 cash and stock deal.",
+             "engines": ["duckduckgo"], "publishedDate": "2026-01-02"},
+            {"title": "Beta Inc. acquired by Alpha Corp", "url": "https://news2.example.org/alpha-beta",
+             "content": "Beta Inc. was acquired by Alpha Corp, according to regulatory filings.",
+             "engines": ["google cse"], "publishedDate": "2026-02-03"},
+        ],
+    },
+    "delta labs ceo": {
+        "top": "https://ledger1.example.com/delta-ceo",
+        "top_title": "Delta Labs leadership",
+        "results": [
+            {"title": "Delta Labs leadership", "url": "https://ledger1.example.com/delta-ceo",
+             "content": "Alice Smith is CEO of Delta Labs.",
+             "engines": ["duckduckgo"], "publishedDate": "2026-03-01"},
+            {"title": "Delta Labs announcement", "url": "https://ledger2.example.org/delta-ceo",
+             "content": "Bob Jones is CEO of Delta Labs.",
+             "engines": ["google cse"], "publishedDate": "2026-03-02"},
+        ],
+    },
+    "beta epsilon partnership": {
+        "top": "https://partner1.example.com/beta-epsilon",
+        "top_title": "Beta and Epsilon partnership",
+        "results": [
+            {"title": "Beta and Epsilon partnership", "url": "https://partner1.example.com/beta-epsilon",
+             "content": "Beta Inc. partnered with Epsilon AI on edge inference.",
+             "engines": ["duckduckgo"], "publishedDate": "2026-04-01"},
+        ],
+    },
+    "zeta corp tau labs": {
+        "top": "https://connect1.example.com/zeta-tau",
+        "top_title": "Zeta Corp and Tau Labs",
+        "results": [
+            {"title": "Zeta Corp and Tau Labs", "url": "https://connect1.example.com/zeta-tau",
+             "content": "Zeta Corp partnered with Tau Labs in a new research program.",
+             "engines": ["duckduckgo"], "publishedDate": "2026-05-01"},
+        ],
+    },
+    "gamma holdings alias acquisition": {
+        "top": "https://alias2.example.org/gamma",
+        "top_title": "Gamma Holdings acquisition of Omega Labs",
+        "results": [
+            {"title": "Gamma Holdings alias", "url": "https://alias1.example.com/gamma",
+             "content": "Gamma Holdings is also known as Gamma AI.",
+             "engines": ["duckduckgo"], "publishedDate": "2026-04-10"},
+            {"title": "Gamma Holdings acquisition of Omega Labs", "url": "https://alias2.example.org/gamma",
+             "content": "Gamma Holdings acquired Omega Labs in 2026.",
+             "engines": ["google cse"], "publishedDate": "2026-05-11"},
+        ],
+    },
+    "novel one unseen two": {
+        "top": "https://negative1.example.com/novel-unseen",
+        "top_title": "Novel One and Unseen Two",
+        "results": [
+            {"title": "Novel One and Unseen Two", "url": "https://negative1.example.com/novel-unseen",
+             "content": "Novel One and Unseen Two appeared at the same industry conference.",
+             "engines": ["duckduckgo"], "publishedDate": "2026-05-02"},
+        ],
+    },
 }
 
 
@@ -203,6 +267,15 @@ def fixture_for(q: str, base: str = "http://127.0.0.1") -> dict:
             "results": [
                 {"title": "Long Page Extraction Test", "url": base + "/long",
                  "content": "long page extraction test", "engines": ["duckduckgo"]},
+            ],
+        }
+    if cq == "graph page evidence test":
+        return {
+            "top": base + "/graphpage",
+            "top_title": "Graph Page Evidence Test",
+            "results": [
+                {"title": "Graph Page Evidence Test", "url": base + "/graphpage",
+                 "content": "Graph page summary without relation cues", "engines": ["duckduckgo"]},
             ],
         }
     if cq == "independence alias test":
@@ -324,6 +397,9 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, "<!doctype html><html><head><title>Extract Me</title><style>.hidden{color:red}</style>"
                             "<script>var secret='script-side';</script></head><body><nav>navigation junk</nav><h1>Goose page extraction works</h1>"
                             "<p>Real content &amp; entities for readers.</p><!-- hidden comment --></body></html>")
+            return
+        if path == "/graphpage":
+            self._send(200, "<html><body><article><p>Nova Systems acquired Quasar Labs in a 2026 agreement. Nova Systems is also known as Nova AI.</p></article></body></html>")
             return
         if path == "/page2":
             self._send(200, "<html><body><p>Second page body text for extraction tests.</p></body></html>")

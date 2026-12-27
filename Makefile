@@ -40,4 +40,5 @@ clean:
 
 bench: build
 	python3 bench/run_bench.py
+	python3 bench/graph_bench.py --rounds 15
 	python3 bench/live_reliability.py

@@ -28,6 +28,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/file.h>
+#include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <time.h>
@@ -542,6 +544,51 @@ int32_t triweb_net_http(const gtri_sl method, const gtri_sl url,
     free(hb.data);
     free(c_url);
     return tr;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Locked append for the local headless evidence graph (JSONL event log).    */
+/*                                                                           */
+/* Returns 0 when all bytes were appended, 1 when appending would exceed      */
+/* max_bytes (caller may compact and retry), and 2 on an I/O error.  The      */
+/* lock is advisory flock(LOCK_EX), so concurrent triweb processes never      */
+/* interleave JSON lines.  This is storage only: graph semantics, extraction */
+/* and pruning live in triweb.goose.                                         */
+/* ------------------------------------------------------------------------- */
+
+int32_t triweb_graph_append(const gtri_sl path, const gtri_sl line, int64_t max_bytes) {
+    if (!path.data || path.len <= 0 || path.len > 4095) return 2;
+    if (!line.data || line.len <= 0 || line.len > 1024 * 1024) return 2;
+    if (max_bytes <= 0) max_bytes = 524288;
+    char *c_path = (char *)malloc((size_t)path.len + 1);
+    if (!c_path) return 2;
+    memcpy(c_path, path.data, (size_t)path.len);
+    c_path[path.len] = 0;
+    int fd = open(c_path, O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0600);
+    free(c_path);
+    if (fd < 0) return 2;
+    if (flock(fd, LOCK_EX) != 0) { close(fd); return 2; }
+    struct stat st;
+    if (fstat(fd, &st) != 0) { flock(fd, LOCK_UN); close(fd); return 2; }
+    if ((int64_t)st.st_size + line.len > max_bytes) {
+        flock(fd, LOCK_UN);
+        close(fd);
+        return 1;
+    }
+    size_t off = 0;
+    const char *p = (const char *)line.data;
+    size_t left = (size_t)line.len;
+    int rc = 0;
+    while (left > 0) {
+        ssize_t w = write(fd, p + off, left);
+        if (w > 0) { off += (size_t)w; left -= (size_t)w; continue; }
+        if (w < 0 && errno == EINTR) continue;
+        rc = 2;
+        break;
+    }
+    flock(fd, LOCK_UN);
+    close(fd);
+    return rc;
 }
 
 /* ------------------------------------------------------------------------- */
